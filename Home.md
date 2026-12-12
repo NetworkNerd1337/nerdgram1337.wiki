@@ -8,7 +8,7 @@ I built it for myself, to take the friction out of creating and maintaining accu
 
 ![Editor open on NetworkMap, with the live preview](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/editor.png)
 
-Current release: **v2.7.18 "Chronometer"** (2026-12-12). MIT licensed, © Ryan Thomas Huff.
+Current release: **v2.7.19 "Chronometer"** (2026-12-12). MIT licensed, © Ryan Thomas Huff.
 
 ## Quick start
 
@@ -65,7 +65,7 @@ The `nerdgram` command-line client is on npm: `npm install -g nerdgram1337`. It 
 ### Project
 
 - [Versioning and releases](Versioning-and-Releases). Releases are semantic versions: `vX.Y.Z`, three numbers with no prerelease suffix.
-- [Roadmap](Roadmap). 2.7.18 Chronometer is the current release. Later milestones run through 3.0.0 Horizon and are not planned yet.
+- [Roadmap](Roadmap). 2.7.19 Chronometer is the current release. Later milestones run through 3.0.0 Horizon and are not planned yet.
 - [Developing](Developing). The project folders, the npm scripts, and what CI runs.
 
 ## Links
