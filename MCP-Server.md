@@ -1,0 +1,341 @@
+# MCP server
+
+An MCP client can list, read, lint, render, create, and update diagrams through NerdGram.
+
+## Contents
+
+- [What it is](#what-it-is)
+- [Transports](#transports)
+- [Tokens](#tokens)
+- [NetClaw](#netclaw)
+- [Tools](#tools)
+- [Resources and prompts](#resources-and-prompts)
+- [Use cases](#use-cases)
+- [What does not work](#what-does-not-work)
+- [Troubleshooting](#troubleshooting)
+- [Security](#security)
+
+## What it is
+
+`/mcp` is a [Model Context Protocol](https://modelcontextprotocol.io) server on the same port as the app, normally `8787`. It calls the same diagram services as [`/api/v1`](Automation-API). It does not keep a second copy of the files, and it does not call the browser routes under `/api`.
+
+Writes go through the same save path as the API. A change keeps a revision, respects an editor lock, and repairs click links on rename and move. The MCP server does not write a `.mmd` file on its own.
+
+NetClaw is one client. Any MCP client that speaks streamable HTTP, or stdio, can use the same tools.
+
+## Transports
+
+### Streamable HTTP
+
+The app serves streamable HTTP at `/mcp`. That is the current MCP transport. The older SSE transport is not served. Point the client at `http://127.0.0.1:8787/mcp` and send the automation token in `Authorization`.
+
+```bash
+netclaw mcp add --transport http nerdgram http://127.0.0.1:8787/mcp \
+  --header "Authorization: Bearer ng_your_token"
+```
+
+`--header` stores the token in NetClaw's encrypted secrets. It is not written into `netclaw.json`.
+
+### stdio
+
+`nerdgram mcp` speaks MCP on stdin and stdout. It is a proxy to a NerdGram that is already running. When `NERDGRAM_URL` is unset, the URL is `http://127.0.0.1` and the `PORT` environment variable, or `8787` when `PORT` is unset. `--url` overrides that. `NERDGRAM_TOKEN` is required. `--token` overrides it. stdout is the protocol. Do not pass `--json`.
+
+```bash
+export NERDGRAM_URL=http://127.0.0.1:8787
+export NERDGRAM_TOKEN=ng_your_token
+nerdgram mcp
+```
+
+NetClaw defaults to stdio:
+
+```bash
+netclaw mcp add --transport stdio \
+  --env NERDGRAM_URL=http://127.0.0.1:8787 \
+  --env NERDGRAM_TOKEN=ng_your_token \
+  nerdgram -- nerdgram mcp
+```
+
+That example needs a `nerdgram` command on the host. A Docker install can run the command that is already in the container:
+
+```bash
+netclaw mcp add --transport stdio nerdgram -- docker exec -i \
+  -e NERDGRAM_URL=http://127.0.0.1:8787 \
+  -e NERDGRAM_TOKEN=ng_your_token \
+  nerdgram1337 nerdgram mcp
+```
+
+`NERDGRAM_TOKEN` is passed through to the container. It is visible to local processes in the process list. The HTTP example above stores the token in NetClaw's encrypted secrets instead.
+
+Inside the running container:
+
+```bash
+docker exec -i -e NERDGRAM_TOKEN=ng_your_token nerdgram1337 nerdgram mcp
+```
+
+The container reaches the app at `http://127.0.0.1:8787`, which is the default.
+
+## Tokens
+
+Create the token on the machine that runs NerdGram. On Node.js, open [http://127.0.0.1:8787/settings#tokens](http://127.0.0.1:8787/settings#tokens). It is shown once. In Docker, the browser arrives from the bridge, so Settings shows this command instead. The token is printed once, in that terminal:
+
+```bash
+docker exec nerdgram1337 nerdgram token create --name ci --scope read-write
+```
+
+The server stores a SHA-256 hash in `<data>/.meta/api-tokens.json` and does not store the token again for MCP. Revoke and rotate are [Revoke or rotate a token](#6-revoke-or-rotate-a-token).
+
+A **read** token can list, search, get, export, lint, render, read history, and diff. A **read-write** token can also create, overwrite, rename, move, duplicate, trash, generate, refresh, replace, and save a baseline. `tools/list` returns only the tools that token can call. A read token that calls a write tool is refused.
+
+Use a read-write token when the client should create and update diagrams. Use a read token when it should only look.
+
+## NetClaw
+
+Run `netclaw init` and choose the Personal posture before you add this server. Personal can see every MCP server. Team and Public start with an empty grant list.
+
+NetClaw may warn that the server exposes N tool(s) not granted to any audience. Personal allows every tool. That warning is expected.
+
+After the server is connected:
+
+```bash
+netclaw mcp list
+```
+
+`connected` and a tool count means the handshake worked. The same row appears in `netclaw status` as `mcp:nerdgram`.
+
+Personal allows every tool and runs them without asking. To keep create and update free, and to ask before trash or a bulk replace, set tool overrides. The key is `server/tool`:
+
+```json
+{
+  "Tools": {
+    "AudienceProfiles": {
+      "Personal": {
+        "ApprovalPolicy": {
+          "ToolOverrides": {
+            "nerdgram/nerdgram_trash": "Approval",
+            "nerdgram/nerdgram_replace_apply": "Approval"
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+`netclaw mcp permissions` edits the same grants. A key with a colon is ignored. `nerdgram/nerdgram_put` is also marked destructive, so add it to `ToolOverrides` when an overwrite should ask first.
+
+Prompts from this server show up as skills named `mcp__nerdgram__diagram_from_lldp` and `mcp__nerdgram__lint_and_fix`. `netclaw skill list` needs the daemon running to show them.
+
+## Tools
+
+Every tool name starts with `nerdgram_`. A path is a workspace path such as `Sites/Campus.mmd`. It stays inside the data directory. Hidden paths and `.meta` are rejected. Diagram files end in `.mmd`.
+
+Lint with `nerdgram_lint` before `nerdgram_create` or `nerdgram_put`. `content` is Mermaid source. `nerdgram_create` fails when the path exists. `nerdgram_put` overwrites. Pass `expectedHash` from `nerdgram_get`. A hash that does not match is a conflict and the file is left as it was. Omitting `expectedHash` overwrites the current file. The previous text is a revision.
+
+`nerdgram_generate`, `nerdgram_upsert`, and `nerdgram_refresh` take raw data in `data`. That is CSV, JSON, Cisco CDP, LLDP, or network JSON text, not a path on the client's disk. `format` is `csv`, `json`, `cdp`, `lldp`, `route`, `arpmac`, or `network`. `route` is Cisco `show ip route` text. `arpmac` is `show ip arp` or `show arp` plus `show mac address-table`. `hosts` is `ports`, `port-counts`, or `vlan-counts` for `route` and `arpmac`. `view` is `l3`, `l2`, or `layered` and is required for `network`. `layered` draws both layers and writes element tags. `groupBy` `none` is accepted with `layered`.
+
+Any other `groupBy` and `vlan` are not. Generate fails when the path exists. Upsert creates the diagram or updates the generated block and the data file beside it. Notes outside the generated markers stay. Refresh uses the format and view already stored in the diagram. It does not take a new view.
+
+`nerdgram_render` with `format` `svg` returns SVG text. `format` `png` writes a PNG file and returns that path and a resource link. It does not return a base64 image. On `/mcp` the file is on the machine running NerdGram. With `nerdgram mcp` the file is on the machine running the command. Render is limited to 30 calls a minute for each token, the same limit as `POST /api/v1/render`.
+
+`nerdgram_duplicate` copies to `Name (copy)` when `to` is omitted, then `Name (copy 2)`. `to` is an optional workspace path for the copy. A path that already exists is a conflict and nothing is written.
+
+`nerdgram_replace_preview` writes nothing. `nerdgram_replace_apply` saves each selected diagram, so the previous text is a revision. `nerdgram_trash` moves a diagram to the trash.
+
+`nerdgram_history` lists revisions. Each one includes `instanceName`, the configured instance name that saved it, or null when none was set.
+
+| Tool | Token | Annotation |
+| --- | --- | --- |
+| `nerdgram_list` | read | `readOnlyHint` |
+| `nerdgram_search` | read | `readOnlyHint` |
+| `nerdgram_get` | read | `readOnlyHint` |
+| `nerdgram_export` | read | `readOnlyHint` |
+| `nerdgram_lint` | read | `readOnlyHint` |
+| `nerdgram_render` | read | `readOnlyHint` |
+| `nerdgram_history` | read | `readOnlyHint` |
+| `nerdgram_diff` | read | `readOnlyHint` |
+| `nerdgram_create` | read-write | |
+| `nerdgram_put` | read-write | `destructiveHint` |
+| `nerdgram_mkdir` | read-write | |
+| `nerdgram_rename` | read-write | |
+| `nerdgram_move` | read-write | |
+| `nerdgram_duplicate` | read-write | |
+| `nerdgram_trash` | read-write | `destructiveHint` |
+| `nerdgram_generate` | read-write | |
+| `nerdgram_upsert` | read-write | |
+| `nerdgram_refresh` | read-write | |
+| `nerdgram_replace_preview` | read-write | `readOnlyHint` |
+| `nerdgram_replace_apply` | read-write | `destructiveHint` |
+| `nerdgram_baseline` | read-write | |
+
+`readOnlyHint` means the tool does not change a diagram. `destructiveHint` means a client should be able to ask before it runs. The other write tools are not marked destructive. `idempotentHint` is true on the read tools and on `nerdgram_replace_preview`. Calling those again does not change a diagram. It is false on the write tools. `openWorldHint` is false on every tool. None of them call out to the network.
+
+Exporters, translators, and baseline rename or delete are not tools.
+
+## Resources and prompts
+
+A saved diagram can be read as the resource `nerdgram://diagram/<path>`. The body is the Mermaid source.
+
+Two prompts are registered. `diagram_from_lldp` takes `path`, `text`, and an optional `local_device`, and tells the client to call `nerdgram_upsert` with the raw LLDP text. `lint_and_fix` takes `path` and tells the client to lint, edit, lint the edit, and save with `expectedHash`.
+
+## Use cases
+
+`/mcp` uses the same Host and Origin checks as [`/api/v1`](Automation-API). The default bind is loopback. A client on another machine works only after the same opt-in you would use for the API. The image tag in [Install](Install) stays `:latest`.
+
+Every HTTP example below sends the token in a header. Do not put it in the URL.
+
+```json
+{
+  "mcpServers": {
+    "nerdgram": {
+      "url": "http://127.0.0.1:8787/mcp",
+      "headers": {
+        "Authorization": "Bearer ng_your_token"
+      }
+    }
+  }
+}
+```
+
+Replace the URL and the token for the case you are in. NetClaw's HTTP form is `netclaw mcp add --transport http nerdgram <url> --header "Authorization: Bearer ng_your_token"`.
+
+### 1. MCP client on the same machine
+
+The app is already running on this computer. Leave `HOST` unset. Do not set `NERDGRAM_ALLOWED_HOSTS`.
+
+1. On Node.js, open [http://127.0.0.1:8787/settings#tokens](http://127.0.0.1:8787/settings#tokens) and copy the token. In Docker, run `docker exec nerdgram1337 nerdgram token create --name local --scope read-write` and copy the line it prints.
+2. For stdio, point `nerdgram mcp` at loopback:
+
+```bash
+export NERDGRAM_URL=http://127.0.0.1:8787
+export NERDGRAM_TOKEN=ng_your_token
+nerdgram mcp
+```
+
+A Docker install can keep the command inside the container. The default URL inside the container is `http://127.0.0.1:8787`:
+
+```bash
+docker exec -i -e NERDGRAM_TOKEN=ng_your_token nerdgram1337 nerdgram mcp
+```
+
+3. For HTTP from a client on this same machine, use `http://127.0.0.1:8787/mcp` and the Bearer header in the config above. `localhost` is also an allowed Host.
+
+### 2. Node install, MCP client on another LAN device
+
+1. On the NerdGram machine, open Settings on `http://127.0.0.1:8787/settings#tokens` and copy the token. Do this before you open the port. A browser on the other device cannot create the token.
+2. Stop NerdGram. Start it again with `HOST=0.0.0.0` (Command Prompt: `set HOST=0.0.0.0` then `npm start`; PowerShell: `$env:HOST = "0.0.0.0"`). The process allows the machine's detected addresses as Host and as Origin. You do not set `NERDGRAM_ALLOWED_HOSTS` for those addresses.
+3. Set `NERDGRAM_ALLOWED_HOSTS` only when the client uses a DNS name, or an address this process did not discover. A star, `0.0.0.0`, and `::` in that list are ignored.
+4. On the other device, set the client URL to `http://<lan-ip>:8787/mcp` and send `Authorization: Bearer ng_your_token`.
+
+`nerdgram mcp` on the other device is the stdio form of the same call. Set `NERDGRAM_URL=http://<lan-ip>:8787` and `NERDGRAM_TOKEN` there. `--url` and `--token` override those.
+
+### 3. Docker install, MCP client on the LAN
+
+The image already sets `HOST=0.0.0.0`. The published image in [Install](Install) is `ghcr.io/networknerd1337/nerdgram1337:latest`.
+
+1. On the host, create the token. Settings cannot do this, because the browser arrives from the Docker bridge:
+
+```bash
+docker exec nerdgram1337 nerdgram token create --name lan --scope read-write
+```
+
+2. Publish `<lan-ip>:8787:8787`. Do not publish `8787:8787` or `0.0.0.0:8787`.
+3. Set `NERDGRAM_ALLOWED_HOSTS` to that same address. The container does not see the host's interfaces, so a request whose Host is the LAN address is **403** until this is set.
+4. On the other device, set the client URL to `http://<lan-ip>:8787/mcp` and send the Bearer header.
+
+Leave `NERDGRAM_CORS_ORIGINS` unset unless the client sends `Origin`. [When a CORS origin is needed](#7-when-a-cors-origin-is-needed) is that case.
+
+### 4. Docker install, host only
+
+Publish `127.0.0.1:8787:8787`, as `compose.yaml` does. Do not set `NERDGRAM_ALLOWED_HOSTS`. Another machine cannot open the port.
+
+1. Create the token with `docker exec nerdgram1337 nerdgram token create --name local --scope read-write`.
+2. From this computer, use stdio with `docker exec -i` as in [the same-machine case](#1-mcp-client-on-the-same-machine), or HTTP to `http://127.0.0.1:8787/mcp` with the Bearer header.
+
+The browser on this computer can edit diagrams. It still cannot create the token. The published port is the bridge, not loopback inside the container.
+
+### 5. Read and read-write scopes
+
+`tools/list` returns only the tools that token can call. A read token that calls a write tool is refused. The tool is not in that token's list.
+
+Read tools: `nerdgram_list`, `nerdgram_search`, `nerdgram_get`, `nerdgram_export`, `nerdgram_lint`, `nerdgram_render`, `nerdgram_history`, `nerdgram_diff`.
+
+Read-write tools, in addition to those: `nerdgram_create`, `nerdgram_put`, `nerdgram_mkdir`, `nerdgram_rename`, `nerdgram_move`, `nerdgram_duplicate`, `nerdgram_trash`, `nerdgram_generate`, `nerdgram_upsert`, `nerdgram_refresh`, `nerdgram_replace_preview`, `nerdgram_replace_apply`, `nerdgram_baseline`.
+
+Create a read token with `--scope read`, or choose **Read** on the settings page. Create a read-write token with `--scope read-write`.
+
+### 6. Revoke or rotate a token
+
+Revoking stops that token immediately. It cannot be turned back on. The hash stays in the list until you delete the revoked row. Create a new token before you revoke the one a client is using, then put the new value in the client config.
+
+On Node.js, open Settings on `http://127.0.0.1:8787/settings#tokens` and choose **Revoke**.
+
+In Docker:
+
+```bash
+docker exec nerdgram1337 nerdgram token list
+docker exec nerdgram1337 nerdgram token revoke <id>
+docker exec nerdgram1337 nerdgram token create --name ci --scope read-write
+```
+
+`nerdgram token list` prints the id, the scope, the state, the token prefix, and the name. The state is `active` or `revoked`. It does not print the token again.
+
+### 7. When a CORS origin is needed
+
+Set `NERDGRAM_CORS_ORIGINS` when the client sends an `Origin` header that this process would not already allow.
+
+You need it for a Docker LAN browser, including `http://<lan-ip>:8787`, because the container did not discover that address and `NERDGRAM_ALLOWED_HOSTS` does not add an origin. You need it for a DNS name on either install.
+
+You do not need it for curl, NetClaw's HTTP transport, or a typical MCP client. Those send no `Origin`. You do not need it on Node.js for an address the process discovered after `HOST=0.0.0.0`, because that address is already an allowed origin.
+
+`/mcp` checks Origin on GET, POST, and DELETE. A missing Origin is allowed. An Origin the API rejects is **403** with `Forbidden origin`.
+
+### 8. A port other than 8787
+
+The image and a normal Node install use `8787`. To use another port, set `PORT` to the same number inside the process and publish that number. `nerdgram` then uses `http://127.0.0.1:<PORT>` when `NERDGRAM_URL` is unset. `--url` overrides `NERDGRAM_URL` and `PORT`.
+
+Inside a container whose `PORT` is `8790`:
+
+```bash
+docker exec nerdgram1337 nerdgram token create --name ci --scope read-write
+```
+
+That command follows `PORT`. From the host, `http://127.0.0.1:8790/mcp`. From another device, `http://<lan-ip>:8790/mcp`. A stdio client on another device uses `--url http://<lan-ip>:8790`.
+
+## What does not work
+
+Token management and GitHub sign-in accept only a TCP connection from the machine that runs NerdGram. The check is the socket address. A `Host: 127.0.0.1` header from another machine does not pass, and a different case or a trailing slash does not skip the route. In Docker, both a browser on the host and a browser on the LAN arrive from the bridge, so Settings cannot create a token or start the device flow. Use `docker exec nerdgram1337 nerdgram token create`. Sign in with `docker exec nerdgram1337 nerdgram sync login --client-id <id>`.
+
+Creating the repository does not take or return a token, so **Create repository and sync** works in that browser after sign-in. `nerdgram sync connect --name <repo>` is the same call from the terminal. Disconnect deletes the saved token, so that stays on `docker exec nerdgram1337 nerdgram sync disconnect`. The steps are also in [GitHub sync](GitHub-Sync).
+
+`/mcp` is plain HTTP, the same as the rest of this tool port. Do not put it on the public internet. A reverse proxy can terminate HTTPS in front of NerdGram and forward to `127.0.0.1:8787`. NerdGram does not serve TLS itself, and it does not trust `X-Forwarded-For` unless trust proxy is turned on. It is not turned on. The Host the proxy sends still has to be allowed.
+
+The older SSE transport is not served. A client that only speaks SSE cannot connect.
+
+`GET /api/sync/status` is readable from the LAN. It does not include the GitHub access token. A remote caller does not receive the device user code. That code is printed by `nerdgram sync login` on the NerdGram machine.
+
+## Troubleshooting
+
+**401.** The `Authorization: Bearer` value is missing, unknown, or revoked. Create a new token on the NerdGram machine and put that value in the client. A read token that calls a write tool is not a 401. That call is refused because the tool is not in the read list.
+
+**403, code `local_only`.** The request hit a token route, the GitHub client ID, the device flow, or disconnect, from another machine. Create the token, run `nerdgram sync login`, or run `nerdgram sync disconnect` on the NerdGram machine, or with `docker exec`. Creating the repository is not this error. Diagram edits through `/api` are not this error.
+
+**403, `Forbidden host`.** The Host header is not a loopback name, not a discovered address, and not in `NERDGRAM_ALLOWED_HOSTS`. On Docker, set `NERDGRAM_ALLOWED_HOSTS` to the address in the client's URL. On Node.js, `HOST=0.0.0.0` already allows discovered addresses. A browser page with this error is HTML. `/mcp` stays JSON.
+
+**403, `Forbidden origin`.** The client sent an `Origin` that `/api/v1` would reject. This applies to GET `/mcp` as well as POST and DELETE. Add that origin to `NERDGRAM_CORS_ORIGINS`, or use a client that does not send `Origin`. A missing Origin is allowed.
+
+## Security
+
+`/mcp` requires `Authorization: Bearer <token>`. A missing, unknown, or revoked token is **401**. The browser routes under `/api` stay open on the machine and are not a fallback for a failed MCP call. The token does not stop someone who can reach those browser routes. It also does not let another machine create a token. See [Security model](Security-Model).
+
+Host and Origin are the checks `/api/v1` already uses, on every `/mcp` method, including GET. A missing `Origin` is allowed, which is what curl and NetClaw send. An `Origin` that is present has to be one the API allows. A Host or Origin the API rejects is **403**. The token is not written to the log.
+
+The listen address is unchanged. The host default is `127.0.0.1` and `::1`. Docker still publishes `127.0.0.1:8787:8787` unless you publish a LAN address. Copy-paste install examples stay on `:latest`. MCP stores no new credential. The only secret is the automation token you already created, and only its hash is on disk. The server does not call out.
+
+## See also
+
+- [Automation API](Automation-API)
+- [Install](Install)
+- [Command-line tool](Command-Line-Tool)
+- [GitHub sync](GitHub-Sync)
+- [Security model](Security-Model)
+- [NetClaw MCP servers](https://netclaw.dev/configuration/mcp-servers/)

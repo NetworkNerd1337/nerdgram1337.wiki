@@ -1,1 +1,72 @@
-Welcome to the nerdgram1337 wiki!
+# NerdGram1337
+
+> If it isn't diagrammed, it's just a rumor.
+
+NerdGram1337 is a free, open-source, local-first app for network diagrams in [Mermaid](https://mermaid.js.org/). You edit a diagram, preview it live, and keep it as a real `.mmd` file on disk. Generate a diagram from CSV, JSON, network JSON, CDP and LLDP, a routing table, or ARP and MAC tables you already have, and keep hand edits outside the generated block. There is no account, no hosted service, and no paywall.
+
+![Editor open on NetworkMap, with the live preview](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/editor.png)
+
+Current release: **v2.7.18 "Chronometer"** (2026-12-12). MIT licensed, © Ryan Thomas Huff.
+
+## Quick start
+
+Docker is the install to use when you want the app:
+
+```bash
+docker pull ghcr.io/networknerd1337/nerdgram1337:latest
+docker run -d \
+  --name nerdgram1337 \
+  --restart unless-stopped \
+  -p 127.0.0.1:8787:8787 \
+  -e NERDGRAM_DATA_DIR=/data \
+  -e NERDGRAM_INSTALL=docker \
+  -e NERDGRAM_INSTALL_HINT=run \
+  -v nerdgram-data:/data \
+  ghcr.io/networknerd1337/nerdgram1337:latest
+```
+
+Open [http://127.0.0.1:8787](http://127.0.0.1:8787). Compose, Node.js, and publishing on a LAN are in [Install](Install).
+
+## Documentation
+
+### Get started
+
+- [Install](Install). Run NerdGram with Docker, or with Node.js on the machine.
+- [Features](Features). The dashboard lists folders and diagrams in a tree, with search and grid or list view.
+- [FAQ](FAQ). Short answers to the questions that come up first, with a link to the page that has the detail.
+
+### Use it
+
+- [Generate from data](Generate-from-Data). A CSV, JSON, network JSON, routing table, or ARP and MAC paste can build the diagram.
+- [Translators](Translators). A saved export becomes network JSON. The command does not log in.
+- [Design exports](Design-Exports). A diagram and its network JSON can be written as a pyATS testbed, a lab file, or an inventory. Credentials are placeholders.
+- [Data and backups](Data-and-Backups). By default, diagrams live in `diagrams/` inside the project.
+- [GitHub sync](GitHub-Sync). GitHub sync is optional.
+- [Team use](Team-Use). One instance on the LAN, or several instances on one shared library. There are no accounts.
+
+### Automate
+
+- [Automation API](Automation-API). `/api/v1` is for scripts, CI, and other tools.
+- [MCP server](MCP-Server). `/mcp` and `nerdgram mcp` let an MCP client use those tools on this machine, or from another machine on the LAN with the same Host rules as `/api/v1`. The setups are [Use cases](MCP-Server#use-cases).
+- [Command-line tool](Command-Line-Tool). `nerdgram` is the command-line client for NerdGram1337.
+- [Schema compatibility](Schema-Compatibility). Network JSON stays on schemaVersion 1 when a change only adds optional fields, and moves to 2 when a field's meaning changes.
+
+### Operate
+
+- [Configuration](Configuration). Set a variable in the same terminal before `npm run dev` or `npm start`, so the process inherits it.
+- [Security model](Security-Model). NerdGram1337 is a local, single-user personal tool.
+- [Upgrading](Upgrading). Stop the app before you replace it.
+- [Troubleshooting](Troubleshooting). If the API port is taken, the server exits and prints the listen error.
+
+### Project
+
+- [Versioning and releases](Versioning-and-Releases). Releases are semantic versions: `vX.Y.Z`, three numbers with no prerelease suffix.
+- [Roadmap](Roadmap). 2.7.18 Chronometer is the current release. Later milestones run through 3.0.0 Horizon and are not planned yet.
+- [Developing](Developing). The project folders, the npm scripts, and what CI runs.
+
+## Links
+
+- Website: [nerdgram1337.com](https://nerdgram1337.com)
+- Repository: [github.com/NetworkNerd1337/NerdGram1337](https://github.com/NetworkNerd1337/NerdGram1337)
+- Questions and ideas: [Discussions](https://github.com/NetworkNerd1337/NerdGram1337/discussions)
+- Bugs and feature requests: [Issues](https://github.com/NetworkNerd1337/NerdGram1337/issues)
