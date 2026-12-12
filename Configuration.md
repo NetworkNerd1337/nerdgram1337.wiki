@@ -46,6 +46,9 @@ Set a variable in the same terminal before `npm run dev` or `npm start`, so the 
 | `NERDGRAM_CHROME_DUMPIO` | unset | `1` copies the browser's own log to the server log. |
 | `NERDGRAM_RENDER_LAUNCH_TIMEOUT_MS` | `30000` | How long Puppeteer waits for the browser to start. A whole number from 1000 to 600000. Anything else uses 30000. |
 | `NERDGRAM_RENDER_TIMEOUT_MS` | `20000` | Page timeout for one SVG or PNG. A whole number from 1000 to 600000. Anything else uses 20000. |
+| `NERDGRAM_RENDER_LIMIT` | `30` | How many `/api/v1/render` calls one token can make in one window. A whole number above 0. Anything else uses 30. Over the limit is **429** with `Retry-After`. |
+| `NERDGRAM_RENDER_WINDOW_MS` | `60000` | The window for the render limit, in milliseconds. A whole number of 1000 or more. Anything else uses 60000. |
+| `NERDGRAM_CHROME_NO_SANDBOX` | unset | `1` starts the render browser with `--no-sandbox` and `--disable-setuid-sandbox`. The Docker image already does this. Use it only when the browser fails to start in a container or another locked down host. |
 
 ### Bind
 

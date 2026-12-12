@@ -158,7 +158,9 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
 
 You can create, rename, and delete folders and diagrams. Delete moves them to trash. The paste flow is `/new`, and it uses the same folder picker as move and import.
 
-**Folders** and **Diagrams** on the dashboard each fold with a chevron. The heading stays, with a count such as **Folders (3)**. The choice is saved in this browser, and both start open. A tag filter or **Layered only** updates that count. Opening a folder leaves those lists open. **Import** does not print that sentence on the page. The sentence is the button's description, and it is shown only while **Import** is hovered or focused. It goes away when the pointer leaves, focus moves, the page scrolls, or you click the button.
+**Folders**, **Diagrams**, and **Cable maps** fold with a chevron at every folder depth. The heading stays, with a count such as **Diagrams (3)**. One setting for each section is saved in this browser and is shared by every folder, so collapsing Diagrams at the root collapses it inside a folder too. **Expand all** and **Collapse all** use that same setting. A folder with nothing in it is left out, the same as at the root. Diagrams and Cable maps stay, with a count of 0, when that level has none. They start open. A tag filter or **Layered only** updates that count. **Import** does not print that sentence on the page. The sentence is the button's description, and it is shown only while **Import** is hovered or focused. It goes away when the pointer leaves, focus moves, the page scrolls, or you click the button.
+
+The tag chips next to **Filter by tag** are the tags on diagrams and cable maps in the folder you are viewing. A chip can show how many of those items use it. A tag that the next folder also uses stays selected. A tag it does not use is cleared, so the folder does not open already filtered to nothing. **All tags** clears the filter. A folder whose items have no tags says **No tags in this folder**.
 
 A flowchart with layered views turned on shows a **Layered** tag in the tree and in the list, and that tag plus an accent border on its grid card.
 
@@ -202,7 +204,7 @@ Export from the editor is SVG, PNG, JPG, PDF, or one HTML file, and a lab or inv
 
 ### Pan, zoom, and Fit
 
-The preview canvas uses the diagram theme's page color, so a dark theme stays readable when the app is light, and a light theme stays readable when the app is dark. A `themeVariables.background` value, including one from a style preset, wins. Neo dark uses Mermaid's `#333` page color. The graph-paper grid is tinted for that surface. The preview toolbar and the code pane stay on the app theme. Exports are unchanged, and a transparent PNG stays transparent.
+The preview canvas uses the diagram theme's page color, so a dark theme stays readable when the app is light, and a light theme stays readable when the app is dark. A `themeVariables.background` value, including one from a style preset, wins. Neo dark uses Mermaid's `#333` page color. The graph-paper grid is tinted for that surface. The preview toolbar and the code pane stay on the app theme. Theme, Look, and Layout are as wide as their longest choice, and the spare space stays between Preview and Theme. Exports are unchanged, and a transparent PNG stays transparent.
 
 The preview pane shows the diagram from the file. Drag anywhere on the picture to pan. The mouse wheel zooms toward the pointer. A trackpad pinch zooms, and a two-finger scroll pans.
 
@@ -391,7 +393,7 @@ In the sidebar, Recent is a compact row showing how many items are in the list. 
 - Each card has a remove control. Removing one item leaves the dialog open and updates the sidebar count. Removing the last item closes the dialog.
 - **Clear all** empties the list and closes the dialog. A filter that matches nothing leaves the dialog open.
 
-The dialog shows entries in a responsive grid — two or more columns on wide windows, a single column on narrow ones. Each item shows the same preview as its dashboard card (Mermaid render for diagrams, the cable map's own preview for `.cablemap.json` items, with the "Cable map" picture only when that map has no preview) with pending, empty, and failed states plus retry, alongside the name, path, open time, and a type badge.
+The dialog shows entries in a responsive grid: two or more columns on wide windows, a single column on narrow ones. Each item shows the same preview as its dashboard card (Mermaid render for diagrams, the cable map's own preview for `.cablemap.json` items, with the "Cable map" picture only when that map has no preview) with pending, empty, and failed states plus retry, alongside the name, path, open time, and a type badge.
 
 ### Bookmarks
 
@@ -583,13 +585,13 @@ curl -fsS -X POST "http://127.0.0.1:8787/api/history/restore" \
 
 The file you edit stays a plain `.mmd` file. Bookkeeping lives under the data directory:
 
-- `.meta/trash/items/<id>/` — one soft-deleted file or folder, plus the bookmarks and revisions that belonged to it
-- `.meta/versions/p_<encoded-path>/` — the previous contents of one diagram
-- `.meta/locks/p_<encoded-path>.json` — the editor lock for one path
-- `.meta/style-presets.json` — named style presets and the optional default for new diagrams. The values are copied into each diagram. The preset file is not a diagram.
-- `.meta/favorites.json` — bookmarks
-- `.meta/syntax-overrides.json` — notes on syntax-reference pages
-- `.templates/` — templates you saved with **Create as template**. The name starts with a dot, so the folder tree skips it.
+- `.meta/trash/items/<id>/`: one soft-deleted file or folder, plus the bookmarks and revisions that belonged to it
+- `.meta/versions/p_<encoded-path>/`: the previous contents of one diagram
+- `.meta/locks/p_<encoded-path>.json`: the editor lock for one path
+- `.meta/style-presets.json`: named style presets and the optional default for new diagrams. The values are copied into each diagram. The preset file is not a diagram.
+- `.meta/favorites.json`: bookmarks
+- `.meta/syntax-overrides.json`: notes on syntax-reference pages
+- `.templates/`: templates you saved with **Create as template**. The name starts with a dot, so the folder tree skips it.
 
 ## Titles, themes, and notes
 
@@ -1087,6 +1089,7 @@ A path that disappeared and a new file that appeared in the same gap are a match
 
 Only `nerdgram:`, `diagram:`, and a relative `.mmd` path navigate inside the app. An absolute path does not. `javascript:`, `data:`, `file:`, `http`, and `https` stay on the current diagram, with a short note. A path that would leave the data directory is blocked the same way as a file operation. Links stay inside one library so a copied or shared folder still resolves, in both a shared process and a shared folder, and so a click cannot leave that folder.
 
+
 ## Thumbnails, find, and shortcuts
 
 ### Thumbnails
@@ -1270,7 +1273,7 @@ Each card shows a preview, the name, a short description, a category, and the di
 
 **Use template** on a diagram asks for a **File name** and a folder. The folder list is the same picker used when you move a diagram. The app writes a new `.mmd` file and opens that copy in the editor. If the name is already there, the new file is `Name 2.mmd`, then `Name 3.mmd`. The existing file is left as it is. Editing the copy does not change the template.
 
-**Use template** on a cable map asks for a **File name** and a folder in the same `Use <title>` dialog as a diagram, then opens `/tools/cables/new` with that template, writing the `.cablemap.json` file right away. Nothing is written until you confirm the name and folder. The command palette entry **New cable map from template:** does the same thing. In the cable editor, **Commands** lists History, Present, Rename file, Bookmark, the exports, Print, each view, Add row, and Create as template. **Create as template** saves a copy in the User created category. After it saves, the editor shows a confirmation banner — **Saved as a cable map template.** with an **Open gallery** link to `/templates` and a **Dismiss** button — so you can confirm it went to User created and open the gallery from there. The original file is not changed. Edit, Rename, and Delete on that card change the cable template. Edit opens it in the cable editor, marked Editing template, and Back returns to the User created gallery. Rename applies immediately and says so. A refused name clears that note, and Escape clears the error. The unsaved-draft line is not shown after Save. Save writes the template. A name with no letter or number stays in the dialog. The palette uses the same names and groups as the diagram editor: Present diagram, Export as, Editor, Preview, and Export. The schedule does not offer JPG or a transparent PNG. Present ignores Ctrl+K, the same way a diagram does. Diagram entries still open the file-name dialog.
+**Use template** on a cable map asks for a **File name** and a folder in the same `Use <title>` dialog as a diagram, then opens `/tools/cables/new` with that template, writing the `.cablemap.json` file right away. Nothing is written until you confirm the name and folder. The command palette entry **New cable map from template:** does the same thing. In the cable editor, **Commands** lists History, Present, Rename file, Bookmark, the exports, Print, each view, Add row, and Create as template. **Create as template** saves a copy in the User created category. After it saves, the editor shows a confirmation banner that says **Saved as a cable map template.** It has an **Open gallery** link to `/templates` and a **Dismiss** button, so you can confirm it went to User created and open the gallery from there. The original file is not changed. Edit, Rename, and Delete on that card change the cable template. Edit opens it in the cable editor, marked Editing template, and Back returns to the User created gallery. Rename applies immediately and says so. A refused name clears that note, and Escape clears the error. The unsaved-draft line is not shown after Save. Save writes the template. A name with no letter or number stays in the dialog. The palette uses the same names and groups as the diagram editor: Present diagram, Export as, Editor, Preview, and Export. The schedule does not offer JPG or a transparent PNG. Present ignores Ctrl+K, the same way a diagram does. Diagram entries still open the file-name dialog.
 
 ### Create as template
 
@@ -1291,6 +1294,7 @@ Shipped files live in `templates/` at the project root, next to `reference/`. Th
 User templates are `<data>/.templates/<id>.mmd`. The dashboard, trash, and search skip that hidden folder. They stay on the data volume across a container rebuild. GitHub sync does not copy hidden paths. They stay in the library, so a shared folder shares them. See [Team use](Team-Use#what-the-team-shares).
 
 `POST /api/templates` creates one from diagram content or a workspace path. `PUT /api/templates/:id` saves it. `POST /api/templates/:id/rename` renames it. `DELETE /api/templates/:id` deletes it. A shipped id answers **403**. `nerdgram template save <diagram>` and `nerdgram template rm <id>` do the same on this computer. They do not call the API. `--replace` overwrites a user template with the same id.
+
 
 ## Syntax reference
 

@@ -89,6 +89,7 @@ Browsers also send `Origin` and `Sec-Fetch-Site`. The origin has to be the API i
 
 `NERDGRAM_CORS_ORIGINS` adds explicit origins. It is not a wildcard. A foreign origin is **403**. `Sec-Fetch-Site` of `cross-site` is rejected unless that `Origin` is on the list. `same-origin`, `same-site`, and `none` are accepted. A local `curl` that sends neither `Origin` nor `Sec-Fetch-Site` is accepted. It still has to send `Content-Type: application/json`.
 
+
 ```bash
 curl -fsS -X PUT "http://127.0.0.1:8787/api/file" \
   -H "Host: 127.0.0.1:8787" \
