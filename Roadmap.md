@@ -1,6 +1,6 @@
 # Roadmap
 
-2.7.19 Chronometer is the current release. It keeps a narrow editor header readable: a shortened file name ends in an ellipsis, and the Read-only pill stays visible. Milestones from 2.8.0 through 3.0.0 are not planned yet. 2.7.18 Chronometer is the previous release. This is a plan, not a commitment. Scope and order can change.
+3.0.0 Horizon is the current release. It is the CLI, API, and schema stability line. 3.1.0 Latitude is next. 2.7.19 Chronometer is the previous release. This is a plan, not a commitment. Scope and order can change.
 
 ## Contents
 
@@ -27,18 +27,19 @@
 - [2.7.10 Chronometer](#2710-chronometer)
 - [2.7.9 Chronometer](#279-chronometer)
 - [2.7.8 Chronometer](#278-chronometer)
+- [3.0.0 Horizon](#300-horizon)
 - [Later milestones](#later-milestones)
 - [Future ideas (not committed)](#future-ideas-not-committed)
 
 ## Where we are
 
-The current release is 2.7.19, code name Chronometer. **Cable map** under Tools keeps a cable schedule in its own file and does not change `.mmd` files. **Config explorer** under Tools shows a pasted Cisco, Arista EOS, or Junos configuration as a Markmap, and it can switch to a policy reference tree. About lists the Markmap and three.js versions and credits John Capobianco's mind_nmap. **Who's editing** lists open diagrams from the locks this library already stores. A CDP or LLDP diagram can open an opt-in 3-D or 2-D topology view. A node can still open another diagram in this library.
+The current release is 3.0.0, code name Horizon. **Cable map** under Tools keeps a cable schedule in its own file and does not change `.mmd` files. **Config explorer** under Tools shows a pasted Cisco, Arista EOS, or Junos configuration as a Markmap, and it can switch to a policy reference tree. About lists the Markmap and three.js versions and credits John Capobianco's mind_nmap. **Who's editing** lists open diagrams from the locks this library already stores. A CDP or LLDP diagram can open an opt-in 3-D or 2-D topology view. A node can still open another diagram in this library.
 
-**Link to diagram…** picks that diagram from a folder tree. **Links** lists outgoing links and backlinks. Diagram health names a missing target. **From data** can split one import into an overview and child diagrams after a plan you confirm. Settings can show dates and times as the browser default, 24-hour, 12-hour, or ISO. It is published to npm, Docker and GHCR, and the GitHub Release. 2.7.18 is the previous release. It was deprecated on 2026-12-12, and its npm version and GHCR tag stay through 2027-01-11. 2.7.12 was deprecated on 2026-12-10, and its npm version and GHCR tag stay through 2027-01-09. 2.7.11 was deprecated on 2026-12-10, and its npm version and GHCR tag stay through 2027-01-09. 2.7.10 was deprecated on 2026-12-09, and its npm version and GHCR tag stay through 2027-01-08. 2.7.9 was deprecated on 2026-12-08, and its npm version and GHCR tag stay through 2027-01-07. 2.7.8 was deprecated on 2026-12-07, and its npm version and GHCR tag stay through 2027-01-06. 2.7.7 was deprecated on 2026-12-07, and its npm version and GHCR tag stay through 2027-01-06. 2.7.6 was deprecated on 2026-12-06, and its npm version and GHCR tag stay through 2027-01-05. 2.7.5 was deprecated on 2026-12-06, and its npm version and GHCR tag stay through 2027-01-05.
+**Link to diagram…** picks that diagram from a folder tree. **Links** lists outgoing links and backlinks. Diagram health names a missing target. **From data** can split one import into an overview and child diagrams after a plan you confirm. Settings can show dates and times as the browser default, 24-hour, 12-hour, or ISO. It is published to npm, Docker and GHCR, and the GitHub Release. 2.7.19 is the previous release. It was deprecated on 2026-12-13, and its npm version and GHCR tag stay through 2027-01-12. 2.7.12 was deprecated on 2026-12-10, and its npm version and GHCR tag stay through 2027-01-09. 2.7.11 was deprecated on 2026-12-10, and its npm version and GHCR tag stay through 2027-01-09. 2.7.10 was deprecated on 2026-12-09, and its npm version and GHCR tag stay through 2027-01-08. 2.7.9 was deprecated on 2026-12-08, and its npm version and GHCR tag stay through 2027-01-07. 2.7.8 was deprecated on 2026-12-07, and its npm version and GHCR tag stay through 2027-01-06. 2.7.7 was deprecated on 2026-12-07, and its npm version and GHCR tag stay through 2027-01-06. 2.7.6 was deprecated on 2026-12-06, and its npm version and GHCR tag stay through 2027-01-05. 2.7.5 was deprecated on 2026-12-06, and its npm version and GHCR tag stay through 2027-01-05.
 
 2.7.1 was deprecated on 2026-12-06, and its npm version and GHCR tag stay through 2027-01-05. 2.7.0 was deprecated on 2026-12-06, and its npm version and GHCR tag stay through 2027-01-05. 2.6.9 was deprecated on 2026-12-06, and its npm version and GHCR tag stay through 2027-01-05. 2.6.8 was deprecated on 2026-12-06, and its npm version and GHCR tag stay through 2027-01-05. 2.6.7 was deprecated on 2026-12-04, and its npm version and GHCR tag stay through 2027-01-03. 2.6.6 was deprecated on 2026-12-04, and its npm version and GHCR tag stay through 2027-01-03.
 
-2.6.5 was deprecated on 2026-12-03, and its npm version and GHCR tag stay through 2027-01-02. 2.6.4 was deprecated on 2026-12-03, and its npm version and GHCR tag stay through 2027-01-02. 2.1.22, 2.1.23, and 2.1.24 were Docker and GHCR only and were never published to npm. Shipped work stays in the changelog and on the [releases page](https://github.com/NetworkNerd1337/NerdGram1337/releases). Milestones after 2.7.19 are not planned yet.
+2.6.5 was deprecated on 2026-12-03, and its npm version and GHCR tag stay through 2027-01-02. 2.6.4 was deprecated on 2026-12-03, and its npm version and GHCR tag stay through 2027-01-02. 2.1.22, 2.1.23, and 2.1.24 were Docker and GHCR only and were never published to npm. Shipped work stays in the changelog and on the [releases page](https://github.com/NetworkNerd1337/NerdGram1337/releases). The next milestone is 3.1.0 Latitude.
 
 NerdGram stays a local, on-demand, code-first diagram tool. It does not discover the network, poll devices, or store device credentials. How data gets into a diagram today is [Generate from data](Generate-from-Data) and [Translators](Translators).
 
@@ -48,7 +49,7 @@ Ryan calls a milestone release. Until that call, changes start as issues, fold i
 
 Support covers the life of a major.minor line. When a milestone is published, the previous release is deprecated that day and keeps a 30-day grace period. The table and the wording are under [Supported versions](Versioning-and-Releases#supported-versions). How to move an install is in [Upgrading](Upgrading).
 
-The code names below are the names planned for those milestones. A name goes into the `codenames` map when that milestone is cut. 2.5.0 Crossstaff, 2.5.5 Theodolite, 2.5.6 Theodolite, 2.5.7 Theodolite, 2.6 Astrolabe, 2.6.5 Quadrant, 2.6.6 Quadrant, 2.6.7 Quadrant, 2.6.8 Quadrant, 2.6.9 Quadrant, and 2.7 Octant are in the map. 2.6.0, 2.6.1, 2.6.2, 2.6.3, and 2.6.4 use Astrolabe. 2.6.5 through 2.6.9 are Quadrant. 2.7.0 and 2.7.1 are Octant. 2.7.5, 2.7.6, 2.7.7, 2.7.8, 2.7.9, 2.7.10, 2.7.11, 2.7.12, 2.7.13, and 2.7.14, 2.7.15, 2.7.16, 2.7.17, 2.7.18, and 2.7.19 are Chronometer. Later names are not, until those milestones are cut. The map, and the names already shipped, are in [Version numbers and code names](Versioning-and-Releases#version-numbers-and-code-names).
+The code names below are the names planned for those milestones. A name goes into the `codenames` map when that milestone is cut. 2.5.0 Crossstaff, 2.5.5 Theodolite, 2.5.6 Theodolite, 2.5.7 Theodolite, 2.6 Astrolabe, 2.6.5 Quadrant, 2.6.6 Quadrant, 2.6.7 Quadrant, 2.6.8 Quadrant, 2.6.9 Quadrant, and 2.7 Octant are in the map. 2.6.0, 2.6.1, 2.6.2, 2.6.3, and 2.6.4 use Astrolabe. 2.6.5 through 2.6.9 are Quadrant. 2.7.0 and 2.7.1 are Octant. 2.7.5, 2.7.6, 2.7.7, 2.7.8, 2.7.9, 2.7.10, 2.7.11, 2.7.12, 2.7.13, and 2.7.14, 2.7.15, 2.7.16, 2.7.17, 2.7.18, and 2.7.19 are Chronometer. 3.0 Horizon is in the map. Later names are not, until those milestones are cut. The map, and the names already shipped, are in [Version numbers and code names](Versioning-and-Releases#version-numbers-and-code-names).
 
 ## Milestones
 
@@ -63,11 +64,11 @@ The code names below are the names planned for those milestones. A name goes int
 | 2.7.5 | Chronometer | Released. Cable maps: From data and a cable schedule grid, visual views, CSV export (#490). |
 | 2.7.6 | Chronometer | Released. Config explorer hides the remaining SNMP, NTP, RADIUS, WLAN, HSRP, OSPFv3, and Junos secrets (#508). |
 | 2.7.7 | Chronometer | Released. Config explorer hides a password by its position, and the docs pass covers the current tools (#510, #511). |
-| 2.8.0 | Latitude | Features to be determined. |
-| 2.8.5 | Longitude | Features to be determined. |
-| 2.9.0 | Equator | Features to be determined. |
-| 2.9.5 | Sextant | Features to be determined. |
-| 3.0.0 | Horizon | Features to be determined. |
+| 3.0.0 | Horizon | Next. CLI, API, and schema stability. |
+| 3.1.0 | Latitude | Planned after Horizon. |
+| 3.1.5 | Longitude | Planned after Latitude. |
+| 3.2.0 | Equator | Planned after Longitude. |
+| 3.2.5 | Sextant | Planned after Equator. |
 
 ## 2.5.0 Crossstaff
 
@@ -157,7 +158,7 @@ Released as v2.7.7. It ships the Config explorer secret-masking fixes and the do
 
 ## 2.7.19 Chronometer
 
-Released as v2.7.19. This is the current release. Preview selectors fit their labels, dashboard sections and tag chips follow the folder you are viewing, and page headings share one size. A translator reads a saved iTop or TeemIP export, requested by @Hipska. Dialogs, editor toolbars, and theme colors line up in light and dark mode. Settings, the Template gallery, and Syntax reference keep the library sidebar. The topology header matches the other pages, and Config explorer keeps the map in view beside a scrolling configuration pane. 2.7.18 is the previous release. It was deprecated on 2026-12-12, and its npm version and GHCR tag stay through 2027-01-11.
+Released as v2.7.19. Preview selectors fit their labels, dashboard sections and tag chips follow the folder you are viewing, and page headings share one size. A translator reads a saved iTop or TeemIP export, requested by @Hipska. Dialogs, editor toolbars, and theme colors line up in light and dark mode. Settings, the Template gallery, and Syntax reference keep the library sidebar. The topology header matches the other pages, and Config explorer keeps the map in view beside a scrolling configuration pane. 2.7.18 is the previous release. It was deprecated on 2026-12-12, and its npm version and GHCR tag stay through 2027-01-11.
 
 ## 2.7.18 Chronometer
 
@@ -201,9 +202,13 @@ Released as v2.7.8. It ships the Config explorer masking gaps, the docs pass, an
 
 Config explorer hides the remaining SNMP, NTP, RADIUS, TACACS, WLAN, HSRP, OSPFv3, and Junos secrets before they are drawn, copied, or exported (#508). Public keys and a bare key-chain id stay visible.
 
+## 3.0.0 Horizon
+
+Released as v3.0.0. This is the current release. Unknown flags and extra arguments are usage errors. `--json` reports `ok` only when the exit code is 0. A missing folder or diagram is not an empty success. `/api` errors are JSON with `error` and `code`. `X-API-Version` is `1`. A newer `schemaVersion` stays untouched. 2.7.19 is the previous release. It was deprecated on 2026-12-13, and its npm version and GHCR tag stay through 2027-01-12.
+
 ## Later milestones
 
-2.8.0 Latitude, 2.8.5 Longitude, 2.9.0 Equator, 2.9.5 Sextant, and 3.0.0 Horizon do not have features yet. They will be planned later. This page does not invent them.
+3.1.0 Latitude is next. 3.1.5 Longitude, 3.2.0 Equator, and 3.2.5 Sextant follow it. Their features are not chosen yet.
 
 ## Future ideas (not committed)
 

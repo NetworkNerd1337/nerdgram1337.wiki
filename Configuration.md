@@ -40,15 +40,20 @@ Set a variable in the same terminal before `npm run dev` or `npm start`, so the 
 | `NERDGRAM_UPDATE_CHECK` | on | `false`, `0`, `off`, or `no` blocks automatic and manual checks, and **Update now**. |
 | `NERDGRAM_UPDATE_INTERVAL_MS` | `43200000` | How long a saved update answer is kept before the server asks GitHub again. The server still looks about once an hour. Clamped from 1000 to 7 days. |
 | `NERDGRAM_UPDATE_INCLUDE_PRERELEASE` | off | `true`, `1`, `yes`, or `on` includes prereleases even when the About checkbox is clear. |
-| `NERDGRAM_BASELINE_CAP` | `20` | How many named baselines each diagram keeps. They are not dropped by the 20-revision limit. A whole number from 1 to 200. Anything else uses 20. |
+| `NERDGRAM_BASELINE_CAP` | `100` | How many named baselines each diagram or cable map keeps. They are not dropped by the 100-revision limit. A whole number from 1 to 1000. Anything else uses 100. |
+| `NERDGRAM_RENDER_LIMIT` | `30` | How many `/api/v1/render` calls one token can make in one window. A whole number above 0. Anything else uses 30. Over the limit is **429** with `Retry-After`. |
+| `NERDGRAM_RENDER_WINDOW_MS` | `60000` | The window for the render limit, in milliseconds. A whole number of 1000 or more. Anything else uses 60000. |
 | `PUPPETEER_EXECUTABLE_PATH` | unset | Browser Puppeteer launches for SVG and PNG. Unset uses the downloaded chrome-headless-shell. The linux/arm64 image sets this to `/usr/lib/chromium/chromium`, the Debian chromium binary. |
 | `NERDGRAM_CHROME_ARGS` | unset | Extra browser flags, separated by spaces. The arm64 CI smoke sets `--no-zygote --single-process` because QEMU cannot fork Chromium's zygote. Leave this unset on real hardware. |
 | `NERDGRAM_CHROME_DUMPIO` | unset | `1` copies the browser's own log to the server log. |
 | `NERDGRAM_RENDER_LAUNCH_TIMEOUT_MS` | `30000` | How long Puppeteer waits for the browser to start. A whole number from 1000 to 600000. Anything else uses 30000. |
 | `NERDGRAM_RENDER_TIMEOUT_MS` | `20000` | Page timeout for one SVG or PNG. A whole number from 1000 to 600000. Anything else uses 20000. |
-| `NERDGRAM_RENDER_LIMIT` | `30` | How many `/api/v1/render` calls one token can make in one window. A whole number above 0. Anything else uses 30. Over the limit is **429** with `Retry-After`. |
-| `NERDGRAM_RENDER_WINDOW_MS` | `60000` | The window for the render limit, in milliseconds. A whole number of 1000 or more. Anything else uses 60000. |
-| `NERDGRAM_CHROME_NO_SANDBOX` | unset | `1` starts the render browser with `--no-sandbox` and `--disable-setuid-sandbox`. The Docker image already does this. Use it only when the browser fails to start in a container or another locked down host. |
+
+### List pages and history limits
+
+`nerdgram list`, `nerdgram search`, and the matching `/api/v1` list routes take an optional `limit` and `cursor` on that one request. They are not environment variables. Omit both and list still returns the full folder. Omit both and search still returns the capped list of at most 40 hits. `nerdgram search --all` follows `nextCursor` until every match is printed. `limit` is a whole number from 1 to 500. `cursor` is the previous `nextCursor` and requires `limit`. `NERDGRAM_URL` and `--url` choose the server.
+
+Each diagram and cable map keeps the last 100 unnamed revisions. That number is not a setting. Named baselines are extra, up to `NERDGRAM_BASELINE_CAP` (default 100, a whole number from 1 to 1000; anything else stays at 100). Removing a name puts that revision back under the 100-revision limit.
 
 ### Bind
 

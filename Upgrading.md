@@ -4,6 +4,7 @@ Stop the app before you replace it.
 
 ## Contents
 
+- [Upgrading toward 3.0.0 Horizon](#upgrading-toward-300-horizon)
 - [Upgrading to 2.1.27](#upgrading-to-2127)
 - [Upgrading to 2.1.26](#upgrading-to-2126)
 - [Check the data folder](#check-the-data-folder)
@@ -20,6 +21,17 @@ Stop the app before you replace it.
 Paths in this document use two placeholders, always in code formatting so GitHub does not treat the angle brackets as HTML tags. `<data>` is the data directory: `NERDGRAM_DATA_DIR` when that variable is set, and `diagrams/` inside the project when it is not. `<repo>` is the project folder, the git clone or the extracted ZIP.
 
 Stop the app before you replace it. Diagrams stay where they are when you keep the same data directory or the same volume. Do not run `docker volume rm` on a volume you still want. There is no updater inside the container.
+
+## Upgrading toward 3.0.0 Horizon
+
+3.0.0 is not published yet. The changes on `main` are the ones below. Diagrams stay where they are.
+
+- A script that passed an unknown flag now exits 2. `--quiet` and `-q` are flags.
+- `--json` success is `ok: true` only when the exit code is 0. `status` is a number or `null`, never the string `error`.
+- A missing folder is 404, not an empty list. A missing diagram history is 404.
+- `Accept-Version` must be `1` when you send it. Read `X-API-Version`.
+- A settings file from an older release still loads. NerdGram copies it under `.meta/backups/` before adding `schemaVersion`. A file written by a newer release is left untouched.
+- MCP clients that treated "Tool not found" as the only write-tool failure now also see `code` `forbidden`. An idle session id comes back **404**, and the client initializes again. Create and put reject empty text and text with no Mermaid diagram type. `text` and `local_device` on the LLDP prompt still work.
 
 ## Upgrading to 2.1.27
 
@@ -164,7 +176,7 @@ There is no **Update now** for a ZIP. About shows the hand steps.
 
 ## In-app updates
 
-The running version is the **About** button in the top-right header, next to **Support**, and **About NerdGram1337** in the command palette. Both show the version and its code name, for example `v2.7.19 Chronometer`. The header button puts that string in its tooltip. The dialog also shows how this copy was installed, the Mermaid engine version when the build recorded one, the commit when one is known, and links to the author, the issues page, this README, the MIT license, and Ko-fi. The header **Support** button opens Ko-fi directly. `GET /api/version` returns `name`, `version`, `codename`, `commit`, and `installKind`.
+The running version is the **About** button in the top-right header, next to **Support**, and **About NerdGram1337** in the command palette. Both show the version and its code name, for example `v3.0.0 Horizon`. The header button puts that string in its tooltip. The dialog also shows how this copy was installed, the Mermaid engine version when the build recorded one, the commit when one is known, and links to the author, the issues page, this README, the MIT license, and Ko-fi. The header **Support** button opens Ko-fi directly. `GET /api/version` returns `name`, `version`, `codename`, `commit`, and `installKind`.
 
 `GET /api/health` returns those fields plus `"ok": true` and `dataDir`. `installKind` is `git`, `docker`, `zip`, or `unknown`. `commit` is a SHA when the build or the git checkout has one, and null otherwise. Docker never shells out to git to discover a commit. Set `NERDGRAM_COMMIT` at image build time when you want one. When a newer release is available, the side pane shows **New release available!** with that version, and the banner and the release dialog show that release's code name. The side pane notice opens About. It stays hidden when this install matches or is ahead of the latest release, and when the check fails.
 

@@ -49,13 +49,13 @@ The `cli/` directory is what gets published. Its `prepack` script bundles that p
 
 ## Use
 
-`NERDGRAM_URL` overrides the default. When it is unset, `nerdgram` uses `http://127.0.0.1` and the `PORT` environment variable, or `8787` when `PORT` is unset. `--url` overrides both. `NERDGRAM_TOKEN` is an automation token from Settings. `--token` overrides it. `nerdgram --version` prints `nerdgram` and the version with its code name, such as `nerdgram v2.7.19 Chronometer`, then exits. `nerdgram doctor` prints the data-folder report for this computer. It exits 0 when that folder is fine, 1 for a warning, and 2 when the folder is not writable.
+`NERDGRAM_URL` overrides the default. When it is unset, `nerdgram` uses `http://127.0.0.1` and the `PORT` environment variable, or `8787` when `PORT` is unset. `--url` overrides both. `NERDGRAM_TOKEN` is an automation token from Settings. `--token` overrides it. `nerdgram --version` prints `nerdgram` and the version with its code name, such as `nerdgram v3.0.0 Horizon`, then exits. `nerdgram doctor` prints the data-folder report for this computer. It exits 0 when that folder is fine, 1 for a warning, and 2 when the folder is not writable.
 
 An info note, such as a case-insensitive disk, prints as `Info:` and does not change that exit code. It does not take or refresh `.meta/instance-lock.json`. A server that is already running on this machine is not a second instance. Doctor asks that server for `GET /api/doctor` on `127.0.0.1` and the port stored in the lock when it can. If it cannot, the report says NerdGram is running, with the pid and the age of the heartbeat, and that line is not a warning. `--json` prints that report and nothing else. `--repair` quarantines bad settings and history files, restores fresh copies, removes old temp files, and runs migrations.
 
 It does not change diagrams. `--restore <ts>` copies that quarantine set back. Both refuse while a live server holds the lock. Stop the app first, or restore a quarantine set from Settings. `--url http://127.0.0.1:8787` reads `GET /api/doctor` from a running server instead of the local folder. `--json` prints one JSON object and nothing else. Success is `{"ok":true, ...}` with that command's fields, such as `path`, `hits`, `diagnostics`, `folders`, and `files`. Failure is `{"ok":false,"error","status"}` on stdout, and the process exits `1`.
 
-`status` is the HTTP status when the failure has one, such as `500` when a render's SVG would not parse. A failure with no HTTP status uses `"error"`.
+`status` is the HTTP status when the failure has one, such as `500` when a render's SVG would not parse, or `null` when it does not. `code` is set when one is known. Exit 0 is success. Exit 1 is a runtime error or a lint finding. Exit 2 is a usage error, including an unknown flag, or a degraded doctor report. `ok` is true only for exit 0. `--quiet` and `-q` hide the human success text. `nerdgram <command> --help` prints that command. Accepted flags include `--output` / `-o`, `--direction`, `--title`, and `--no-update-links`.
 
 `generate --format network` needs `--view l3` (subnets), `--view l2` (VLANs, trunks, and LAGs), or `--view layered` (both, with element tags). `--group-by` and `--vlan` are not used with layered. `--include-down` draws shutdown and down interfaces. `--vlan` is an integer from 1 to 4094 and keeps Layer 2 links that carry that VLAN. `--group-by` is `platform` or `capability` for CDP and LLDP, `vrf` for a Layer 3 network view, and `site`, `role`, or `platform` for a Layer 2 network view. `refresh` rejects `--view`. The view is already in the diagram. `render <file> --server` renders a workspace path such as `Sites/Campus.mmd`. A file on this computer is rendered without `--server`. Passing that file with `--server` says so, instead of `Not found`.
 
@@ -64,7 +64,10 @@ export NERDGRAM_URL=http://127.0.0.1:8787
 export NERDGRAM_TOKEN=ng_your_token
 
 nerdgram list
+nerdgram list Sites --limit 50
 nerdgram search Atlanta
+nerdgram search Atlanta --limit 20 --cursor <token>
+nerdgram search Atlanta --all
 nerdgram get Welcome.mmd -o Welcome.mmd
 nerdgram put Notes.mmd ./Notes.mmd
 nerdgram export Examples -o ./exported
@@ -123,7 +126,9 @@ Without a sibling data file, `nerdgram duplicate <path>` and `nerdgram delete <p
 
 `nerdgram diff <path> --from <id|name|current> [--to <id|name|current>] [--format md|json|svg]` compares two revisions of one diagram, or a revision and the current file. `--to` defaults to `current`. `--from` and `--to` accept a revision id, a baseline name, or `current`. `--format md` prints a Markdown change summary. `--format json` prints the structured diff, including nodes and edges for a flowchart and a text diff for every diagram type. `--format svg` writes the read-only coloured picture and needs `-o file.svg`. A diagram that is not a flowchart has no picture; the command says to use `md` or `json`. The diagram file is not modified. A read token is enough.
 
-`nerdgram baseline <path> --name "…" [--note "…"] [--id <revision>]` saves the current diagram as a named baseline. `--id` names an existing revision instead of snapshotting the current file. The name is kept when the 20-revision limit drops older saves. The command needs a read-write token. Removing a name is `DELETE /api/v1/history/baseline`.
+`nerdgram list [folder] [--limit n] [--cursor token]` lists one folder. `nerdgram search <query> [--limit n] [--cursor token] [--all]` searches. Omit `limit`, `cursor`, and `all` and the result is the same capped list as before: at most 40 hits. `--limit` is a whole number from 1 to 500 and pages every match. `--cursor` is the previous page's `nextCursor` and is only valid with `--limit`. `--all` follows `nextCursor` until the last page and prints every match. It uses `--limit` as the page size, or 100 when `--limit` is omitted. A bad `limit` or `cursor` is rejected. `NERDGRAM_URL` and `--url` choose the server, the same as the other commands.
+
+`nerdgram baseline <path> --name "…" [--note "…"] [--id <revision>]` saves the current diagram as a named baseline. `--id` names an existing revision instead of snapshotting the current file. Each diagram keeps the last 100 unnamed revisions. A name is kept when that limit drops older saves. Named baselines stop at 100, or at `NERDGRAM_BASELINE_CAP` when that is a whole number from 1 to 1000. Anything else stays at 100. The command needs a read-write token. Removing a name is `DELETE /api/v1/history/baseline`.
 
 `nerdgram replace <find> <replace> [--folder path] [--regex] [--whole-word] [--match-case] [--front-matter] [--no-recursive] [--dry-run] [--yes]` previews a replace across diagrams. The default prints the preview and writes nothing. `--dry-run` is that default. `--yes` applies the preview, skipping a diagram that would not parse, a diagram open in an editor, and a file that changed after the preview. Each saved diagram gets a revision first. `--folder` limits the scope. `--no-recursive` does not enter subfolders. The body is searched unless `--front-matter` is set. Hidden files, `.meta`, trash, and templates are not changed.
 
@@ -185,6 +190,8 @@ Every `nerdgram` command is listed with the `/api/v1` route it calls. `none` mea
 | none | `GET /api/v1/openapi.json` |
 | none | `GET /api/v1/schema/network.json` |
 | none | `GET /api/v1/schema/graph.json` |
+| none | `GET /api/v1/whoami` |
+| none | `GET /api/v1/folders` |
 | `nerdgram list` | `GET /api/v1/diagrams` |
 | `nerdgram search` | `GET /api/v1/search` |
 | `nerdgram get` | `GET /api/v1/diagrams/content` |
@@ -272,6 +279,20 @@ jobs:
 ```
 
 To render from a running server instead, create a read token, store it as a secret, and set `NERDGRAM_URL` and `NERDGRAM_TOKEN`.
+
+## CLI, API, and MCP
+
+The same job uses the same idea on each surface, with these names:
+
+| Job | CLI | API | MCP |
+| --- | --- | --- | --- |
+| Delete | `delete` | `DELETE /api/v1/diagrams` | `nerdgram_trash` |
+| Generate input | `--data <file>` | `text` | `data` |
+| Sibling data | `--copy-data`, `--share-data`, `--with-data`, `--keep-data` | `copyData`, `deleteData` | the same JSON fields |
+| Overwrite | `put` sends `force: true` | PUT is 409 unless `force` or `expectedHash` | `force: true` when `expectedHash` is omitted |
+| Diff target | `--to` defaults to current | `to` defaults to current | `to` is still required by the tool schema |
+
+`mkdir`, lint of unsaved source, generate preview, link repair, and replace undo are API routes. The CLI has `repair-links` and `replace --undo`. MCP does not add those tools in this release. Convert and design export stay local CLI commands. A read token can call `nerdgram_replace_preview`.
 
 ## See also
 
