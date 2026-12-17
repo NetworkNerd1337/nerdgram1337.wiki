@@ -12,10 +12,11 @@ Releases are semantic versions: `vX.Y.Z`, three numbers with no prerelease suffi
 - [What the update check offers](#what-the-update-check-offers)
 - [Release policy](#release-policy)
 - [Cutting a release](#cutting-a-release)
+  - [Deprecate the previous release](#deprecate-the-previous-release)
 
 Releases are semantic versions: `vX.Y.Z`, three numbers with no prerelease suffix. `X` is the major line, `Y` is the maintenance line, and `Z` is the patch. The root `package.json` `version` is the version of the tree you have. A GitHub Release and its git tag use the same numbers with a leading `v`.
 
-This tree is v3.0.5, code name Horizon. v1.0.5 was the first release, code name Atlas, and v1.0.6 was the patch after it. Each published tag has a GitHub Release, listed on the [Releases page](https://github.com/NetworkNerd1337/NerdGram1337/releases). GHCR keeps `v3.0.5` and `:latest`. The image for this tree is `ghcr.io/networknerd1337/nerdgram1337:v3.0.5`. Support and the grace period are in [Supported versions](#supported-versions).
+This tree is v3.2.5, code name Sextant. v1.0.5 was the first release, code name Atlas, and v1.0.6 was the patch after it. Each published tag has a GitHub Release, listed on the [Releases page](https://github.com/NetworkNerd1337/NerdGram1337/releases). GHCR keeps `v3.2.5` and `:latest`. The image for this tree is `ghcr.io/networknerd1337/nerdgram1337:v3.2.5`. Support and the grace period are in [Supported versions](#supported-versions).
 
 ## Version numbers and code names
 
@@ -39,8 +40,12 @@ A code name belongs to a milestone. The key in the map is the major and the mino
 | 2.7.0 and 2.7.1 | Octant | 2.7.0 |
 | 2.7.5, 2.7.6, 2.7.7, 2.7.8, 2.7.9, 2.7.10, 2.7.11, 2.7.12, and 2.7.13 | Chronometer | 2.7.5 |
 | 3.0.y | Horizon | 3.0.0 |
+| 3.1.0 through 3.1.4 | Latitude | not published on its own, shipped in 3.2.5 |
+| 3.1.5 and later 3.1.y | Longitude | not published on its own, shipped in 3.2.5 |
+| 3.2.0 through 3.2.4 | Equator | not published on its own, shipped in 3.2.5 |
+| 3.2.5 and later 3.2.y | Sextant | 3.2.5 |
 
-1.4.8 is the last Atlas release. There was no separate 1.8.0 tag. 1.8.5 ships milestone 1.8.0 and milestone 1.8.5. This tree is v3.0.5, code name Horizon. 2.7.5, 2.7.6, 2.7.7, 2.7.8, 2.7.9, 2.7.10, 2.7.11, 2.7.12, 2.7.13, 2.7.14, 2.7.15, 2.7.16, 2.7.17, 2.7.18, and 2.7.19 are Chronometer. 3.0.0, 3.0.1, 3.0.2, 3.0.3, 3.0.4, and 3.0.5 are Horizon. A later patch keeps the name of the latest key at or before it. A 2.7.5 or later 2.7 patch is Chronometer. A 3.0 patch is Horizon. 1.9 and 2.0.y are not named.
+1.4.8 is the last Atlas release. There was no separate 1.8.0 tag. 1.8.5 ships milestone 1.8.0 and milestone 1.8.5. There was no separate 3.1.0, 3.1.5, or 3.2.0 tag. 3.2.5 ships milestones 3.1.0 Latitude, 3.1.5 Longitude, 3.2.0 Equator, and 3.2.5 Sextant. This tree is v3.2.5, code name Sextant. 2.7.5, 2.7.6, 2.7.7, 2.7.8, 2.7.9, 2.7.10, 2.7.11, 2.7.12, 2.7.13, 2.7.14, 2.7.15, 2.7.16, 2.7.17, 2.7.18, and 2.7.19 are Chronometer. 3.0.0, 3.0.1, 3.0.2, 3.0.3, 3.0.4, and 3.0.5 are Horizon. A later patch keeps the name of the latest key at or before it. A 2.7.5 or later 2.7 patch is Chronometer. A 3.0 patch is Horizon. A 3.1 patch before 3.1.5 is Latitude, and 3.1.5 or later is Longitude. A 3.2 patch before 3.2.5 is Equator, and 3.2.5 or later is Sextant. 3.3 has no name yet. 1.9 and 2.0.y are not named.
 
 Which number moves:
 
@@ -50,11 +55,11 @@ Which number moves:
 
 The running app shows the version and the code name together.
 
-The `codenames` map in the root `package.json` is the source of truth. The key is the major and the minor where the name starts, or a later patch when the name changes inside that minor. The starting keys are `"1.0"`, `"1.5"`, `"1.6"`, `"1.7"`, `"1.8"`, `"2.1"`, `"2.1.5"`, `"2.5"`, `"2.5.5"`, `"2.6"`, `"2.6.5"`, `"2.7"`, `"2.7.5"`, and `"3.0"`. A release whose minor has no entry fails `npm run version:check`. 1.9 and 2.0 have no entry. A later 2.y has no entry until it is added. Later patch keys that keep the same name are `"2.5.6"`, `"2.5.7"`, `"2.6.6"`, `"2.6.7"`, `"2.6.8"`, `"2.6.9"`, `"2.7.6"`, `"2.7.7"`, `"2.7.8"`, `"2.7.9"`, `"2.7.10"`, `"2.7.11"`, `"2.7.12"`, `"2.7.13"`, `"2.7.14"`, `"2.7.15"`, `"2.7.16"`, `"2.7.17"`, `"2.7.18"`, and `"2.7.19"`. `"3.0"` covers 3.0.0 and later 3.0 patches. The GitHub Release title for a tag is `vX.Y.Z Code name`.
+The `codenames` map in the root `package.json` is the source of truth. The key is the major and the minor where the name starts, or a later patch when the name changes inside that minor. The starting keys are `"1.0"`, `"1.5"`, `"1.6"`, `"1.7"`, `"1.8"`, `"2.1"`, `"2.1.5"`, `"2.5"`, `"2.5.5"`, `"2.6"`, `"2.6.5"`, `"2.7"`, `"2.7.5"`, `"3.0"`, `"3.1"`, `"3.1.5"`, `"3.2"`, and `"3.2.5"`. A release whose minor has no entry fails `npm run version:check`. 1.9 and 2.0 have no entry. A later 2.y has no entry until it is added. Later patch keys that keep the same name are `"2.5.6"`, `"2.5.7"`, `"2.6.6"`, `"2.6.7"`, `"2.6.8"`, `"2.6.9"`, `"2.7.6"`, `"2.7.7"`, `"2.7.8"`, `"2.7.9"`, `"2.7.10"`, `"2.7.11"`, `"2.7.12"`, `"2.7.13"`, `"2.7.14"`, `"2.7.15"`, `"2.7.16"`, `"2.7.17"`, `"2.7.18"`, and `"2.7.19"`. `"3.0"` covers 3.0.0 and later 3.0 patches. `"3.2.5"` covers 3.2.5 and later 3.2 patches. The GitHub Release title for a tag is `vX.Y.Z Code name`.
 
 ## Supported versions
 
-Support covers the life of a major.minor line. Every 3.0.x release is supported until the next minor or major release, for example 3.1.0 or 4.0.0. After that release, 3.0.x gets no support and no fixes. Within a line, only the newest release is published. That release is 3.0.5. Security fixes land there. 3.0.5 is published to npm, Docker and GHCR, and the GitHub Release. Pull `ghcr.io/networknerd1337/nerdgram1337:latest` for this release. Versions below 3.0 are not supported.
+Support covers the life of a major.minor line. Every 3.2.x release is supported until the next minor or major release, for example 3.3.0 or 4.0.0. After that release, 3.2.x gets no support and no fixes. Within a line, only the newest release is published. That release is 3.2.5. Security fixes land there. 3.2.5 is published to npm, Docker and GHCR, and the GitHub Release. 3.0.5 is the previous release. There were no 3.1 releases. Pull `ghcr.io/networknerd1337/nerdgram1337:latest` for this release. Versions below 3.2 are not supported.
 
 When a milestone release is published, the previous release is deprecated immediately and loses support that same day. `npm deprecate` marks it with an "upgrade to latest" message. Its npm version and GHCR version tag stay published for 30 days, so pinned installs and lockfiles keep working while people upgrade. After 30 days, that version is unpublished from npm where npm allows it, and its GHCR version tag is removed. Only the previous release gets that grace period.
 
@@ -64,8 +69,9 @@ npm versions older than 2.1.21 are deprecated and are not supported. Their GHCR 
 
 | Version | Deprecated on | Grace through | Notes |
 | --- | --- | --- | --- |
-| 3.0.5 | | | Current release. |
-| 3.0.4 | 2026-12-16 | 2027-01-14 | Previous release. |
+| 3.2.5 | | | Current release. Ships 3.1.0, 3.1.5, 3.2.0, and 3.2.5. |
+| 3.0.5 | 2026-12-17 | 2027-01-15 | Previous release. |
+| 3.0.4 | 2026-12-16 | 2027-01-14 | |
 | 3.0.3 | 2026-12-15 | 2027-01-14 | |
 | 3.0.2 | 2026-12-15 | 2027-01-14 | |
 | 3.0.1 | 2026-12-15 | 2027-01-14 | |
@@ -76,10 +82,10 @@ npm versions older than 2.1.21 are deprecated and are not supported. Their GHCR 
 | 2.7.16 | 2026-12-11 | 2027-01-11 | |
 | 2.7.15 | 2026-12-11 | 2027-01-10 | |
 | 2.7.14 | 2026-12-11 | 2027-01-10 | |
-|| 2.7.13 | 2026-12-11 | 2027-01-10 | |
-|| 2.7.11 | 2026-12-10 | 2027-01-09 | |
-|| 2.7.10 | 2026-12-09 | 2027-01-08 | |
-|| 2.7.9 | 2026-12-08 | 2027-01-07 | |
+| 2.7.13 | 2026-12-11 | 2027-01-10 | |
+| 2.7.11 | 2026-12-10 | 2027-01-09 | |
+| 2.7.10 | 2026-12-09 | 2027-01-08 | |
+| 2.7.9 | 2026-12-08 | 2027-01-07 | |
 | 2.7.8 | 2026-12-07 | 2027-01-06 | |
 | 2.7.7 | 2026-12-07 | 2027-01-06 | |
 | 2.7.6 | 2026-12-06 | 2027-01-05 | |
@@ -106,11 +112,11 @@ npm versions older than 2.1.21 are deprecated and are not supported. Their GHCR 
 
 ## Pin a version or move to another
 
-Install examples and `compose.yaml` use `:latest`. GHCR also keeps the tag for this tree, `v3.0.5`, and `:latest`. How long that previous tag stays is in [Supported versions](#supported-versions).
+Install examples and `compose.yaml` use `:latest`. GHCR also keeps the tag for this tree, `v3.2.5`, and `:latest`. How long that previous tag stays is in [Supported versions](#supported-versions).
 
 Git and ZIP examples in this section still write the tag as `vX.Y.Z`. Those Git tags stay. Substitute the release you want for a git or ZIP checkout. `:latest` is not a version. It is the newest full release the image workflow has pushed. A cached `:latest` moves only after a pull.
 
-**Docker, stay on one release.** Pin `:vX.Y.Z` instead of `:latest`. [Pin a version](Upgrading#pin-a-version) has the example and the two cases: a shared folder where every instance should run the same version, and choosing when an upgrade happens. Recreate the container on the same `nerdgram-data` volume when you change tags. The steps are [Update a Docker install](Upgrading#update-a-docker-install). The workflow also pushes `sha-<commit>` for that build. GHCR keeps `v2.7.13` and `:latest`. An older GHCR tag, including an older `sha-` tag, has been removed.
+**Docker, stay on one release.** Pin `:vX.Y.Z` instead of `:latest`. [Pin a version](Upgrading#pin-a-version) has the example and the two cases: a shared folder where every instance should run the same version, and choosing when an upgrade happens. Recreate the container on the same `nerdgram-data` volume when you change tags. The steps are [Update a Docker install](Upgrading#update-a-docker-install). The workflow also pushes `sha-<commit>` for that build. GHCR keeps `v3.2.5` and `:latest`. An older GHCR tag, including an older `sha-` tag, has been removed.
 
 **Docker, take each full release.** `compose.yaml` as shipped uses `ghcr.io/networknerd1337/nerdgram1337:latest`. When a new full release is published, `docker compose pull` moves that tag, and you recreate the container on the same volume. `:latest` follows full releases. It is not a prerelease. Do not pin an image tag older than the previous release. Only that release stays for 30 days.
 
@@ -148,11 +154,11 @@ Those notes are on `main` as soon as the pull request merges. Anyone who runs Ne
 
 The version bump, the code name, the git tag, the npm publish, and the GHCR image happen only at a milestone release. That path is [Cutting a release](#cutting-a-release). The repository variable `NPM_PUBLISH_ENABLED` gates the npm job. It is set to `true`. Unset it to skip npm. The tag still creates the GitHub Release and the GHCR image.
 
-When that milestone is published, the previous release is deprecated immediately and loses support that same day. Dates and the 30-day grace are in the [grace-period table](#grace-period). `npm deprecate` marks that npm release with an "upgrade to latest" message. 2.1.22, 2.1.23, and 2.1.24 were Docker and GHCR only and were never published to npm. 2.1.25, 2.1.26, 2.1.27, 2.1.28, 2.5.0, 2.5.1, 2.5.5, 2.5.6, 2.5.7, 2.6.0, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.6.5, 2.6.6, 2.6.7, 2.6.8, 2.6.9, 2.7.0, 2.7.1, 2.7.5, 2.7.6, 2.7.7, 2.7.8, 2.7.9, 2.7.11, 2.7.12, 2.7.13, 2.7.14, 2.7.15, 2.7.16, 2.7.17, 2.7.18, 2.7.19, 3.0.0, 3.0.1, 3.0.2, 3.0.3, 3.0.4, and 3.0.5 publish to npm. 3.0.4 is the previous release.
+When that milestone is published, the previous release is deprecated immediately and loses support that same day. Dates and the 30-day grace are in the [grace-period table](#grace-period). `npm deprecate` marks that npm release with an "upgrade to latest" message. 2.1.22, 2.1.23, and 2.1.24 were Docker and GHCR only and were never published to npm. 2.1.25, 2.1.26, 2.1.27, 2.1.28, 2.5.0, 2.5.1, 2.5.5, 2.5.6, 2.5.7, 2.6.0, 2.6.1, 2.6.2, 2.6.3, 2.6.4, 2.6.5, 2.6.6, 2.6.7, 2.6.8, 2.6.9, 2.7.0, 2.7.1, 2.7.5, 2.7.6, 2.7.7, 2.7.8, 2.7.9, 2.7.11, 2.7.12, 2.7.13, 2.7.14, 2.7.15, 2.7.16, 2.7.17, 2.7.18, 2.7.19, 3.0.0, 3.0.1, 3.0.2, 3.0.3, 3.0.4, 3.0.5, and 3.2.5 publish to npm. 3.1.0, 3.1.5, and 3.2.0 were not published on their own. 3.0.5 is the previous release.
 
 Install or upgrade to the latest release. Git tags stay, so a checkout of an old tag still works.
 
-Support lasts for one major.minor line. Every 2.7.x release is supported until the next minor or major release, for example 2.8.0 or 3.0.0. From then on, 2.7.x gets no support and no fixes. Inside the line, only the newest release is published. The details are under [Supported versions](#supported-versions).
+Support lasts for one major.minor line. Every 3.2.x release is supported until the next minor or major release, for example 3.3.0 or 4.0.0. From then on, 3.2.x gets no support and no fixes. Inside the line, only the newest release is published. The details are under [Supported versions](#supported-versions).
 
 ## Cutting a release
 
@@ -174,15 +180,52 @@ This is the maintainer path for a milestone release. A normal pull request does 
 
    Keep pending notes under `## Unreleased`, above the numbered releases. When nothing is pending, that section is the line `_No unreleased items._`. A blank Unreleased heading is not allowed: it looks like the heading for the release below it, and `npm run version:check` fails. `npm run version:sync` is what cuts the release notes. If this version does not have a section yet and Unreleased has real notes, it moves those notes under `## X.Y.Z "Code name" - YYYY-MM-DD` (the date is the UTC day the command runs) and sets Unreleased back to `_No unreleased items._`. If the version section is already there, it does not copy the notes a second time. Notes that are still only under Unreleased stay there for the next release. You can edit the new section after that. The quoted code name has to match the map. The section body is the GitHub Release notes. `_No unreleased items._` is not part of that body. The notes script also accepts `## X.Y.Z` and `## [X.Y.Z]`, with an optional code name and date, but `version:check` requires the code name on the heading. The release title is not taken from the heading. It is `vX.Y.Z "Code name"` from the tag and the map.
 
-5. Commit, merge to `main`, then tag and push.
+   In that same pull request, name the new release as current in this file, in `SECURITY.md`, and in the README. List the previous release as deprecated on the release day, with grace through that day plus 29 days, and update the supported-versions text and the [grace-period table](#grace-period). Update-check fixtures and their tests treat the new version as installed and the next patch as the one offered next.
 
-   `vX.Y.Z` is that version:
+   Before you open the pull request, run `npm run version:check`, `npm run lint`, `npm run build`, `npm test`, and `node scripts/check-supply-chain.mjs`.
+
+5. Open the pull request from the latest `main`. Wait until every CI check is green on that head, and confirm the branch is not behind `main`. Squash-merge. The tag goes on the squash commit on `main`, not on the pull request head.
+
+   Create an annotated tag on that commit and push only that tag. The tag name is `vX.Y.Z`. The message is `vX.Y.Z Code name`. The tagger is the maintainer's name and email. The maintainer supplies that identity for the release. Do not write a personal email into the repository. Do not move or delete an existing tag.
 
 ```bash
 git checkout main
 git pull
-git tag vX.Y.Z
+git -c user.name="<maintainer name>" -c user.email="<maintainer email>" tag -a vX.Y.Z -m "vX.Y.Z Code name"
 git push origin vX.Y.Z
+```
+
+   When `git push` is not available, create the same annotated tag with the GitHub API. Create the tag object first. `object` is the merge commit. The response `sha` is the tag object, not the commit.
+
+```http
+POST /repos/NetworkNerd1337/NerdGram1337/git/tags
+```
+
+```json
+{
+  "tag": "vX.Y.Z",
+  "message": "vX.Y.Z Code name",
+  "object": "<merge-commit-sha>",
+  "type": "commit",
+  "tagger": {
+    "name": "<maintainer name>",
+    "email": "<maintainer email>",
+    "date": "<ISO-8601>"
+  }
+}
+```
+
+   Then create the ref. Its `sha` is the tag object's `sha` from the response above. A ref that points at the commit is a lightweight tag. This release uses an annotated tag. Push only `vX.Y.Z`.
+
+```http
+POST /repos/NetworkNerd1337/NerdGram1337/git/refs
+```
+
+```json
+{
+  "ref": "refs/tags/vX.Y.Z",
+  "sha": "<tag-object-sha>"
+}
 ```
 
 6. Let the release workflow publish the GitHub Release.
@@ -199,11 +242,45 @@ git push origin vX.Y.Z
 
 After the tag is pushed, check the release and the image:
 
+- `release.yml` and `docker-publish.yml` both succeeded for that tag.
 - The GitHub Release title is `vX.Y.Z Code name`, and the body is that version's section of `CHANGELOG.md`, with no extra "What's Changed" list appended.
 - `GET /api/version` on a build of that tag returns the same `version` and `codename`.
 - `docker pull ghcr.io/networknerd1337/nerdgram1337:vX.Y.Z` succeeds. If the package is private, set it to **Public** once and pull again.
+- The GHCR digest for `:vX.Y.Z` matches `:latest`. `docker buildx imagetools inspect ghcr.io/networknerd1337/nerdgram1337:vX.Y.Z` and the same command for `:latest` show one manifest-list digest.
+- Without a local Docker daemon, compare `docker-content-digest` from two anonymous `HEAD` requests. The token is a short-lived public pull token. Do not print it.
+
+```bash
+accept='application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json'
+token=$(curl -fsS "https://ghcr.io/token?service=ghcr.io&scope=repository:networknerd1337/nerdgram1337:pull" | node -e "let s='';process.stdin.on('data',d=>s+=d);process.stdin.on('end',()=>process.stdout.write(JSON.parse(s).token))")
+for tag in vX.Y.Z latest; do
+  curl -fsSI -H "Authorization: Bearer $token" -H "Accept: $accept" \
+    "https://ghcr.io/v2/networknerd1337/nerdgram1337/manifests/$tag" \
+    | awk 'tolower($1)=="docker-content-digest:" { print }'
+done
+```
+
 - `docker image inspect ghcr.io/networknerd1337/nerdgram1337:vX.Y.Z` shows `org.opencontainers.image.version` and `org.opencontainers.image.codename` for that release. A new container's `/api/health` returns the same version and code name, and an empty volume has `/data/Welcome.mmd`.
-- `npm view nerdgram1337 version` prints that release. `npx nerdgram1337 --help` then prints the command list.
+- `npm view nerdgram1337 dist-tags.latest` prints that release. `npx nerdgram1337 --help` then prints the command list.
+
+### Deprecate the previous release
+
+Deprecate the previous npm version once `dist-tags.latest` is the new release. Read the wording already on an older version with `npm view nerdgram1337@<older> deprecated`, and keep that sentence shape. The recent shape is `<prev> is deprecated. Upgrade to X.Y.Z Code name or later. Supported until YYYY-MM-DD.` The date is the grace-through day, the release day plus 29 days.
+
+Authenticate with `NPM_TOKEN` from the environment. Write it into a temporary npm userconfig, mode 600, pass that file with `--userconfig`, and delete the file as soon as the command finishes, including when it fails. Do not print the file, the environment, or the token, and do not enable shell tracing around this command. Do not commit the file.
+
+```bash
+tmp=$(mktemp)
+chmod 600 "$tmp"
+printf '%s\n' "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > "$tmp"
+npm deprecate "nerdgram1337@<prev>" "<message>" --userconfig "$tmp"
+status=$?
+rm -f "$tmp"
+test "$status" -eq 0
+```
+
+Confirm with `npm view nerdgram1337@<prev> deprecated --prefer-online`. The registry can take about a minute to show the new message. If npm asks for a passkey or any other interactive login, stop. The maintainer finishes that step.
+
+The deprecated version and its GHCR tag stay published through the grace period. After those 30 days, unpublishing that npm version and removing its GHCR tag happen only when the maintainer explicitly asks. Do not do either on your own.
 
 ## See also
 

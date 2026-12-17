@@ -8,7 +8,7 @@ I built it for myself, to take the friction out of creating and maintaining accu
 
 ![Editor open on NetworkMap, with the live preview](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/editor.png)
 
-Current release: **v3.0.5 "Horizon"** (2026-12-16). MIT licensed, © Ryan Thomas Huff.
+Current release: **v3.2.5 "Sextant"** (2026-12-17). MIT licensed, © Ryan Thomas Huff.
 
 ## Quick start
 
@@ -65,7 +65,7 @@ The `nerdgram` command-line client is on npm: `npm install -g nerdgram1337`. It 
 ### Project
 
 - [Versioning and releases](Versioning-and-Releases). Releases are semantic versions: `vX.Y.Z`, three numbers with no prerelease suffix.
-- [Roadmap](Roadmap). 3.0.5 Horizon is the current release. 3.1.0 Latitude is next. Future ideas at the end are not committed.
+- [Roadmap](Roadmap). 3.2.5 Sextant is the current release. It ships the 3.1.0 Latitude, 3.1.5 Longitude, 3.2.0 Equator, and 3.2.5 Sextant milestones. Future ideas at the end are not committed.
 - [Developing](Developing). The project folders, the npm scripts, and what CI runs.
 
 ## Links

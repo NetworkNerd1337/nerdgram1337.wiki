@@ -57,6 +57,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Revisions](#revisions)
   - [Baselines](#baselines)
   - [Compare](#compare)
+  - [Escalate to change runbook](#escalate-to-change-runbook)
   - [Confirmations](#confirmations)
   - [History API](#history-api)
   - [Where bookkeeping is stored](#where-bookkeeping-is-stored)
@@ -88,8 +89,26 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
 - [Cable maps](#cable-maps)
   - [Start screen](#start-screen)
   - [Views](#views)
+  - [Fiber strands and splices](#fiber-strands-and-splices)
   - [Export](#export)
   - [Sharing and locks](#sharing-and-locks)
+- [Circuit inventories](#circuit-inventories)
+- [Change runbooks](#change-runbooks)
+  - [Circuit inventory screen](#circuit-inventory-screen)
+  - [Circuit columns](#circuit-columns)
+  - [Circuit editor](#circuit-editor)
+  - [Import a circuit table](#import-a-circuit-table)
+  - [Circuit export](#circuit-export)
+  - [Circuit templates](#circuit-templates)
+- [Rack elevations](#rack-elevations)
+  - [Rack elevation screen](#rack-elevation-screen)
+  - [Site](#site)
+  - [Racks, devices, and power](#racks-devices-and-power)
+  - [Elevation](#elevation)
+  - [Rack elevation editor](#rack-elevation-editor)
+  - [Import a rack table](#import-a-rack-table)
+  - [Rack elevation export](#rack-elevation-export)
+  - [Rack elevation templates](#rack-elevation-templates)
 - [Diagram checks](#diagram-checks)
   - [Diagram health page](#diagram-health-page)
   - [Check cache](#check-cache)
@@ -233,7 +252,7 @@ Drag the divider between the code pane and the preview to give either side more 
 
 The toolbar sets the diagram theme, look, and layout, and it has the zoom percent, **Fit**, **Present**, and **Diagram tools**.
 
-- At a desktop width, 1280 pixels and wider, **Preview** and those controls stay on one row. **Present** is a play icon there, and its name is still Present. A narrower window can wrap that row.
+- At a desktop width, 1280 pixels and wider, **Preview** and those controls stay on one row. **Present** is a play icon there, and its name is still Present. The **Theme**, **Look**, and **Layout** labels shrink before the row overflows, so **Theme** stays inside the preview pane. A narrower window can wrap that row.
 - **Diagram tools** lists **Layers**, **Link to diagram…**, **Links**, **Suggest groups**, and **Trace path**. On a CDP or LLDP diagram it also lists **3-D view** and **2-D view**. **Trace path** opens over the canvas instead of pushing the diagram down.
 - **Diagram info**, **History**, **Create as template**, **Syntax reference**, and **Refresh from data** (when the diagram has a data file) are under **More** in the editor header. Editing a user-created template leaves out **History** and **Refresh from data**.
 - Those controls are not part of the pan. Text outside the preview, including the code pane, still selects as usual.
@@ -572,7 +591,7 @@ The name, note, and the time it was named live in the same `.meta` revision inde
 
 **Compare** in History shows what changed between two revisions, or between a revision and the current diagram. **Compare with baseline** starts from a named one.
 
-The compare window stays within the screen, about 90% of the window height, including when the window is not maximized. The title, From and To, and the Merged, Side by side, and Text choices stay put. Export and **Back to history** stay at the bottom of the comparison. **Back to history** returns to the revision list. **Close** stays in the dialog footer, the same button as on the list, and closes Version history. Escape does that too. The comparison itself scrolls inside that frame. From, To, the picture, and the Save baseline Name and Note fields follow the app theme in dark, light, and the default theme.
+The compare window stays within the screen, about 90% of the window height, including when the window is not maximized. The title, From and To, and the Merged, Side by side, and Text choices stay put. The footer stays at the bottom of the comparison, under a divider. Export buttons are on the left, and **Back to history** and **Close** are on the right, in the same row. For a diagram whose two versions differ, **Escalate to change runbook** comes first on the right. On a narrow window the row wraps. **Back to history** returns to the revision list. **Close** closes Version history. Escape does that too. The comparison itself scrolls inside that frame. From, To, the picture, and the Save baseline Name and Note fields follow the app theme in dark, light, and the default theme.
 
 | View | What you see |
 | --- | --- |
@@ -583,6 +602,25 @@ The compare window stays within the screen, about 90% of the window height, incl
 | Text | The left column is From (older) and the right column is To (newer), with the version label and time. Added, removed, and changed lines use the same colours. Unchanged lines stay quieter. |
 
 **Change Summary** lists the changes in words. **Copy** puts those lines on the clipboard, one per line, and the button says Copied. Export writes an SVG, PNG, JPG, or PDF of the merged picture, or a Markdown summary. **Present** shows the same picture full screen. None of this writes the diagram. Restore is still the way to put an old revision back.
+
+### Escalate to change runbook
+
+A diagram comparison can become a [change runbook](#change-runbooks). **Escalate to change runbook** is in the compare footer for Mermaid diagrams only, and only when the two versions differ. Cable map, circuit inventory, and change runbook history do not have it.
+
+It opens the **New change runbook** dialog, the same one **Start a change runbook** uses. The file name starts as `<diagram name> change`, or the next free name in that folder, and the folder starts as the diagram's folder. Choose any folder there. **Cancel** returns to the diagram and writes nothing. **Create** writes the `.runbook.json` file and opens it in the runbook editor. If the diagram has unsaved edits, the editor asks before it leaves.
+
+Only the parts that describe the difference are filled in:
+
+| Field | Filled with |
+| --- | --- |
+| Short description | `Update <diagram name>` |
+| Description | The diagram path, the two versions compared, and the change summary |
+| Configuration items | The nodes added, removed, or changed, as `label (id)` |
+| In scope | The changed nodes, links, subgraphs, click links, and front matter, one group per line |
+| Implementation plan summary | The change summary, then only the changed lines of the text diff, `-` for From and `+` for To, with line numbers |
+| Backout or rollback plan | Restore the From version from Version history |
+
+Steps get one **Implementation** step per change in the summary, up to 100, and one more that points at the plan for the rest. A diagram type with no node and edge diff gets one text step. Then a **Validation** step compares the diagram with the From version again, and the last step is a **Rollback** step to restore the previous diagram version. Each step targets the diagram path and starts as Not started. The runbook is a Normal change in Draft. Owners, dates, approvers, risk, and impact stay blank for you to fill in. The diagram and its history are not changed.
 
 ### Confirmations
 
@@ -768,6 +806,8 @@ The jump labels are short: Data, Look, Dates, Presets, Host, Folder, Name, Token
 ### What follows the choice
 
 The dashboard, sidebar, settings, dialogs, the reference, and the editor, including the code pane, follow that choice. The page is painted with the saved choice before the first frame, so a dark choice does not flash light. Match system follows the computer, including when the computer changes.
+
+Text boxes, drop-down lists, and text areas have a border with at least 3:1 contrast against the page in light and dark, and placeholder text uses the same readable gray as hint text. **Choose File** buttons for uploads are styled like the app's other buttons. Card titles use the display font. Card summaries and body text use IBM Plex Sans.
 
 Fraunces, IBM Plex Sans, and IBM Plex Mono are bundled as local font files. A page, including a self-hosted or air-gapped install, does not request Google Fonts. Exported Config explorer HTML uses a system font stack so the file stays offline.
 
@@ -981,6 +1021,28 @@ A new map writes `.cablemap.json` to disk right away, in the folder you pick, wi
 
 The view tabs are a tab list: arrow keys move between them, and the view is a tab panel. **Present** shows the current view on its own. Switching the app theme updates the page, the grid, the rack colors, and the connection view without a reload. Dialogs move focus inside and put it back when they close.
 
+### Fiber strands and splices
+
+**Fiber strands** and **Splices** are the last two view tabs. They extend the same `.cablemap.json` file. There is no new document type, and a map with no fiber data loads and saves the same way it did before.
+
+**Fiber strands** lists the map's fiber cables. A fiber trunk from the schedule is a fiber cable here, and **Add fiber cable** adds one here. It can also add one schedule row per strand. Each cable has a label, fiber type (OS2, OM3, OM4, or OM5), connector, strand count (up to 288), strands per tube, construction (loose tube, tight buffer, ribbon, or micro), jacket (plenum, riser, or OSP), length, A end, Z end, and notes. The A end and Z end are the trunk's source and destination panels.
+
+- **Picture.** Tubes and strands are drawn in TIA-598 colors: blue, orange, green, brown, slate, white, red, black, yellow, violet, rose, and aqua. Strands 13 to 24 in a tube carry a black tracer, and black carries a yellow one. Each strand is numbered. A solid ring is lit, a dashed ring is reserved, a dotted ring is spare, and a cross is damaged. A diamond marks a strand assigned to a circuit. The fiber colors are a fixed standard palette. Lines and labels use the theme.
+- **Strand table.** Strand, tube color, fiber color, status (lit, dark, spare, reserved, or damaged), circuit, service, A end, Z end, wavelength, loss in dB, and notes. **Patched as** lists schedule rows that use the strand. **Spliced at** lists the splice points that join it. **Bulk edit** sets status, circuit, service, or wavelength on the selected strands.
+- **Trace.** **Trace** on a strand follows it through every splice, from the A end to the Z end, with each splice's loss and the total.
+- **Delete fiber cable** asks first. It removes the cable's strand details and splices. Schedule rows that name it stay.
+
+**Splices** lists splice points: closures, panels, pedestals, and vaults. A splice point has a label, kind, building, room, location, make and model, trays, status (planned, installed, tested, or abandoned), and notes. A fiber cable whose A or Z end names the splice point is in it already. Other cables can be checked in. Each splice has a tray, slot, from cable and strand, to cable and strand, type (fusion, mechanical, connector, or express), loss in dB, date, and notes. Both strand colors are shown beside the strand numbers.
+
+- **Add splice** picks the next free strands and slot.
+- **Splice straight through** joins strand 1 to 1, 2 to 2, and so on, between two cables, for a range you choose. A strand that is already spliced there is skipped.
+- **Splice diagram** draws the splices by cable pair. Express splices are dashed.
+- **Delete splice point** asks first and removes its splices.
+
+Both tabs list warnings below the table: an unknown splice point or cable, a strand past a cable's count, a strand spliced to itself, a strand spliced more than twice, and a strand spliced twice in one splice point. Save is still allowed.
+
+On these tabs, **Export** writes the strand report or the splice report. CSV has one row per strand or splice. SVG, PNG, JPG, and transparent PNG draw the chosen cable or splice point. The PDF has one page per fiber cable or splice point, then the report table. **Print** uses the same pages. **Share** adds each picture and both reports after the schedule. **Present** shows the picture on the light present surface. Library search matches fiber cable labels, splice point labels, and strand circuits and services. **History** lists added, removed, and changed strands, splice points, and splices.
+
 ### Export
 
 Exports are CSV, JSON, a new Mermaid `.mmd` of the connection view (a new file, never an overwrite), **from any folder you pick**, SVG, PNG, a PDF cut sheet, Print, and a label CSV.
@@ -1004,6 +1066,213 @@ A cable map can store tags in its JSON as an optional `tags` list. A file that h
 **Bookmark** says whether the map was added or removed, and the sidebar updates without a reload. A map that is moved to the trash leaves Recent on the dashboard, Diagram health, Config explorer, Who's editing, and the diagram editor. In Mode B the open map takes the same kind of lock as a diagram. Who's editing lists it and opens the cable editor. A lost lock stops autosave and says another window took over. If the file changed while you were editing, autosave pauses because the file on disk is different. You can reload, save your schedule as a copy, reload and keep your edits as a copy, or overwrite. The copy keeps your edits. The original file is what reloads. Overwrite moves the previous file to the trash. A saved map does not ask you to leave when autosave has already written the edit. Leaving waits for a save that blur started, and asks only when that save did not land. Leaving always waits for the pending save to land.
 
 ![Cable map schedule for a synthetic IDF, with a duplicate-port warning.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/cable-map.png)
+
+## Circuit inventories
+
+**Circuit inventory** is under **Tools**, after **Cable map**, and **Circuit inventory** is in the command palette. It lists carrier circuits: who provides them, where they land, what they cost, and when the contract ends. An inventory is a `.circuits.json` file in the library, next to diagrams and cable maps. You can keep as many as you like, for example one per region or one per carrier, in any folder. A `.mmd` file and a cable map are never rewritten, moved, or deleted by this tool. GitHub sync does not upload `.circuits.json` files.
+
+### Circuit inventory screen
+
+The screen works the same way as the cable map start screen. It offers **Start a circuit inventory**, **Import CSV**, and the inventories already in the library. Search matches the file name, the path, tags, circuit IDs, and carriers. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a short preview with the circuit count and the first few circuits, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to…**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd` or `.cablemap.json` is refused. An empty library says to start one, import a CSV or TSV export, or browse templates, and **templates** opens the Circuit inventories section of the gallery. The empty dashboard section links there too.
+
+On the dashboard, inventories have their own collapsible **Circuit inventories** section after **Cable maps**, with the same cards, grid and list toggle, and page size choice. Dashboard search lists matching inventories under that heading, after Diagrams and Cable maps, and the card shows the circuit ID, carrier, tag, or name that matched. **Select** includes inventories, so they can be moved, tagged, or trashed with diagrams and cable maps, with **Undo**. A folder card and the sidebar count inventories (`2 diagrams · 1 circuit inventory`). Trash has a **Circuit inventories** filter, and a restore keeps the `.circuits.json` extension. Recent, Bookmarks, and Who's editing open an inventory in the circuit editor.
+
+### Circuit columns
+
+Every value is plain text, so nothing you type is rejected. These columns are available:
+
+| Group | Columns |
+| --- | --- |
+| Circuit | Circuit ID, Carrier, Account number, Service type, Bandwidth, Status |
+| A end | A site, A address, A demarc, A device, A port |
+| Z end | Z site, Z address, Z demarc, Z device, Z port |
+| Handoff | Handoff, VLAN, IP addressing |
+| Contract | Contract term, Contract start, Contract end, Install date, Monthly cost |
+| Support | Support contact, Support phone, Support email |
+| Other | Notes |
+
+A new inventory hides A and Z address, Z device, Z port, IP addressing, install date, support contact, and support email. **Columns** shows or hides any of them. Status suggests planned, ordered, installing, active, pending disconnect, and disconnected. Service type suggests DIA, Broadband, MPLS, Ethernet (EPL), Ethernet (EVPL), Wavelength, Dark fiber, SD-WAN underlay, LTE/5G, SIP trunk, and PRI. Every column also suggests the values already in that inventory. Dates use `YYYY-MM-DD`.
+
+### Circuit editor
+
+The open inventory uses the same full-bleed editor as a cable map: the folder breadcrumb, the status pill, **Back to circuit inventory**, **More** (Create as template, History, and Bookmark), and **Export**. The breadcrumb file name renames the file and keeps the edit lock. A line above the grid totals the circuits, the active circuits, the carriers, and the monthly cost. The monthly cost adds values that are plain numbers, with an optional currency sign or commas. Tags use the same tag box as diagrams and cable maps.
+
+The grid has **Add row**, **Copy** (the visible rows with a header row, ready to paste into a spreadsheet), **Duplicate**, **Delete**, **Fill down**, **Bulk edit**, **Columns**, **Filter**, and **Group** by carrier, status, service type, or A site. A column heading sorts. Arrow keys move between cells, and a spreadsheet paste fills the visible rows from the active cell and adds rows for the rest. **Bulk edit** sets the status, carrier, service type, bandwidth, term, contract end, or support contact and phone on the selected rows. A field left blank keeps what each row has.
+
+Warnings sit under the grid. Nothing blocks a save. They name a row with no circuit ID, a circuit ID on more than one row, a date that is not `YYYY-MM-DD`, a contract end before its start, a contract that has ended, and a contract that ends within 90 days. A disconnected circuit is not warned about its contract.
+
+Saving works the same way as a cable map: a new inventory is written to disk right away, the editor saves about 500 ms after a change, a cell is kept until you leave it or press Enter, and the lock, the read-only state, **Take over**, and the conflict dialog behave the same. **History** lists earlier saves, and **Compare** shows **Side by side** and **Text** with a change summary. **Present** (F5) shows the grid read-only, with the totals line, zoom, Fit, and Title. A saved inventory is up to 8 MB and up to 20,000 circuits.
+
+### Import a circuit table
+
+**Import CSV** reads a CSV or tab-separated table with a header row, pasted or uploaded as `.csv`, `.tsv`, or `.txt`. Headers are matched by column name, so `Circuit ID`, `Carrier`, and `Contract end` land in those columns. Common spellings such as `Provider`, `Speed`, `CID`, and `MRC` are matched too. A column that matches nothing is listed as skipped. Review shows the first rows and the count. **Continue** asks for the file name and folder, and nothing is written until you create it. Columns that the file filled are shown in the new inventory, even ones a new inventory would hide.
+
+### Circuit export
+
+**Export** offers CSV, JSON, PDF, Print, and **Share (HTML)**. CSV, PDF, Print, and Share (HTML) first open **Export columns**, which picks the columns and their order. The command palette export commands open it too. JSON skips it, because JSON is the inventory file itself and is always whole.
+
+**Export columns** has **Available columns** on the left and **Columns to export** on the right. It opens with the common columns chosen: Circuit ID, Carrier, Service type, Bandwidth, Status, A site, Z site, Contract end, and Monthly cost.
+
+- **>** adds the selected available columns, and **>>** adds every column. **<** removes the selected columns, and **<<** removes them all.
+- Click selects a column, Ctrl+click (Cmd+click on a Mac) adds one to the selection, and Shift+click selects a range. In a list, the arrow keys, Home, and End move, Shift with an arrow extends the selection, Space toggles a column, and Enter moves the selection to the other list. A double-click moves one column.
+- **Move up** and **Move down** change the order of the selected export columns. The export uses that order.
+- **Reset to suggested** puts the common columns back.
+- With no columns chosen, the dialog says **Choose at least one column to export.**, and the export button stays off. **Cancel** and Escape close it without exporting.
+- On a narrow window, the lists stack, and the arrows point down to add and up to remove.
+
+The grid's **Columns** setting is not changed by an export, and the file is not saved because of one.
+
+- **CSV** has the chosen columns, with their names as the header row, so any set of columns imports back with **Import CSV**. A cell that starts with `=`, `+`, `-`, or `@` is written so a spreadsheet does not run it as a formula.
+- **PDF** is a white landscape table of the chosen columns. It repeats the first chosen column, Circuit ID by default, when the columns continue on another page.
+- **Print** prints a table of the chosen columns, in black on white, and the grid on screen does not change.
+- **Share (HTML)** is one offline HTML file with the chosen columns. The card **Share** button on the circuit inventory screen and the dashboard downloads the visible columns without asking.
+
+### Circuit templates
+
+The Template gallery has a **Circuit inventories** section after **Cable maps**. It ships five starters: Branch office internet, Data center dual carrier, MPLS hub and spokes, SD-WAN underlay, and Voice trunks. Each card shows the service types, the circuit count, and the carrier (or how many carriers). Every carrier, site, address block, phone number, and email in them is synthetic, and the contract dates are blank, so a new inventory does not open with contract warnings. Columns a template fills are shown, even ones a new inventory would hide.
+
+**Use template** opens the same `Use <title>` dialog as a cable map: a **File name** and a folder. **Create circuit inventory** writes the `.circuits.json` file and opens it in the circuit editor. If that folder already has an inventory with that name, the dialog says so and nothing is written. The command palette lists each one as **New circuit inventory from template:**, which opens **New circuit inventory** starting from that template.
+
+In the circuit editor, **More** → **Create as template** (also in the command palette) opens the same **Create as template** dialog as a cable map: Name, Description, and Tags, and the category is always User created. It saves a copy of the inventory as it is now. The file is not changed. A name already used by a circuit template shows the clash with **Replace**. After it saves, the editor shows **Saved as a circuit inventory template.** with **Open gallery** and **Dismiss**. The saved template is a card in **User created** with **Use template**, **Rename**, and **Delete**. Delete asks first and does not change inventories already created from it. To change a saved template, use it, edit the inventory, and save it again with **Create as template** and **Replace**.
+
+Saved circuit templates are `<data>/.templates/circuits/<id>.json`, next to the saved cable map templates. `GET` and `POST /api/circuit-templates`, `GET` and `DELETE /api/circuit-templates/:id`, and `POST /api/circuit-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes, not part of `/api/v1`.
+
+## Change runbooks
+
+**Change runbook** is under **Tools**, after **Circuit inventory**, and **Change runbook** is in the command palette. A change runbook is a method of procedure (MOP) for one change: the change record that an ITSM platform such as ServiceNow asks for, plus the numbered steps for pre-checks, implementation, validation, rollback, and communication. It is written so it can be attached to a change request for a Change Approval Board (CAB) review, then followed and filled in during the window. A runbook is a `.runbook.json` file in the library, next to diagrams, cable maps, and circuit inventories. You can keep as many as you like, in any folder. A `.mmd` file, a cable map, and a circuit inventory are never rewritten, moved, or deleted by this tool. GitHub sync does not upload `.runbook.json` files.
+
+### Change runbook screen
+
+The screen works the same way as the cable map and circuit inventory start screens. It offers **Start a change runbook**, **Import CSV**, and the runbooks already in the library. Search matches the file name, the path, tags, the change number, step tasks, and targets. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a short preview with the name, the change number, type, and state, the step count, and the first few tasks, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to…**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd`, `.cablemap.json`, or `.circuits.json` is refused. An empty library says to start one, import a step table, or browse templates, and **templates** opens the Change runbooks section of the gallery. A diagram's Version history can also start one from a comparison. See [Escalate to change runbook](#escalate-to-change-runbook).
+
+On the dashboard, runbooks have their own collapsible **Change runbooks** section after **Circuit inventories**, with the same cards, grid and list toggle, and page size choice. Dashboard search lists matching runbooks under that heading, and the card shows the change number, task, target, tag, or name that matched. **Select** includes runbooks, so they can be moved, tagged, or trashed with the other documents, with **Undo**. A folder card and the sidebar count runbooks (`2 diagrams · 1 change runbook`). Trash has a **Change runbooks** filter, and a restore keeps the `.runbook.json` extension. Recent, Bookmarks, and Who's editing open a runbook in the runbook editor.
+
+### Change record
+
+The editor has two tabs, **Change record** and **Steps**. The left and right arrow keys, Home, and End move between them. A new runbook opens on **Change record**. The record fields are grouped. Each group folds, shows how many of its fields are filled (`3 of 5`), and remembers whether it is folded.
+
+| Group | Fields |
+| --- | --- |
+| Change record | Change number, Change type, Category, State, Priority |
+| Risk and impact | Risk, Impact, Expected outage or service impact, Risk and impact analysis |
+| People | Requested by, Change owner, Implementer, Assignment group, Approvers or CAB, Peer reviewer |
+| Schedule | CAB date, Planned start, Planned end, Maintenance window, Time zone |
+| Scope | Short description, Affected services, Configuration items, Locations, Description, Justification, In scope, Out of scope, Prerequisites and dependencies |
+| Plans | Implementation plan summary, Test plan, Backout or rollback plan, Rollback trigger and decision point, Communication plan |
+| Closure | Outcome, Close notes |
+
+Every value is plain text, so nothing you type is rejected. Long fields are multi-line. Change type suggests Standard, Normal, and Emergency. State suggests Draft, Assess, Ready for CAB, Approved, Scheduled, Implement, Review, Closed, and Cancelled. Risk suggests Low, Moderate, and High, and Impact suggests Low, Medium, and High. Priority suggests 1 - Critical through 4 - Low. Outcome suggests Successful, Successful with issues, Unsuccessful, Rolled back, and Cancelled. The CAB date uses `YYYY-MM-DD`, and the planned start and end use `YYYY-MM-DD HH:MM`. A new runbook is a Normal change in Draft.
+
+### Steps
+
+**Steps** is a grid with these columns: Phase, Task, Details or commands, Target or CI, Owner, Expected result, Duration (min), Planned time, Status, Actual result, and Notes. A new runbook hides Planned time and Actual result. **Columns** shows or hides any of them. The first column numbers the steps within each phase, so the third rollback step is **Rollback 3**. Phase suggests Pre-check, Implementation, Validation, Rollback, Communication, and Post-implementation. Status suggests Not started, In progress, Done, Failed, and Skipped, and the status cell is colored by its value. Details, Expected result, Actual result, and Notes are multi-line. Enter adds a line there, and Ctrl+Enter (Cmd+Enter on a Mac) keeps the cell.
+
+The grid has **Add row**, **Copy** (the visible rows with a header row, ready to paste into a spreadsheet), **Duplicate**, **Delete**, **Move up**, **Move down**, **Fill down**, **Bulk edit**, **Columns**, **Filter**, and **Group** by phase, owner, status, or target. **Move up** and **Move down** keep the order of the procedure, so they are off while a filter or grouping is on. A new row takes the phase of the last row. Arrow keys move between cells, and a spreadsheet paste fills the visible rows from the active cell and adds rows for the rest. **Bulk edit** sets the status, phase, owner, target, duration, or planned time on the selected rows. A field left blank keeps what each row has.
+
+A line above the grid counts the steps, the steps done, failed, and in rollback, and adds up the durations of every step that is not a rollback step (`About 2 h 15 min before rollback`).
+
+Warnings sit at the top of the record and under the grid. Nothing blocks a save. They name a blank change number, a date that does not match its format, a planned end before the planned start, an emergency change with no justification, a high risk change with no backout plan, a runbook with steps but no Rollback or no Validation steps, a step with no task, and a duration that is not a number of minutes.
+
+### Runbook editor
+
+The open runbook uses the same full-bleed editor as a cable map: the folder breadcrumb, the status pill, **Back to change runbook**, **More** (Create as template, History, and Bookmark), and **Export**. The breadcrumb file name renames the file and keeps the edit lock. Tags use the same tag box as diagrams and cable maps.
+
+Saving works the same way as a cable map: a new runbook is written to disk right away, the editor saves about 500 ms after a change, a cell is kept until you leave it or press Enter, and the lock, the read-only state, **Take over**, and the conflict dialog behave the same. **History** lists earlier saves, and **Compare** shows **Side by side** and **Text** with a change summary, such as ``Changed State from `Draft` to `Scheduled`.`` **Present** (F5) shows the runbook read-only, with zoom, Fit, and Title. It opens on the steps, and the bar switches to the change record, which lists only the filled fields. A saved runbook is up to 8 MB and up to 5,000 steps.
+
+### Import a step table
+
+**Import CSV** reads a CSV or tab-separated table with a header row, pasted or uploaded as `.csv`, `.tsv`, or `.txt`. Headers are matched by column name, so `Phase`, `Task`, and `Expected result` land in those columns. Common spellings such as `Stage`, `Action`, `Command`, `CI`, `Assignee`, `Success criteria`, and `Minutes` are matched too. A `Step`, `Step number`, `No`, or `Sequence` column is ignored, because steps are numbered from their order. A column that matches nothing is listed as skipped. A CSV exported from a change runbook also fills the change record: fields are matched by name, and a field that matches nothing is listed as skipped. Review shows the first rows and the count of steps and record fields. **Continue** asks for the file name and folder, and nothing is written until you create it. A blank status becomes Not started.
+
+### Runbook export
+
+**Export** offers **Markdown (MOP)**, CSV, JSON, PDF, Print, and **Share (HTML)**. Each one has the change record and the steps.
+
+- **Markdown (MOP)** is the document to attach to the change request. Its title is the change number and name. Each record group is a Field and Value table, long fields are their own sections, and each phase is a numbered step table.
+- **CSV** is the whole runbook in one file, `<name>-runbook.csv`. A **Change record** title row comes first, then a `Group,Field,Value` header and one row for every record field in the order above, blank or not. One blank row and a **Steps** title row follow, then the step table with a Step column first and every step column. It imports back with **Import CSV**. A cell that starts with `=`, `+`, `-`, or `@` is written so a spreadsheet does not run it as a formula. Line breaks stay inside the quoted cell.
+- **PDF** is a white landscape document. The change record comes first: the title, then each record group that has text as a heading with a Field and Value table. Long text such as the plans wraps in full and continues onto the next page. The steps start on a new page under a **Steps** heading, as a table of the visible step columns with a Step column (`Rollback 2`) first. It repeats the Step column when the columns continue on another page.
+- **Print** prints the change record, then the steps on a new page, whichever tab is open. The printout is the same layout as the PDF, in black on white, and the editor on screen does not change.
+- **Share (HTML)** is one offline HTML file with the record and a step table per phase. The card **Share** button downloads that same file.
+
+### Runbook templates
+
+The Template gallery has a **Change runbooks** section after **Circuit inventories**. It ships five starters: Router OS upgrade, Firewall rule change, Carrier circuit cutover, Access switch replacement, and BGP peer turn-up. Each one fills the record, including the test, backout, and communication plans, and has steps in every phase. The change number and dates are blank, so the only warning on a new runbook is the change number. Every host, address, and team name in them is synthetic.
+
+**Use template**, **Create as template**, and the **User created** cards work the same way as [circuit templates](#circuit-templates). The command palette lists each one as **New change runbook from template:**. Saved runbook templates are `<data>/.templates/runbooks/<id>.json`. `GET` and `POST /api/runbook-templates`, `GET` and `DELETE /api/runbook-templates/:id`, and `POST /api/runbook-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes, not part of `/api/v1`.
+
+## Rack elevations
+
+**Rack elevation** is under **Tools**, after **Change runbook**, and **Rack elevations** is in the command palette. A rack elevation records the racks in a room, the devices at their rack units, and the PDUs and feeds that power them. It draws the racks as you would see them standing in the aisle, one rack unit at a time. A rack elevation is a `.racks.json` file in the library, next to diagrams, cable maps, circuit inventories, and change runbooks. You can keep as many as you like, in any folder. A `.mmd` file, a cable map, a circuit inventory, and a change runbook are never rewritten, moved, or deleted by this tool. GitHub sync does not upload `.racks.json` files.
+
+### Rack elevation screen
+
+The screen works the same way as the cable map, circuit inventory, and change runbook start screens. It offers **Start a rack elevation**, **Import CSV**, and the rack elevations already in the library. Search matches the file name, the path, tags, the site, room, and tenant, rack names and rows, and device names, models, serials, and asset tags. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a small picture of the racks with the name, the site, and the rack and device counts, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to…**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd`, `.cablemap.json`, `.circuits.json`, or `.runbook.json` is refused. An empty library says to start one, import a table, or browse templates. A new rack elevation starts with one empty 42U rack.
+
+On the dashboard, rack elevations have their own collapsible **Rack elevations** section after **Change runbooks**, with the same cards, grid and list toggle, and page size choice. Dashboard search lists matching rack elevations under that heading. **Select** includes them, so they can be moved, tagged, or trashed with the other documents, with **Undo**. A folder card and the sidebar count them (`2 diagrams · 1 rack elevation`). Trash has a **Rack elevations** filter, and a restore keeps the `.racks.json` extension. Recent, Bookmarks, and Who's editing open a rack elevation in its editor.
+
+### Site
+
+The editor has five tabs: **Elevation**, **Site**, **Racks**, **Devices**, and **Power**. The left and right arrow keys, Home, and End move between them. **Site** has folding groups, the same as a change record.
+
+| Group | Fields |
+| --- | --- |
+| Site | Data center or site, Building, Floor, Room or hall, Cage or suite, Tenant, Address |
+| Contacts | Site contact, Contact phone or email, Remote hands |
+| Defaults | Weight unit, Default rack height (U), Default PDU voltage |
+| Notes | Notes |
+
+A new rack elevation uses kg, 42U racks, and 208 V. A rack with no height uses the default height, and a PDU with no voltage uses the default voltage.
+
+### Racks, devices, and power
+
+**Racks**, **Devices**, and **Power** are grids with the same toolbar as the other tools: **Add**, **Copy**, **Duplicate**, **Delete**, **Move up**, **Move down**, **Fill down**, **Bulk edit**, **Columns**, **Filter**, and **Group**. **Columns** shows or hides any column. Arrow keys move between cells, and a spreadsheet paste fills the visible rows from the active cell.
+
+| Grid | Columns | Hidden in a new document |
+| --- | --- | --- |
+| Racks | Rack, Row, Position in row, Height (U), U numbering, Width, Depth (mm), Role, Status, Facility ID, Asset tag, Serial, Manufacturer, Model, Max weight, Power budget (W), Airflow, Notes | Width, Depth, Facility ID, Asset tag, Serial, Manufacturer, Model, Airflow |
+| Devices | Rack, Position (U), Height (U), Face, Full depth, Name, Role, Manufacturer, Model, Serial, Asset tag, Status, Management address, Weight, Typical power (W), Max power (W), Power supplies, PSU 1 PDU, PSU 1 outlet, PSU 2 PDU, PSU 2 outlet, Airflow, Notes | Serial, Asset tag, Management address, Max power, Power supplies, Airflow |
+| Power | Rack, Name, Feed, Mounting, Position (U), Height (U), Voltage, Amps, Phase, Outlets, Outlet type, Source panel, Source circuit, Manufacturer, Model, Notes | Position, Height, Source panel, Source circuit, Manufacturer, Model |
+
+- **Position (U)** is the lowest unit a device fills, so a 2U server at U10 fills U10 and U11. A rack numbers its units from the bottom unless **U numbering** is Top to bottom. The Devices grid also shows the units each device fills (`U10–U11`).
+- **Face** is Front or Rear. A **Full depth** device shows from both faces.
+- Role suggests Router, Switch, Firewall, Load balancer, Server, Storage, Patch panel, Cable manager, UPS, KVM or console, Optical, Shelf, Blank panel, and Other. Device status suggests Planned, Staged, Active, Failed, Decommissioning, and Offline.
+- A PDU's **Feed** is A, B, or Single, and its **Mounting** is 0U left, 0U right, or Rack mounted. A device's PSU columns name the PDU and outlet each power supply plugs into.
+- Renaming a rack in the Racks grid renames it on its devices and PDUs too.
+
+Under the Power grid, **Space and power by rack** lists each rack's units used and free, typical power against its budget, the load on feed A and feed B, the watts with no PDU connection, and the weight against the rack's max weight. A PDU is planned to 80% of its rating. A device on two feeds splits its draw between them, and **on failover** shows what one feed carries when the other is lost. A value over its limit is shown in the warning color.
+
+Warnings sit under the grids and the elevation. Nothing blocks a save. They name a rack with no name or listed twice, a device with no rack, a rack that is not in the Racks grid, a missing or bad position or height, a device that runs past the top of its rack, two devices that share a unit, a PSU on a PDU that is not in its rack, an outlet past the PDU's outlet count or already in use, a device that draws power with no PDU connection, a PDU over 80% of its rating, a feed that cannot carry the load on failover, and a rack over its power budget or max weight.
+
+### Elevation
+
+**Elevation** draws each row of racks side by side, as you would see them standing in the cold aisle. Each rack has its rails, a unit number on both sides of every unit, and each device drawn at its units and height, colored by role, with its name, model, and units. Patch panels show ports, cable managers show their fingers, and empty units stay open so free space is easy to see. A Planned or Staged device has a dashed outline, a Failed device has a red status light, and two devices that share a unit are outlined in red. Under each rack are its units used, power by feed, and weight.
+
+**Face** chooses **Front**, **Rear**, or **Front and rear**. The rear view is drawn from the hot aisle, so the racks in a row are in reverse order, and the 0U PDUs show as vertical strips in the side channels, red for feed A and blue for feed B. **Row** and **Rack** limit the picture to one row or one rack. The legend lists only the roles in the racks shown. The racks use a fixed hardware palette, so they look the same in light and dark mode. The page around them follows the theme.
+
+### Rack elevation editor
+
+The open rack elevation uses the same full-bleed editor as a cable map: the folder breadcrumb, the status pill, **Back to rack elevation**, **More** (Create as template, History, and Bookmark), and **Export**. The breadcrumb file name renames the file and keeps the edit lock. Tags use the same tag box as diagrams and cable maps.
+
+Saving works the same way as a cable map: a new rack elevation is written to disk right away, the editor saves about 500 ms after a change, a cell is kept until you leave it or press Enter, and the lock, the read-only state, **Take over**, and the conflict dialog behave the same. **History** lists earlier saves, and **Compare** shows **Side by side** and **Text** with a change summary. **Present** (F5) shows the elevation read-only, with zoom, Fit, and Title, and the bar switches to the site and each grid. A saved rack elevation is up to 8 MB, 2,000 racks, 20,000 devices, and 5,000 PDUs.
+
+### Import a rack table
+
+**Import CSV** reads a CSV or tab-separated table with a header row, pasted or uploaded as `.csv`, `.tsv`, or `.txt`. A plain table is read as devices. Headers are matched by column name, and common spellings such as `U`, `RU`, `Hostname`, and `Size` are matched too. A device or PDU that names a rack the file does not list adds that rack. A CSV exported from a rack elevation fills the site, racks, devices, and PDUs. A column that matches nothing is listed as skipped. Review shows the first rows and the counts. **Continue** asks for the file name and folder, and nothing is written until you create it.
+
+### Rack elevation export
+
+**Export** offers CSV, JSON, SVG, PNG, PNG (transparent), JPG, PDF, Print, and **Share (HTML)**. The pictures use the face, row, and rack chosen on the Elevation tab.
+
+- **SVG**, **PNG**, and **JPG** are the elevation picture, `<name>-elevation.svg`. A very tall picture is saved as numbered PNG or JPG pages so it stays readable. **PNG (transparent)** leaves out the page background.
+- **PDF** is a white landscape document. Each row of racks is on its own page, scaled to fit. The site record and the Racks, Devices, and Power tables follow, each on a new page.
+- **Print** prints the same pages, whichever tab is open, and the editor on screen does not change.
+- **CSV** is the whole document in one file, `<name>-racks.csv`: a **Site** section, then **Racks**, **Devices**, and **Power**, each with a title row and a header row. It imports back with **Import CSV**. A cell that starts with `=`, `+`, `-`, or `@` is written so a spreadsheet does not run it as a formula.
+- **Share (HTML)** is one offline HTML file with the row pictures, the site, and the tables. The card **Share** button downloads that same file.
+
+### Rack elevation templates
+
+The Template gallery has a **Rack elevations** section after **Change runbooks**. It ships five starters: Branch network rack, Core network pair, Compute row, Colocation cage, and MDF and IDF closets. Each one has racks, devices at their units, A and B PDUs, and power connections, and opens with no warnings. Every name and address in them is synthetic.
+
+**Use template**, **Create as template**, and the **User created** cards work the same way as [circuit templates](#circuit-templates). The command palette lists each one as **New rack elevation from template:**. Saved rack elevation templates are `<data>/.templates/racks/<id>.json`. `GET` and `POST /api/racks-templates`, `GET` and `DELETE /api/racks-templates/:id`, and `POST /api/racks-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes, not part of `/api/v1`.
 
 ## Topology view
 
@@ -1300,7 +1569,7 @@ A node that is already in a subgraph stays there. That includes a subgraph you w
 
 ### Categories
 
-The gallery is one section per category, in this order: Network, Software, Internet & Cloud, Security, OT & Industrial, Data Center, Operations & Planning, Cable maps, then User created. Each heading has a count and a collapse chevron. The open or closed choice is saved in this browser. Chips at the top jump to a section. Every category is shown, including one with no templates. An empty section says “No templates here yet.” User created also says to open a diagram and choose **Create as template**. A search or a type or tag filter hides sections with no matches. Choosing one category shows that section.
+The gallery is one section per category, in this order: Network, Software, Internet & Cloud, Security, OT & Industrial, Data Center, Operations & Planning, Cable maps, Circuit inventories, then User created. Each heading has a count and a collapse chevron. The open or closed choice is saved in this browser. Chips at the top jump to a section. Every category is shown, including one with no templates. An empty section says “No templates here yet.” User created also says to open a diagram, cable map, or circuit inventory and choose **Create as template**. A search or a type or tag filter hides sections with no matches. Choosing one category shows that section.
 
 ### Cards
 
@@ -1321,6 +1590,8 @@ Each card shows a preview, the name, a short description, a category, and the di
 Shipped templates include a network topology, a home lab, and enterprise starters for a dual-datacenter hub-and-spoke with a DCI, a datacenter east-west breakout, a three-tier campus, a collapsed-core branch, an SD-WAN overlay, dual-ISP BGP, and out-of-band management (Network), a flowchart and a sequence (Software), WAN, internet edge, a cloud VPC, and hub networks for Azure, AWS, and GCP (Internet and Cloud), a firewall rule policy, a physical security system, and an IT and OT segmentation map (Security), Purdue, SCADA, an electric cooperative, a water plant, and a refinery (OT and Industrial), and a rack elevation (Data Center), plus the remaining WAN, security, industrial, data center, and planning starters. Planning includes radial maps for a project, a network refresh, and an incident postmortem. Addresses in them are documentation ranges from [RFC 1918](https://www.rfc-editor.org/rfc/rfc1918) and [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737). Autonomous system numbers are documentation values (64496–64511) or private values (65000 and up).
 
 Cable maps are not files in `templates/`. The gallery adds Single IDF, MDF and two IDFs, Branch office, Campus backbone, Data center row, and Multi-floor riser. The names in those schedules are synthetic. They are not read from a `.mmd` file, and saving one writes a `.cablemap.json` file right away.
+
+Circuit inventory templates are not files in `templates/` either. The gallery adds Branch office internet, Data center dual carrier, MPLS hub and spokes, SD-WAN underlay, and Voice trunks. See [Circuit templates](#circuit-templates).
 
 Shipped files live in `templates/` at the project root, next to `reference/`. They are not in `diagrams/`, and they are not under `.meta`. To add a shipped template, drop a `.mmd` file in `templates/` and refresh the gallery. The file name is lowercase letters, numbers, and hyphens, such as `lab-wireless.mmd`. Files in subfolders are skipped. Start the file with Mermaid front matter: `title`, `config.theme` set to a built-in Mermaid theme, and a `nerdgram` block with `description`, `tags`, and `category`. The diagram has to be valid Mermaid or the preview shows “Preview unavailable.” No manifest is required. Put `category` in one of the section names above.
 
