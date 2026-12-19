@@ -14,7 +14,7 @@ It does not require a doc image pin to match `package.json`. The names of planne
 
 ### Docker
 
-You do not need Node.js, and you do not need to clone this repository, to run the published image. The image is Node.js 24 on Debian bookworm-slim (`node:24.24.0-bookworm-slim`), pinned by digest in the `NODE_IMAGE` argument of the [Dockerfile](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/Dockerfile).
+You do not need Node.js, and you do not need to clone this repository, to run the published image. The image is Node.js 24 on Debian bookworm-slim (`node:24.24.0-bookworm-slim`), pinned by digest in the `NODE_IMAGE` argument of the [Dockerfile](https://github.com/NetworkNerd1337/NerdGram1337/tree/main/Dockerfile).
 
 #### Headless browser on arm64
 
@@ -24,7 +24,7 @@ The process inside the container listens on `0.0.0.0` so Docker can publish the 
 
 On the host, publish **`127.0.0.1:8787:8787`** to keep the tool port on this machine. Publish **`<lan-ip>:8787:8787`** when another machine on that network should call the API. Publishing `8787:8787` or `0.0.0.0:8787` opens every host interface. The browser `/api` routes have no token, so anyone who can open the published port can use them. The container does not see the host's LAN addresses. Set `NERDGRAM_ALLOWED_HOSTS` to the address callers use, or those requests are **403**. See [Security model](Security-Model#security-model).
 
-The image is `ghcr.io/networknerd1337/nerdgram1337`. GHCR keeps each release tag and `:latest`. Git tags stay, and a git checkout can still use one. [`compose.yaml`](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/compose.yaml) uses `:latest`. [`npm run version:check`](Versioning-and-Releases#versioning-and-releases) keeps the package versions and the Dockerfile build args in sync. It does not require a doc image pin to match `package.json`.
+The image is `ghcr.io/networknerd1337/nerdgram1337`. GHCR has each release tag and `:latest`. Only the current release is supported, and only the previous release's tag is kept on purpose, for 30 days. Git tags stay, and a git checkout can still use one. [`compose.yaml`](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/compose.yaml) uses `:latest`. [`npm run version:check`](Versioning-and-Releases#versioning-and-releases) keeps the package versions and the Dockerfile build args in sync. It does not require a doc image pin to match `package.json`.
 
 The package is public, so `docker pull` does not need a login. If a new package is still private, set **Public** once in the [package settings](https://github.com/users/NetworkNerd1337/packages/container/nerdgram1337/settings). The publish workflow warns when it cannot do that, and a successful image push still leaves the workflow green. See [Cutting a release](Versioning-and-Releases#cutting-a-release).
 

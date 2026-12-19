@@ -26,12 +26,15 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Routing and MAC views](#routing-and-mac-views)
   - [Limits](#limits)
 - [Layered views](#layered-views)
+  - [How linked data fits together](#how-linked-data-fits-together)
   - [Turning layers on](#turning-layers-on)
-  - [Layer picker](#layer-picker)
+  - [Lenses and the layer picker](#lenses-and-the-layer-picker)
+  - [Inspector](#inspector)
   - [Tag lines](#tag-lines)
   - [Tag syntax](#tag-syntax)
   - [Which elements a view shows](#which-elements-a-view-shows)
   - [Clear and the layers lock](#clear-and-the-layers-lock)
+  - [Link a diagram to an IP plan](#link-a-diagram-to-an-ip-plan)
 - [Dashboard refresh](#dashboard-refresh)
 - [Files](#files)
   - [Sidebar navigation](#sidebar-navigation)
@@ -46,6 +49,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Diagram health count](#diagram-health-count)
   - [Select](#select)
   - [Move to](#move-to)
+  - [Folder chooser](#folder-chooser)
   - [Duplicate](#duplicate)
   - [Rename, move, and data files](#rename-move-and-data-files)
   - [Import](#import)
@@ -109,6 +113,15 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Import a rack table](#import-a-rack-table)
   - [Rack elevation export](#rack-elevation-export)
   - [Rack elevation templates](#rack-elevation-templates)
+- [IP and VLAN plans](#ip-and-vlan-plans)
+  - [IP and VLAN plan screen](#ip-and-vlan-plan-screen)
+  - [Plan, subnets, and VLANs](#plan-subnets-and-vlans)
+  - [Overlapping subnets](#overlapping-subnets)
+  - [Where is this used?](#where-is-this-used)
+  - [IP and VLAN plan editor](#ip-and-vlan-plan-editor)
+  - [Import a subnet table](#import-a-subnet-table)
+  - [IP and VLAN plan export](#ip-and-vlan-plan-export)
+  - [IP and VLAN plan templates](#ip-and-vlan-plan-templates)
 - [Diagram checks](#diagram-checks)
   - [Diagram health page](#diagram-health-page)
   - [Check cache](#check-cache)
@@ -118,6 +131,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Checks while you type](#checks-while-you-type)
   - [Quick fixes](#quick-fixes)
   - [Warning rules](#warning-rules)
+  - [Linked-data checks](#linked-data-checks)
   - [Cards and badges](#cards-and-badges)
 - [Linked diagrams](#linked-diagrams)
   - [Link to diagram](#link-to-diagram)
@@ -181,6 +195,14 @@ You can create, rename, and delete folders and diagrams. Delete moves them to tr
 **Folders**, **Diagrams**, and **Cable maps** fold with a chevron at every folder depth. The heading stays, with a count such as **Diagrams (3)**. That count is the full total, not the page size. One setting for each section is saved in this browser and is shared by every folder, so collapsing Diagrams at the root collapses it inside a folder too. **Expand all** and **Collapse all** use that same setting. A folder with nothing in it is left out, the same as at the root. Diagrams and Cable maps stay, with a count of 0, when that level has none. They start open. An empty Diagrams section says to create one, import a `.mmd` file, paste Mermaid markdown, or browse **templates**. That word opens the template gallery. A tag filter that matches nothing still says **No diagrams with the selected tags.** **Layered only** with no layered diagrams still says **No layered diagrams here.** A tag filter or **Layered only** updates that count. **Import** does not print that sentence on the page. The sentence is the button's description, and it is shown only while **Import** is hovered or focused. It goes away when the pointer leaves, focus moves, the page scrolls, or you click the button.
 
 Each of those sections pages on its own, in **Grid** and in **List**. The size starts at 20 per page, with **20**, **50**, **100**, and **All**. This browser remembers the size for each section. **First**, **Previous**, **Next**, and **Last** appear when the list is longer than the page. The status line reads **Showing 1–20 of 48. Page 1 of 3**. Changing the page scrolls the window so the section heading stays below the sticky bar on a narrow window, with a little room above it on a wide window. At 20 per page, a section that fits on one page does not show the pager. **50**, **100**, and **All** hide the page buttons and keep the size control, so the size can be changed back. An empty section stays as it is, with no pager. Opening another folder, or changing the tag filter or **Layered only**, returns each section to the first page. A move, delete, or trash clamps the page when the current page is gone. Auto-refresh keeps the page and does not jump the scroll.
+
+The tools use the same pager, with the same **Per page** choices, buttons, and status line:
+
+- **Start screens.** Each tag section on the cable map, circuit inventory, change runbook, rack elevation, and IP and VLAN plan start screens pages on its own. It starts at 20 per page, the same as the dashboard. One size is kept for all the sections of a tool. A new search, **Names only**, or tag filter returns each section to the first page.
+- **Tables.** The cable schedule, the circuit grid, the runbook steps, the rack **Racks**, **Devices**, and **Power** tables, the IP plan **Subnets** and **VLANs** tables, **Fiber strands**, and **Splices** page their rows. A table starts at 50 rows per page, and a table that fits on one page shows no pager. This browser keeps the size for each kind of table. Group headings stay above their rows on every page. A new filter, grouping, table, fiber cable, or splice point returns to the first page.
+- **Rows on another page.** **Add row**, **Duplicate**, **Move up**, **Move down**, and **Add splice** open the page that holds the row. Arrow keys move onto the next or previous page. A warning or prefix link in an IP plan opens the page with that row and focuses it.
+- **What a page does not limit.** Paste, **Fill down**, **Copy**, bulk edit, select every strand or splice, exports, and the warnings below a table still cover every row the filter keeps, not only the page on screen. Splices are numbered across pages, so the first splice on page 2 at 50 per page is splice 51.
+- **Present.** Present shows the same pager under the table. Choose **All** to show every row.
 
 The tag chips next to **Filter by tag** are the tags on diagrams and cable maps in the folder you are viewing. A chip can show how many of those items use it. A tag that the next folder also uses stays selected. A tag it does not use is cleared, so the folder does not open already filtered to nothing. **All tags** clears the filter. A folder whose items have no tags says **No tags in this folder**.
 
@@ -253,7 +275,7 @@ Drag the divider between the code pane and the preview to give either side more 
 The toolbar sets the diagram theme, look, and layout, and it has the zoom percent, **Fit**, **Present**, and **Diagram tools**.
 
 - At a desktop width, 1280 pixels and wider, **Preview** and those controls stay on one row. **Present** is a play icon there, and its name is still Present. The **Theme**, **Look**, and **Layout** labels shrink before the row overflows, so **Theme** stays inside the preview pane. A narrower window can wrap that row.
-- **Diagram tools** lists **Layers**, **Link to diagram…**, **Links**, **Suggest groups**, and **Trace path**. On a CDP or LLDP diagram it also lists **3-D view** and **2-D view**. **Trace path** opens over the canvas instead of pushing the diagram down.
+- **Diagram tools** groups its items under small headings: **View** has **Layers**, and **3-D view** and **2-D view** on a CDP or LLDP diagram. **Linked data** has **Add from IP plan**, **Add from cable map**, and **Add from circuit inventory**, each with its lens color, and **Write labels into file** while labels are on. **Navigate** has **Link to diagram**, **Links**, and **Trace path**. **Assist** has **Suggest groups**. A group with nothing to show is left out. The headings are not menu items, so Up and Down skip them. On a read-only diagram, Up and Down also skip the items that are turned off, so **Links** and **Trace path** stay in reach. **Trace path** opens over the canvas instead of pushing the diagram down.
 - **Diagram info**, **History**, **Create as template**, **Syntax reference**, and **Refresh from data** (when the diagram has a data file) are under **More** in the editor header. Editing a user-created template leaves out **History** and **Refresh from data**.
 - Those controls are not part of the pan. Text outside the preview, including the code pane, still selects as usual.
 
@@ -305,15 +327,53 @@ Creating a diagram does not need a baseline. Saving over a file that already exi
 
 ## Layered views
 
+### How linked data fits together
+
+A diagram can use three other documents in the library: an IP and VLAN plan, a cable map, and a circuit inventory. You link each one once. The link is stored under `nerdgram:` in the diagram's front matter. Then tags on nodes and links pick the rows they mean, such as `vlan:10,30`, `cable:MDF-IDF1-01`, or `circuit:EXT-DIA-10001`. Labels, checks, hover details, the inspector, and the lenses all read those tags. Nothing is copied into the diagram.
+
+Tags you type yourself, such as `l1`, `l2`, `l3`, `site:HQ`, or a word like `guest`, sit on the same lines. Every tag is saved as a `%% nerdgram:tag` comment in the `.mmd` file. Mermaid skips those lines, so the file still opens in any Mermaid tool. **Write labels into file** turns the labels into plain text when you share the file outside the app.
+
+![Three linked documents on the left, each with an example tag, feed a diagram in the middle. The tag comment lines are on the right, and the five lenses are along the bottom.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/linked-data-explainer.png)
+
+**How linked data works** at the foot of the [linked data panel](#linked-data-panel) opens this section.
+
 ### Turning layers on
 
-**Layers** is in **Diagram tools** on the preview header of a flowchart, with **Link to diagram…**, **Links**, **Suggest groups**, and **Trace path**. It is off until the diagram opts in. Turning it on writes `layers: true` under `nerdgram:` in the front matter and saves like any other diagram setting, so the editor needs the lock. Turning it off removes that key. With layers off, the file draws as it does today. Tag lines are ordinary Mermaid comments, and the picker is not shown.
+**Layers** is in **Diagram tools** on the preview header of a flowchart, with **Add from IP plan**, **Add from cable map**, **Add from circuit inventory**, **Link to diagram**, **Links**, **Suggest groups**, and **Trace path**. It is off until the diagram opts in. Turning it on writes `layers: true` under `nerdgram:` in the front matter and saves like any other diagram setting, so the editor needs the lock. Turning it off removes that key. With layers off, the file draws as it does today. Tag lines are ordinary Mermaid comments, and the picker is not shown.
 
-### Layer picker
+### Lenses and the layer picker
 
-With layers on, the **Layer** picker lists **All**, **L1**, **L2**, **L3**, a VLAN number from 1 to 4094, and each VRF and site found in the tags. **All** is the default. A view with no tagged element is disabled. With no tag lines at all, the picker shows **All** and a short hint that links to this section. Choosing a view dims the other nodes and links in place. The layout does not move, and nothing is hidden. **All**, or turning layers off, clears the dimming. If the saved view no longer has a matching tag, the picker returns to **All** and the dimming clears. The choice is stored in this browser, one per diagram path.
+With layers on, the picker starts with a **Lens** row. A lens picks the view and the labels together, so one click sets what the preview shows:
 
-It is not written to the file, to `<data>/.meta/`, or to the server. Another browser on the same library keeps its own choice. A save, an external edit, or **Refresh from data** re-renders and applies the saved choice again.
+| Lens | View | Labels |
+| --- | --- | --- |
+| **Physical** | L1 | Cable labels |
+| **Switching** | L2 | VLAN labels: the VLAN part of IP labels, without subnets |
+| **Routing** | L3 | IP labels |
+| **WAN** | Links with a `circuit:` tag, and their end nodes | Circuit labels |
+| **Everything** | All | Every label kind the file turns on |
+
+**Everything** is the default. A lens with no tagged element is disabled, and its tooltip says why, such as **Nothing is tagged l1.** or **No link has a circuit tag.** If the saved lens no longer has a matching tag, the picker returns to **Everything** and the dimming clears.
+
+A lens only narrows the labels the file turns on. It never turns on a kind the file has off. The hint after the lens buttons names what the preview draws, such as **Cable labels**, or **Cable labels are off** when the file has them off. Choosing a lens dims the other nodes and links in place. The layout does not move, and nothing is hidden.
+
+The lens changes the preview only. The file, the dashboard thumbnail, **Present**, and every export keep the full diagram and the labels the file turns on, whichever lens is showing. The lens is stored in this browser, one per diagram path. It is not written to the file, to `<data>/.meta/`, or to the server. Another browser on the same library keeps its own lens. A save, an external edit, or **Refresh from data** re-renders and applies the saved lens again.
+
+**View** on the lens row picks a finer view: one VLAN, subnet, VRF, or site found in the tags. It is shown when the tags have any of those, and it reads **View: Lens view** until you pick one, then names it, such as **View: VLAN 10 · Users**. It opens a list with a search box, **Find a VLAN, subnet, VRF, or site**. **Lens view** is first and goes back to the lens's own view. Then come **VLANs**, **Subnets**, **VRFs**, and **Sites**, each row with how many nodes and links carry that value. When the diagram links an [IP and VLAN plan](#link-a-diagram-to-an-ip-plan), VLANs and subnets show their names from the plan. A long subnet list shows the first six and a **+ N more** row. Typing filters every group by value, name, or group. Up and Down move, Enter picks, and Escape closes. A finer view dims everything outside it and keeps the labels of the current lens. It stays until you choose a lens again, and it is stored in this browser with the lens. In a narrow preview, the **Lens** title and the label hint are hidden so the row stays on one line. With no tag lines at all, the lens row shows a short hint that links to this section.
+
+The **N linked** button at the end of the lens row opens the [linked data panel](#linked-data-panel). Turning layers off clears the dimming.
+
+### Inspector
+
+With layers on, clicking a node or a link in the preview opens the **inspector** at the right edge of the preview. It shows everything linked to that one element, so you do not have to read the labels, the hover text, and the tag lines separately. The preview keeps its zoom and pan, and the clicked element is outlined. Clicking the code still moves the cursor to the element, as before. Clicking the empty canvas, **Escape**, or the close button closes the inspector.
+
+- The header names the element, such as **Core switch → IDF 1 switch** for a link, with its tag ref, such as `core>idf1#0`.
+- **Physical**, **Switching**, **Routing**, and **WAN** sections, with the lens colors, show what the linked documents say about the element's own tags: the cable from the [cable map](#link-a-diagram-to-a-cable-map), the VLANs from the [IP plan](#link-a-diagram-to-an-ip-plan), the subnets and VRFs, and the circuit from the [circuit inventory](#link-a-diagram-to-a-circuit-inventory). Each section has **Open in cable map**, **Open in IP plan**, or **Open in circuit inventory** for the document that defines the value. A value no linked document defines is marked ⚠. A section with nothing tagged says so, such as **No circuit on this link.**
+- **Tags** lists the element's tags as chips. **×** on a chip removes that tag from the element's tag lines, and a line left with no tags is removed. **Add tag** adds one or more tags typed in the box, separated by spaces, and suggests the tags the diagram already uses. Both edit the `%% nerdgram:tag` lines in the code, so they save and undo like typing.
+- **Show in code** selects the element's tag line in the code, or the element itself when it has no tag line.
+- **Add from** opens **Add from IP plan**, **Add from cable map**, or **Add from circuit inventory**.
+
+A read-only diagram shows the inspector without the chip buttons, **Add tag**, and **Add from**. The inspector is not in the file, Present, or the exports.
 
 ### Tag lines
 
@@ -325,7 +385,7 @@ Tags are comment lines in the diagram body:
 %% nerdgram:tag core-rtr>dist-sw#1 l3 vrf:GUEST
 ```
 
-Those comment lines are the layer. Turning layers on also writes `layers: true` under `nerdgram:` in the front matter. There is no separate layers file. Add a view by writing another `%% nerdgram:tag` line. Removing a layer means deleting its tag line, or the tokens on that line, in the code. **Clear view**, **Clear free tags**, and **Clear all layers**, described below, delete those tokens for you and drop a line that has nothing left. You can edit the same lines by hand. Change which views a node or a link belongs to by editing its tokens.
+Those comment lines are the layer. Turning layers on also writes `layers: true` under `nerdgram:` in the front matter. There is no separate layers file. Add a view by writing another `%% nerdgram:tag` line. Removing a layer means deleting its tag line, or the tokens on that line, in the code. **Remove tags**, described below, deletes those tokens for you and drops a line that has nothing left. You can edit the same lines by hand. Change which views a node or a link belongs to by editing its tokens.
 
 Before:
 
@@ -343,7 +403,7 @@ Deleting `layers: true` turns the picker off. Tag lines that remain stay as comm
 
 ### Tag syntax
 
-The ref is a node id, or a link written `source>target`. `#n` is the 0-based order of that directed pair in the source. Without `#n` it means `#0`. Mermaid draws the first of those links as `L_<source>_<target>_0` and the second as `L_<source>_<target>_2`. You still write `#1` for the second link. A tag is one token. Several lines for one ref add together, and a duplicate is ignored. The reserved tags are `l1`, `l2`, `l3`, `vlan:` with ids and ranges, `vrf:<name>`, and `site:<name>`. Any other token is a free tag. A ref that matches nothing, and a line that is not in this form, is ignored. The diagram still renders, lints, and saves.
+The ref is a node id, or a link written `source>target`. `#n` is the 0-based order of that directed pair in the source. Without `#n` it means `#0`. Mermaid draws the first of those links as `L_<source>_<target>_0` and the second as `L_<source>_<target>_2`. You still write `#1` for the second link. A tag is one token. Several lines for one ref add together, and a duplicate is ignored. The reserved tags are `l1`, `l2`, `l3`, `vlan:` with ids and ranges, `vrf:<name>`, `site:<name>`, and `subnet:<prefix>`, such as `subnet:10.20.10.0/24` or `subnet:2001:db8:10::/64`. `site:<name>` adds a view under **View** > **Sites**, and [Suggest groups](#suggest-groups) uses it to propose a group per site. The inspector shows it as a tag chip. It draws no label on the diagram. `cable:<ID>` and `circuit:<ID>` name a cable or a circuit for [cable labels](#link-a-diagram-to-a-cable-map) and [circuit labels](#link-a-diagram-to-a-circuit-inventory). They are not views, they do not lock layers, and no **Clear** button removes them. Any other token is a free tag. A ref that matches nothing, and a line that is not in this form, is ignored. The diagram still renders, lints, and saves.
 
 ### Which elements a view shows
 
@@ -351,11 +411,209 @@ A link is in a view when it carries a matching tag. `l1`, `l2`, and `l3` are one
 
 ### Clear and the layers lock
 
-**Layers** cannot be turned off while L2, L3, VLAN, VRF, site, or a free tag still has content. The menu entry stays focusable and disabled, and its tooltip names those views. **Toggle layers** in the command palette shows the same message and does nothing. **Clear view** removes that kind of tag from the current view, after a confirmation that says how many tags it removes. **Clear free tags** removes every free tag the same way, so those tags are not stuck behind **Clear all layers**. **Clear all layers** removes every tag except `l1`. A line that has no tags left is dropped.
+**Layers** cannot be turned off while L2, L3, VLAN, VRF, site, subnet, or a free tag still has content. The menu entry stays focusable and disabled, and its tooltip names those views. **Toggle layers** in the command palette shows the same message and does nothing.
+
+**Remove tags**, in the **Maintenance** row of the [linked data panel](#linked-data-panel), opens a menu. It lists only the kinds of tag the diagram has, each with a count: **L1 tags**, **L2 tags**, **L3 tags**, **VLAN tags**, **VRF tags**, **Site tags**, **Subnet tags**, **Free tags**, **Cable tags**, and **Circuit tags**. With more than one kind, it also has **Every tag**, which removes every tag line. While **Layers** is locked, it also has **Tags that keep Layers on**, which removes every tag except `l1`, `cable:`, and `circuit:` so the toggle unlocks. Each choice asks first, in a dialog that says how many tags it removes. A line that has no tags left is dropped. Removing tags never unlinks an IP plan, cable map, or circuit inventory. A read-only diagram has **Remove tags** turned off.
 
 Nodes, links, labels, styles, and every line that is not a tag stay as they were. When every view except L1 is empty, the toggle unlocks. Turning layers off then removes only the `layers` key. A diagram that only has `l1` tags can turn layers off, and those lines stay as comments. Editing the text by hand is not blocked. Removing `layers: true` yourself leaves the tag lines as comments.
 
 The dashboard, thumbnails, Present, and the exports draw the full diagram. The dashboard tag filter and `nerdgram.tags` are unchanged. A diagram generated with a layered view rewrites its tag lines on **Refresh from data**, so a view you cleared can come back and lock the toggle again.
+
+### Link a diagram to an IP plan
+
+**Add from IP plan** tags nodes and links with VLANs and subnets from an [IP and VLAN plan](#ip-and-vlan-plans) in the same library, so a layered diagram uses the values the plan already defines instead of numbers typed by hand. It is in **Diagram tools** on a flowchart, and under **Link a document** in the [linked data panel](#linked-data-panel) while layers are on. It is one dialog with two steps, **Back** and **Next**.
+
+1. **Choose a plan.** Plans this diagram already links are listed first, under **Linked to this diagram**, then the other plans in the library. Each row shows the plan name, its folder, its site, and its VLAN and subnet counts. **Find a plan** matches the name, path, site, owner, tags, and VLAN and subnet names. The arrow keys move through the list, and a double-click opens the next step.
+2. **Choose VLANs and subnets.** The plan's VLANs and subnets are listed with their names, VLANs, and VRFs, each with a check box, **Select all**, and **Clear**. **Apply to** lists every node and link in the diagram. The node at the cursor is checked. When two or more checked nodes have links between them, **Also tag the links between the chosen nodes** adds the same values to those links. It is off by default. **Show IP labels on the diagram** turns on [IP labels](#ip-labels). It starts on the first time a diagram links a plan, and otherwise matches the diagram. **Add tags** writes the tags.
+
+Adding tags writes the plan's library path under `nerdgram.ipPlans` in the front matter, turns layers on, and adds `vlan:` and `subnet:` tokens to the tag lines of the chosen nodes and links. VLAN IDs merge into one token, such as `vlan:10-12`, and a value the element already has is not added again. An element with no tag line gets a new line after the last one:
+
+```text
+---
+nerdgram:
+  layers: true
+  ipPlans:
+    - Sites/Campus.ipplan.json
+---
+flowchart LR
+  core --> access
+  %% nerdgram:tag core vlan:10,20 subnet:10.20.10.0/24
+  %% nerdgram:tag core>access#0 vlan:10
+```
+
+#### Linked data panel
+
+With layers on, the lens row ends with one button for every linked document. It reads **3 linked**, for example, with ✓ when every check passes, or a ⚠ count of the checks that need a look, including a linked file that is not in the library. With nothing linked, it reads **Link data**. Selecting it opens the **Linked to this diagram** panel. Escape or a click outside closes it.
+
+- **Link a document** at the top opens a menu of **Add from IP plan**, **Add from cable map**, and **Add from circuit inventory**.
+- One section for each kind with a link: **IP plan**, **Cable map**, and **Circuits**. Its colored dot matches the lens that uses it. Each section lists each linked document with a link that opens it, its path, and **Unlink**, then the checks with their actions, then a one-line summary, such as **2 cables tagged, all found in the map.**
+- The labels button in each section header, **IP labels**, **Cable labels**, or **Circuit labels**, turns that kind of label on or off in the file. It saves like any other diagram setting.
+- **Maintenance** at the bottom has **Remove tags**, described in [Clear and the layers lock](#clear-and-the-layers-lock), and **Write labels into file**, described in [Write labels into the file](#write-labels-into-the-file), when labels are on.
+- **How linked data works** at the foot opens [How linked data fits together](#how-linked-data-fits-together) in a new tab.
+
+On a read-only diagram the panel only shows what is linked. **Link a document**, **Unlink**, and **Write labels into file** are not shown. The labels buttons and **Remove tags** are shown but turned off. The links that open each document still work.
+
+The picker checks the tags against the linked plans when the diagram opens and after each edit. Nothing is polled, and the code is never changed for you. The same checks are warnings in the problems list under the code and in [Diagram health](#linked-data-checks). The **IP plan** section of the panel lists:
+
+- A linked plan that is not in the library is named, with **Remove link**. Its VLANs and subnets cannot be read, so removing the link leaves the tags.
+- A VLAN or subnet tag that no linked plan defines is listed, with **Open plan**.
+
+**Unlink** takes a plan off the diagram. It appears beside each plan in the **IP plan** section of the [linked data panel](#linked-data-panel), and on each row under **Linked to this diagram** in **Add from IP plan**. The dialog's button works with layers off too. A confirmation names the plan and says how many VLAN and subnet values will be removed, on how many nodes and links. **Unlink plan** then:
+
+- Removes the plan's path from `nerdgram.ipPlans`. Removing the last plan removes the `ipPlans` key.
+- Removes every VLAN ID and subnet prefix the plan defines from every tag line. A VLAN range keeps the IDs the plan does not define. For example, `vlan:10-12` becomes `vlan:11,12` when the plan defines only 10. A tag line left with no tags is removed.
+- Keeps layer tags such as `l2`, and values the plan does not define, such as a hand-typed `subnet:` tag.
+- Keeps a value that another plan still linked to the diagram also defines.
+- Turns IP labels off when it unlinks the last plan, by removing `ipLabels`. The confirmation says so.
+- Leaves layered views on.
+
+**Unlink** waits until every linked plan has loaded, so a shared value is never removed by mistake. A read-only diagram has no **Unlink**.
+
+#### IP labels
+
+IP labels show the tagged VLANs and subnets on the diagram as text. Turn them on with **IP labels** in the [linked data panel](#linked-data-panel), or with **Show IP labels on the diagram** in **Add from IP plan**. The setting is `nerdgram.ipLabels` in the front matter:
+
+```text
+---
+nerdgram:
+  layers: true
+  ipLabels: true
+  ipPlans:
+    - Sites/Campus.ipplan.json
+---
+flowchart LR
+  core[Core] --> dist[Dist]
+  dist --> access[Access]
+  %% nerdgram:tag core vlan:10-12 subnet:10.0.0.0/31
+  %% nerdgram:tag dist vlan:10-12,50 subnet:10.0.0.0/31
+  %% nerdgram:tag access vlan:10-12
+```
+
+The preview draws this as if the code were:
+
+```text
+flowchart LR
+  core[Core] -->|"VLAN 10-12 · 10.0.0.0/31"| dist["Dist<br/>VLAN 50"]
+  dist -->|"VLAN 10-12"| access[Access]
+```
+
+The labels are drawn from the tags and the linked plans each time the diagram renders. The `.mmd` file keeps only the setting and the tags, so a label follows the plan when a name changes, and turning labels off leaves nothing behind. Node ids do not change, so layered views, find, and links still work.
+
+Where a value goes:
+
+- **Links.** A link shows its own tags. It also shows the VLANs that both of its ends carry, and the point-to-point subnets that both ends carry. A subnet is point-to-point when its purpose in the plan is Point-to-point or Transit, or when it is an IPv4 /30 or /31 or an IPv6 /127.
+- **Nodes.** A node shows the values that no labeled link next to it already shows. A LAN subnet that both ends of a link share, such as a /24, stays on the nodes, because it is not the link's own addressing. To put it on the link, tag the link.
+- VLAN IDs are grouped into ranges, such as `VLAN 10-12, 20`. A run of three or more IDs becomes a range.
+- A label has at most two lines. The rest are counted, such as `+3 more`.
+- A tag value that no linked plan defines is still shown.
+
+To change what labels show, write an object instead of `true`. Only the keys you change are needed:
+
+| Key | Default | Effect |
+| --- | --- | --- |
+| `names` | `false` | Adds the plan's name after each VLAN and subnet, such as `VLAN 10 Users`. |
+| `vrf` | `false` | Groups the values by VRF, such as `CORP: VLAN 10-12`. |
+| `links` | `true` | Moves shared values onto links. With `false`, every value stays on its node and only a link's own tags go on the link. |
+
+```text
+nerdgram:
+  ipLabels:
+    names: true
+    vrf: true
+```
+
+**Add from IP plan** offers the same three choices as **Plan names**, **VRF**, and **Shared values on links**. Labels work on flowcharts. Other diagram kinds render as they are. Exports, **Present**, dashboard thumbnails, and renders through the [automation API](Automation-API) and [MCP](MCP-Server) draw the labels too. The code in the editor and the saved file never contain the labels.
+
+Renaming or moving a plan rewrites `nerdgram.ipPlans` in the diagrams that link it, after the same confirmation as a renamed link target. Changing a VLAN ID or a prefix that a diagram uses offers to update those diagrams too. See [Where is this used?](#where-is-this-used).
+
+### Link a diagram to a cable map
+
+**Add from cable map** tags links with Cable IDs from a [cable map](#cable-maps) in the same library. With cable labels on, each tagged link shows its Cable ID, media, and length from the map. It is in **Diagram tools** on a flowchart, and under **Link a document** in the [linked data panel](#linked-data-panel) while layers are on. It works like [Add from IP plan](#link-a-diagram-to-an-ip-plan), in two steps.
+
+1. **Choose a cable map.** Maps this diagram already links are listed first, then the other maps in the library. **Find a cable map** matches the name, path, Cable IDs, and tags.
+2. **Choose cables and links.** **Cables** lists each run that has a Cable ID, with its media, length, and ends, then each fiber trunk that has a label. **Apply to links** lists every link in the diagram. **Show cable labels on the diagram** starts on the first time a diagram links a cable map, and otherwise matches the diagram. **Add tags** writes the tags.
+
+Adding tags writes the map's path under `nerdgram.cableMaps`, turns layers on, and adds a `cable:` tag to each chosen link. White space and `%` in an ID are written as `%20` and `%25`, so `Patch 7` becomes `cable:Patch%207`. A Cable ID the link already has, in any case, is not added again.
+
+```text
+---
+nerdgram:
+  layers: true
+  cableLabels: true
+  cableMaps:
+    - Sites/HQ.cablemap.json
+---
+flowchart LR
+  hq[HQ] --> idf2[IDF 2]
+  %% nerdgram:tag hq>idf2#0 cable:B1-02-R3-P1-12
+```
+
+The preview draws this as if the code were:
+
+```text
+flowchart LR
+  hq[HQ] -->|"B1-02-R3-P1-12 · OS2 · 30 m"| idf2[IDF 2]
+```
+
+- A tag matches a run's Cable ID or a fiber trunk's label, case ignored. When two linked maps name the same ID, the first map in the list wins.
+- A field that is blank in the map is left out of the label.
+- A tag that no linked map defines shows the ID and `⚠ not in cable map`. While a linked map is still loading, the ID shows alone.
+- Labels draw only on links, in the same places as [IP labels](#ip-labels): the preview, exports, **Present**, dashboard thumbnails, and renders through the [automation API](Automation-API) and [MCP](MCP-Server). The saved file keeps only the setting and the tags.
+
+With layers on, the **Cable map** section of the [linked data panel](#linked-data-panel) has a link to each linked map and **Unlink**. **Cable labels** in its header turns `nerdgram.cableLabels` on or off. The panel's checks list a linked map that is not in the library, with **Remove link**, and Cable IDs that no linked map defines, with **Open cable map**.
+
+**Unlink** asks first, then removes the map's path from `nerdgram.cableMaps` and the `cable:` tags of every ID that only this map defines. An ID that another linked map also defines stays. Unlinking the last map also removes `cableLabels`, so cable labels turn off, and the confirmation says so. Layered views stay on. **Unlink** waits until every linked map has loaded. Renaming or moving a cable map rewrites `nerdgram.cableMaps` in the diagrams that link it. Changing a Cable ID in the map does not retag the diagram, so the old tag shows `⚠ not in cable map` until you tag the link again.
+
+### Link a diagram to a circuit inventory
+
+**Add from circuit inventory** tags WAN links with circuit IDs from a [circuit inventory](#circuit-inventories) in the same library. With circuit labels on, each tagged link shows the carrier, bandwidth, and circuit ID, and a warning when the term is ending. It is in **Diagram tools** on a flowchart, and under **Link a document** in the [linked data panel](#linked-data-panel) while layers are on. The two steps match [Add from cable map](#link-a-diagram-to-a-cable-map): choose an inventory, then choose circuits and links. **Find a circuit inventory** matches the name, path, circuit IDs, carriers, and tags. Each circuit row shows its carrier, bandwidth, service type, and sites.
+
+Adding tags writes the inventory's path under `nerdgram.circuitInventories`, turns layers on, and adds a `circuit:` tag to each chosen link. `nerdgram.circuitLabels: true` turns the labels on.
+
+```text
+---
+nerdgram:
+  layers: true
+  circuitLabels: true
+  circuitInventories:
+    - WAN/Circuits.circuits.json
+---
+flowchart LR
+  hq[HQ] --> br1[Branch 1]
+  %% nerdgram:tag hq>br1#0 circuit:EXA-100
+```
+
+The preview draws the link label `Example Fiber · 1 Gbps · EXA-100`. A second line warns about the term:
+
+- `⚠ ends 2027-01-15` when the circuit's contract end is within 90 days, the same window as the inventory's contract warning.
+- `⚠ ended 2026-11-30` when the contract end has passed.
+- No warning for a disconnected circuit, or one with no contract end.
+- A tag that no linked inventory defines shows the ID and `⚠ not in inventory`.
+
+The **Circuits** section of the [linked data panel](#linked-data-panel) has **Unlink**, and **Circuit labels** in its header turns circuit labels on or off. The **WAN** lens shows only the links with a circuit tag. The panel's checks list a missing inventory, circuit IDs that no linked inventory defines, and each tagged circuit whose term ends within 90 days or has ended. **Unlink**, rename repair, and where the labels draw work as they do for [cable maps](#link-a-diagram-to-a-cable-map). Unlinking the last inventory removes `circuitLabels`.
+
+IP, cable, and circuit labels can all be on at once. On one link the lines are combined in that order, IP first, then cable, then circuit.
+
+### Hover details for tagged nodes and links
+
+Hover a tagged node, link, or link label in the preview or in Present to see what its linked documents say about each tag:
+
+- **VLAN.** The ID and name, the VRF, purpose, and status, and the subnets whose VLAN column names it.
+- **Subnet.** The prefix and name, the VRF, VLAN, purpose, and status, the gateway, the DHCP range and server, and the reserved range and location.
+- **Cable.** The Cable ID, media, connector, length, and status, both ends, and the test result. A fiber trunk shows its strand count and panels.
+- **Circuit.** The circuit ID, carrier, service type, bandwidth, and status, both ends, the handoff, VLAN, and addressing, and the contract end with its warning.
+
+A tag that no linked document defines says so, for example `VLAN 99 · not in a linked IP plan`. A kind adds hover text only when the diagram links a document of that kind. The hover text does not need the label settings on, and it never goes into the file. SVG exports keep it as `<title>` elements, which most browsers show on hover. A wide VLAN range describes its first 6 VLANs and counts the rest.
+
+### Write labels into the file
+
+The labels above are drawn at render time, so a bare `.mmd` file opened in another Mermaid viewer does not show them. To share a file with its labels:
+
+- **Diagram tools → Write labels into file** writes the IP, cable, and circuit labels into the diagram's text and removes the `ipLabels`, `cableLabels`, and `circuitLabels` settings, so the labels are not added twice. The links to plans, maps, and inventories, layered views, and tags stay. A confirmation comes first and says that the labels are then plain text you edit by hand. To go back, use Undo, or restore the earlier version from [Version history](#trash-and-history). It shows only while a label setting is on, and waits until every linked document has loaded. The same action is in the **Maintenance** row of the [linked data panel](#linked-data-panel).
+- **Export → Mermaid with labels (.mmd)** downloads `<name>-labels.mmd` with the labels written in and leaves the diagram as it is.
+- `GET /api/v1/diagrams/content?labels=bake`, `nerdgram get <path> --bake-labels`, and `nerdgram_get` with `bakeLabels: true` return the same text. None of them change the file.
+
+Written labels are plain text. A later change to a plan, map, or inventory does not update them. Turn a label setting back on only after removing the written labels, or the labels show twice.
 
 ## Dashboard refresh
 
@@ -375,6 +633,8 @@ The sidebar navigation is, from top to bottom:
 2. **Tools:** Cable map, Config explorer, Diagram health, Who's editing
 
 A divider separates that list from the folder tree. Workspace and Tools are section headings. Recent and Bookmarks are compact rows in that list; clicking one opens a roomy dialog with the full list. The navigation keeps its own accessible name.
+
+**Trash** shows how many items are in the trash, such as **Trash (3)**, and no number when it is empty. The count shows on every page that has this sidebar, not only the dashboard: Settings, the Template gallery, each tool, the Config explorer, Diagram health, and Who's editing. It updates when you move something to the trash from that page. **Trash** opens the trash view on the dashboard from any of those pages.
 
 ### Folders header and tree
 
@@ -425,7 +685,7 @@ The dialog shows entries in a responsive grid: two or more columns on wide windo
 
 ### Bookmarks
 
-Bookmarks are the old favorites, with folders that can sit inside other folders. In the sidebar, Bookmarks is a compact row showing how many items are bookmarked. Clicking it opens a roomy dialog showing the same bookmark list as **Settings → Bookmarks**, with folders, one-line rows, tooltips, and drag-and-drop reordering. In that dialog a folder name sits in a rounded chip with a folder icon, and a diagram or cable map row has a small type icon, so a folder is distinct from an item. When the dialog has no bookmarks and no folders, it shows the same empty box as Recent, centred the same way, with the same gap above **Close**. The sidebar row only opens that dialog. A folder with nothing in it still shows the folder, not that box. An empty dialog still accepts a drop, and one highlight stays on the box. Two folders beside each other cannot share a name, ignoring case and extra spaces. A saved list that already has those names still opens. **Move…** shows a folder path, such as `Sites / North`, and a repeated saved name gets a number so the choices can be told apart. **Manage**, **New folder**, **Add**, **Cancel**, and **Actions** are buttons. The dialog footer is a single **Close** button. On a shared library, everyone sees the same bookmarks. See [Team use](Team-Use#what-the-team-shares).
+Bookmarks are the old favorites, with folders that can sit inside other folders. In the sidebar, Bookmarks is a compact row showing how many items are bookmarked. Clicking it opens a roomy dialog showing the same bookmark list as **Settings → Bookmarks**, with folders, one-line rows, tooltips, and drag-and-drop reordering. In that dialog a folder name sits in a rounded chip with a folder icon, and a diagram or cable map row has a small type icon, so a folder is distinct from an item. When the dialog has no bookmarks and no folders, it shows the same empty box as Recent, centred the same way, with the same gap above **Close**. The sidebar row only opens that dialog. A folder with nothing in it still shows the folder, not that box. An empty dialog still accepts a drop, and one highlight stays on the box. Two folders beside each other cannot share a name, ignoring case and extra spaces. A saved list that already has those names still opens. **Move to folder** shows a folder path, such as `Sites / North`, and a repeated saved name gets a number so the choices can be told apart. **Manage**, **New folder**, **Add**, **Cancel**, and **Actions** are buttons. The dialog footer is a single **Close** button. On a shared library, everyone sees the same bookmarks. See [Team use](Team-Use#what-the-team-shares).
 
 The sidebar and **Settings → Bookmarks** show the folders as a tree. A folder expands and collapses, and a folder inside another is indented the same way as the diagram tree.
 
@@ -444,7 +704,7 @@ The sidebar and **Settings → Bookmarks** show the folders as a tree. A folder 
 | Item | What it does |
 | --- | --- |
 | Up, Down | Reorder within the same folder. |
-| Move | Lists nested folders as a path, such as `Sites / Lab`. **Actions → Move…** still moves a folder from the keyboard. |
+| Move | Lists nested folders as a path, such as `Sites / Lab`. **Actions → Move to folder** still moves a folder from the keyboard. |
 | Rename, Delete, Remove | On the same menu. Delete on a folder, and Remove on a missing bookmark, are described above. |
 
 #### Reordering
@@ -477,17 +737,27 @@ The **Diagram health** link carries the problem count. It reads `GET /api/diagra
 
 **Select** in the dashboard toolbar shows a checkbox on each folder, diagram, and cable map, in Grid and in List. Ctrl or Cmd-click toggles one item, and Shift-click selects a range in that section, even before you press **Select**. Each section has **Select all** for every item that matches the tag filter, Layered only, and search, including items on other pages. The count reads **Select all 137**. Changing folders clears the selection. A filter drops items that no longer match. Escape, **Clear**, or × clears the selection and leaves select mode.
 
-While items are selected, a bar stays at the bottom of the page. It says how many are selected and the breakdown, such as 3 folders, 12 diagrams, 2 cable maps. **Move…** opens the folder picker once and moves every selected item. A folder cannot move into itself or a subfolder. A name that is already in the destination is kept as **Name (copy)**, the same as a single move. **Tag…** adds or removes a tag on the selected diagrams and cable maps. Folders are skipped, and the dialog says so. Existing tags sit under the field and filter as you type. Enter, **Add**, and a suggestion all stage that tag on the **Will add:** or **Will remove:** line, and the list does not cover it. Remove suggests the tags on the selected diagrams and cable maps. **Move to trash** asks once, with the counts, then trashes every selected item. You can restore them from Trash. If one item is locked or fails, the rest still run, and a message lists what finished and what failed. Dragging one selected item drags the whole selection. The same edge scroll applies.
+While items are selected, a bar stays at the bottom of the page. It says how many are selected and the breakdown, such as 3 folders, 12 diagrams, 2 cable maps. **Move to folder** opens the folder picker once and moves every selected item. A folder cannot move into itself or a subfolder. A name that is already in the destination is kept as **Name (copy)**, the same as a single move. **Tag** adds or removes a tag on the selected diagrams and cable maps. Folders are skipped, and the dialog says so. Existing tags sit under the field and filter as you type. Enter, **Add**, and a suggestion all stage that tag on the **Will add:** or **Will remove:** line, and the list does not cover it. Remove suggests the tags on the selected diagrams and cable maps. **Move to trash** asks once, with the counts, then trashes every selected item. You can restore them from Trash. If one item is locked or fails, the rest still run, and a message lists what finished and what failed. Dragging one selected item drags the whole selection. The same edge scroll applies.
 
 A toast appears at the bottom of the window after a trash, a move (including a drag onto a folder), or a rename, and after a bulk move, tag, or trash. It offers **Undo** for about 8 seconds, pauses while the pointer is over it or while it has focus, and stacks up to 3, newest on top. × closes it. **Undo** puts the item back. A bulk toast undoes the whole action. If the name is taken, the item is open in an editor, the file was edited, or the trash was emptied, Undo leaves that item as it is and says what could not be undone. Ctrl+Z (Cmd+Z on a Mac) undoes the newest toast when focus is not in a text field. The command palette lists **Undo** while a toast is showing. The toast is kept in this tab only. Nothing is saved for the next visit. It uses the same colors in light and dark, and it sits above the selection bar.
 
 ### Move to
 
-**Move to…** is on every diagram and folder, next to Rename and Delete. It opens a folder list, including the workspace root. Arrow keys move through that list. You can also drag the item onto a folder in the dashboard or the sidebar tree. The Dashboard item at the top of the sidebar, and Root in the folder tree, are both the workspace root. Trash is not a drop target.
+**Move to folder** is on every diagram and folder, next to Rename and Delete. It opens the folder chooser. You can also drag the item onto a folder in the dashboard or the sidebar tree. The Dashboard item at the top of the sidebar, and Root in the folder tree, are both the workspace root. Trash is not a drop target.
 
 While that drag is in progress, holding the pointer near the top or bottom of the window scrolls the page. The closer the pointer is to the edge, the faster it scrolls. The top edge sits below the sticky bar, using the same offset as a page change. The sidebar folder tree scrolls the same way when that list is taller than its box, so a folder that is out of view can still be a drop target. Letting go, pressing Escape, or moving the pointer away from the edge stops the scroll. A browser that asks for less motion scrolls more slowly, at one speed. The Bookmarks pop-up keeps its own edge scroll.
 
-A move that would land in the item's current folder, or put a folder inside itself or one of its subfolders, is refused. Dragging onto a diagram does nothing. If the destination already has that name, the drag is refused and nothing is overwritten. Move to… offers **Move as Name (copy)** (then **Name (copy 2)**, and so on). Bookmarks and revision history follow the file or folder.
+A move that would land in the item's current folder, or put a folder inside itself or one of its subfolders, is refused. Dragging onto a diagram does nothing. If the destination already has that name, the drag is refused and nothing is overwritten. Move to folder offers **Move as Name (copy)** (then **Name (copy 2)**, and so on). Bookmarks and revision history follow the file or folder.
+
+### Folder chooser
+
+Every place that asks for a folder uses the same chooser: **Move to folder**, moving several selected items, **Import diagrams**, **Use template**, the new diagram page, **Generate from data**, the new pages for cable maps, circuit inventories, change runbooks, rack elevations, and IP and VLAN plans, and **Export as Mermaid** in a cable map. It is a collapsible tree, the same as in [Link to diagram](#link-to-diagram).
+
+- **Workspace root** is the first row and can always be chosen.
+- It opens with the top-level folders showing, and with the path down to the chosen folder already open. A chooser that starts in a nested folder, such as the current folder in **Move to folder**, shows that folder without opening anything.
+- A folder with subfolders has a chevron. Click the chevron to open or close it. Click the folder's name to choose it.
+- Up and Down move through the rows and choose each folder they reach. Right opens a folder, or steps into one that is open. Left closes a folder, or steps to its parent. Home and End go to the first and last rows.
+- A folder the chooser refuses, such as moving a folder into itself, stays in the tree, dimmed, with the reason. It can still be opened, and it is never chosen.
 
 ### Duplicate
 
@@ -705,7 +975,7 @@ The preview, dashboard thumbnails, and the editor's SVG, PNG, JPG, and PDF expor
 
 ### Font family
 
-Font family is a list: **Default**, **System UI**, **Sans-serif**, **Serif**, **Monospace**, and **Custom…**. Default clears `config.fontFamily` and the diagram uses the engine font.
+Font family is a list: **Default**, **System UI**, **Sans-serif**, **Serif**, **Monospace**, and **Custom**. Default clears `config.fontFamily` and the diagram uses the engine font.
 
 Custom is a CSS font list. It is saved when you leave the box or press Enter, and spaces between words stay. The fonts have to be installed on the computer that views or renders the diagram. Separate fallbacks with commas.
 
@@ -717,7 +987,7 @@ The built-in Mermaid themes are `default`, `neutral`, `dark`, `forest`, `base`, 
 
 ### Dashboard create row
 
-On the dashboard the create row is **New diagram**, **New folder**, **Templates**, **From data**, **Paste Mermaid**, **Import**, then a divider and **Replace across…**. **Paste Mermaid** uses the same style as the other create buttons. The command palette still lists **Paste Mermaid**.
+On the dashboard the create row is **New diagram**, **New folder**, **Templates**, **From data**, **Paste Mermaid**, **Import**, then a divider and **Replace across diagrams**. **Paste Mermaid** uses the same style as the other create buttons. The command palette still lists **Paste Mermaid**.
 
 The Paste Mermaid page heading is **What do you want to diagram?**, with a short description under it and the same spacing as **From data**. There is no mode pill.
 
@@ -783,7 +1053,7 @@ The command palette commands **Apply style preset** and **Save style as preset**
 
 ### Custom font suggestions
 
-When Font family is **Custom…**, the box suggests font families already stored in the workspace, with how many diagrams use each one. The list works like the [tag field](#diagram-info), except a comma stays in the value, because a font list uses commas between fallbacks.
+When Font family is **Custom**, the box suggests font families already stored in the workspace, with how many diagrams use each one. The list works like the [tag field](#diagram-info), except a comma stays in the value, because a font list uses commas between fallbacks.
 
 `GET /api/fonts` returns each stored spelling and the count. Trash is not included. The same spelling on one diagram counts once. `IBM Plex Sans` and `ibm plex sans` stay two families.
 
@@ -811,7 +1081,9 @@ Text boxes, drop-down lists, and text areas have a border with at least 3:1 cont
 
 Fraunces, IBM Plex Sans, and IBM Plex Mono are bundled as local font files. A page, including a self-hosted or air-gapped install, does not request Google Fonts. Exported Config explorer HTML uses a system font stack so the file stays offline.
 
-A diagram's theme, look, and layout stay in the file. Presentation uses that diagram theme, the same as before.
+A diagram's theme, look, and layout stay in the file. Diagram **Present** uses that diagram theme on its own light control bar, the same as before.
+
+**Present** for a cable map, circuit inventory, change runbook, rack elevation, or IP and VLAN plan follows Appearance. In dark, the page, the tables, the pictures, and the control bar are dark. In light, they use a softer palette than the editor, made for projectors and large screens: a sage-gray page, off-white tables, cards, and panels in place of pure white, and slightly softer text and lines. Body text keeps at least 7:1 contrast and secondary text at least 4.5:1. The editors and diagram Present keep their usual colors. Changing Appearance while Present is open, or the computer switching under Match system, updates it without leaving Present. **Print** still prints black on white.
 
 ## Date and time format
 
@@ -839,7 +1111,7 @@ Findings are grouped by diagram.
 
 - A line link opens the editor on that line.
 - Groups collapse. **Expand all** and **Collapse all** use the same control as the folder tree.
-- A click that names a diagram that is not in this library is a warning, with a hint to use **Link to diagram…** or **Repair links**.
+- A click that names a diagram that is not in this library is a warning, with a hint to use **Link to diagram** or **Repair links**.
 - **Repair links** is there when a diagram link is broken.
 - Files that could not be read are listed in plain words.
 - Muted diagrams are named without repeating the warning text.
@@ -850,7 +1122,7 @@ Findings are grouped by diagram.
 
 The check keeps a memory cache. A second pass over an unchanged library does not re-read or re-parse the files. Editing one diagram parses that diagram again. Renaming or deleting a diagram updates broken-link findings from the click targets already parsed. An edit made outside the app, in a file manager or `git pull`, is seen on the next full check, and on the check that runs when the server starts, because the file's size or modification time changed. The cache is discarded when the process stops. It is not written under `.meta`. `GET /api/diagram-lint` returns `checked`, `relinted`, `durationMs`, and `cachedAt`.
 
-`relinted` is how many files were parsed on that pass. `GET /api/diagram-lint/summary` is what the dashboard reads. When diagrams were saved, renamed, moved, or deleted in NerdGram, that request re-parses only those files and patches the last result. It does not parse the rest of the library.
+`relinted` is how many files were parsed on that pass. A diagram that links an IP plan, cable map, or circuit inventory is checked against it again when that document is saved, renamed, moved, trashed, or changed outside the app, without parsing the diagram again. The cache notices from the document's size and modification time. Circuit term warnings are worked out again when the day changes, so a result from an earlier day never hides one. `GET /api/diagram-lint/summary` is what the dashboard reads. When diagrams were saved, renamed, moved, or deleted in NerdGram, that request re-parses only those files and patches the last result. It does not parse the rest of the library.
 
 ### Problem-count badge
 
@@ -907,6 +1179,23 @@ Turn a warning off under **Check rules** on the settings page (`/settings#diagra
 | Invalid dates | A Gantt date does not match the diagram's `dateFormat`, or is not a real calendar date. Durations such as `3d`, and `excludes weekends`, are left alone. A `dateFormat` this check does not understand is left alone. |
 | Duplicate siblings | A mindmap repeats a label under the same parent, or a timeline repeats an event in one period. The same label under a different parent, or the same event in a different period, is left alone. |
 | Empty nodes | A mindmap node or a timeline event has no text. An icon line (`::icon(...)`) is not a node. |
+| Missing linked documents | An IP plan, cable map, or circuit inventory that the diagram links is not in the library, or the path is not that kind of document. See [Linked-data checks](#linked-data-checks). |
+| Unknown cables | A link carries a `cable:` tag that no linked cable map defines. |
+| Unknown circuits | A link carries a `circuit:` tag that no linked circuit inventory defines. |
+| Circuit terms | A tagged circuit's term ends within its inventory's warning window (90 days), or has ended. A disconnected circuit is left alone. |
+| Unknown VLANs | A `vlan:` tag names a VLAN that no linked IP plan defines. |
+| Unknown subnets | A `subnet:` tag names a prefix that no linked IP plan defines. |
+
+### Linked-data checks
+
+A diagram that links an [IP and VLAN plan](#link-a-diagram-to-an-ip-plan), a [cable map](#link-a-diagram-to-a-cable-map), or a [circuit inventory](#link-a-diagram-to-a-circuit-inventory) is checked against those documents, the same checks the [linked data panel](#linked-data-panel) shows. They are the last six rows of the table above. Each one is a warning on the line that carries the value: the tag line for a tag, and the front matter line for a linked file. They never block a save.
+
+- **Diagram health**, its sidebar badge, and the dashboard card badges count them, so a diagram nobody opens still shows an expired circuit or a cable that was taken out of the map.
+- In the editor they are rows in the problems list under the code, as well as checks in the linked data panel. [Mute warnings](#mute-warnings) mutes them with the diagram's other warnings. They have no gutter mark in the code.
+- `nerdgram lint` through a server, `GET /api/v1/lint`, `POST /api/v1/lint`, `POST /api/lint`, and the MCP `nerdgram_lint` tool report them. A `.mmd` file on disk that `nerdgram lint` checks without a server has no library to read, so it skips them.
+- A diagram that links nothing gets none of them, even when it has `vlan:`, `subnet:`, `cable:`, or `circuit:` tags.
+- Unknown IDs and values are only reported once every linked document of that kind has been read. A linked file that cannot be read for another reason, such as a permission error, holds those checks back rather than calling every ID unknown.
+- The **Check rules** switches turn each rule off in this browser's editor, like any other rule.
 
 ### Cards and badges
 
@@ -994,7 +1283,7 @@ A description that contains `secret`, `password`, `key`, or `key-string` hides t
 
 ### Start screen
 
-The start screen offers **Generate from data**, **Start a cable schedule** (an empty grid), and the maps already in the library. While the library is loading, the page says **Loading cable maps…** and does not say the library is empty. A failed load, and a failed rename, move, duplicate, bookmark, or share, is a dismissible banner at the top. Rename, move, and trash show a toast with **Undo**. Duplicate and bookmark do not, the same as on the dashboard. Dragging a cable map card onto a folder in the left pane, including Root, moves it the same way as **Move to…** and shows that toast with **Undo**. A folder highlights while the card is over it. If that folder already has a cable map of the same name, nothing moves and the red banner says to use **Move to…** to keep both. That message appears when the card is released on the folder. Releasing the card outside a folder shows nothing. Dropping the card on the folder it is already in does nothing. Cable map templates live in **Template gallery** under **Cable maps**; choosing one opens it in the cable editor, writing the `.cablemap.json` file right away. It does not create a `.mmd` file. Those maps use the same cards as the dashboard: a short preview, the file name, and when the file was updated. **Grid** and **List** sit at the right of the search row, next to the same **Auto-refresh** control the dashboard uses. That choice is one setting for both screens. **Filter by tag** works the same way, and the maps are grouped into collapsible tag sections with **Expand all** and **Collapse all**. A map with several tags is listed in each of those sections. Maps with no tags are in **Untagged**, last. An empty library says to generate one from data, start a cable schedule, or browse templates, and **templates** opens the Cable maps section of the gallery. A library with no tags says **No tags in this folder**. Search on that page matches the name, the path, tags, and cable IDs. **Names only** in the left pane limits that search to the file name and path. The search field matches the tag filter's height, radius, and focus ring, and it still searches cable maps only. The Diagram health count in the left pane is the same count the dashboard uses, including on Config explorer and Who's editing. The dashboard keeps cable maps in their own collapsible section, with the same heading, cards, and grid and list toggle as diagrams. Grid cards keep the preview. List rows do not, so they line up with diagram rows. They are not mixed into the diagram grid. An empty folder says none are here yet and links to the Cable maps templates in the gallery. Rename, move, duplicate, bookmark, Present, and Share use the same actions as a diagram card. **Share** downloads one offline HTML file for that cable map. A large map's preview is a short summary, not one line per run. Recent and Bookmarks open a map in the cable editor when the path ends in `.cablemap.json`.
+The start screen offers **Generate from data**, **Start a cable schedule** (an empty grid), and the maps already in the library. While the library is loading, the page says **Loading cable maps…** and does not say the library is empty. A failed load, and a failed rename, move, duplicate, bookmark, or share, is a dismissible banner at the top. Rename, move, and trash show a toast with **Undo**. Duplicate and bookmark do not, the same as on the dashboard. Dragging a cable map card onto a folder in the left pane, including Root, moves it the same way as **Move to folder** and shows that toast with **Undo**. A folder highlights while the card is over it. If that folder already has a cable map of the same name, nothing moves and the red banner says to use **Move to folder** to keep both. That message appears when the card is released on the folder. Releasing the card outside a folder shows nothing. Dropping the card on the folder it is already in does nothing. Cable map templates live in **Template gallery** under **Cable maps**; choosing one opens it in the cable editor, writing the `.cablemap.json` file right away. It does not create a `.mmd` file. Those maps use the same cards as the dashboard: a short preview, the file name, and when the file was updated. **Grid** and **List** sit at the right of the search row, next to the same **Auto-refresh** control the dashboard uses. That choice is one setting for both screens. **Filter by tag** works the same way, and the maps are grouped into collapsible tag sections with **Expand all** and **Collapse all**. A map with several tags is listed in each of those sections. Maps with no tags are in **Untagged**, last. An empty library says to generate one from data, start a cable schedule, or browse templates, and **templates** opens the Cable maps section of the gallery. A library with no tags says **No tags in this folder**. Search on that page matches the name, the path, tags, and cable IDs. **Names only** in the left pane limits that search to the file name and path. The search field matches the tag filter's height, radius, and focus ring, and it still searches cable maps only. The Diagram health count in the left pane is the same count the dashboard uses, including on Config explorer and Who's editing. The dashboard keeps cable maps in their own collapsible section, with the same heading, cards, and grid and list toggle as diagrams. Grid cards keep the preview. List rows do not, so they line up with diagram rows. They are not mixed into the diagram grid. An empty folder says none are here yet and links to the Cable maps templates in the gallery. Rename, move, duplicate, bookmark, Present, and Share use the same actions as a diagram card. **Share** downloads one offline HTML file for that cable map. A large map's preview is a short summary, not one line per run. Recent and Bookmarks open a map in the cable editor when the path ends in `.cablemap.json`.
 
 A folder card, including an empty folder, counts cable maps with the diagrams (`0 diagrams · 1 cable map`, or `2 diagrams · 1 cable map`). That count is on the folder card and in the sidebar on every page. A cable card uses the file name, and the preview picture uses that same name. The preview follows the light and dark theme on the dashboard, the cable start screen, and Recent. Bookmarks show a themed icon. Print and a shared HTML file stay paper-white. A cable card does not add a folder line, in a folder or at the workspace root, the same way a diagram card does not. On the dashboard, Folders comes first, then Diagrams, then Cable maps. Search results list Diagrams, then Cable maps, each under that same collapsible heading. Search that finds only cable maps counts those matches, and **Names only** limits cable maps to the file name and path. A stored document name is not part of that search. A file name match is labeled File name. The matching file name, path, tag, or cable ID is shown on the card. **Trash** in the cable map sidebar opens the dashboard trash. Move to trash on a card says you can restore it later. The dashboard command palette says Search, the same label as the sidebar search box. A stored document name that does not match the file is not a second line, the same way an untitled diagram is only the file name. Closing Present removes `?present=1`, so a reload stays in the editor. A rename that types `.mmd` is refused.
 
@@ -1019,7 +1308,7 @@ A new map writes `.cablemap.json` to disk right away, in the folder you pick, wi
 
 **Connection view** draws rooms and the runs in Mermaid, using the light or dark theme. A panel or device that several runs share is one node, keyed by building, room, rack, and panel or outlet. **Trace a cable** follows a cable ID or a port from end to end, including the next run that starts on that port and a trunk strand. **Rack and panel** draws the full panel. Unused ports stay dimmed, and an outlet with no panel is drawn. Ports are colored by status. **Hierarchy** is a Markmap of building, room, rack, panel, and port. The Markmap engine is the one already bundled.
 
-The view tabs are a tab list: arrow keys move between them, and the view is a tab panel. **Present** shows the current view on its own. Switching the app theme updates the page, the grid, the rack colors, and the connection view without a reload. Dialogs move focus inside and put it back when they close.
+The view tabs are a tab list: arrow keys move between them, and the view is a tab panel. **Present** shows the current view on its own, in the app theme. Switching the app theme updates the page, the grid, the rack colors, and the connection view without a reload. Dialogs move focus inside and put it back when they close.
 
 ### Fiber strands and splices
 
@@ -1041,13 +1330,13 @@ The view tabs are a tab list: arrow keys move between them, and the view is a ta
 
 Both tabs list warnings below the table: an unknown splice point or cable, a strand past a cable's count, a strand spliced to itself, a strand spliced more than twice, and a strand spliced twice in one splice point. Save is still allowed.
 
-On these tabs, **Export** writes the strand report or the splice report. CSV has one row per strand or splice. SVG, PNG, JPG, and transparent PNG draw the chosen cable or splice point. The PDF has one page per fiber cable or splice point, then the report table. **Print** uses the same pages. **Share** adds each picture and both reports after the schedule. **Present** shows the picture on the light present surface. Library search matches fiber cable labels, splice point labels, and strand circuits and services. **History** lists added, removed, and changed strands, splice points, and splices.
+On these tabs, **Export** writes the strand report or the splice report. CSV has one row per strand or splice. SVG, PNG, JPG, and transparent PNG draw the chosen cable or splice point. The PDF has one page per fiber cable or splice point, then the report table. **Print** uses the same pages. **Share** adds each picture and both reports after the schedule. **Present** shows the picture in the app theme. Library search matches fiber cable labels, splice point labels, and strand circuits and services. **History** lists added, removed, and changed strands, splice points, and splices.
 
 ### Export
 
 Exports are CSV, JSON, a new Mermaid `.mmd` of the connection view (a new file, never an overwrite), **from any folder you pick**, SVG, PNG, a PDF cut sheet, Print, and a label CSV.
 
-SVG and PNG follow the view you are on. The grid exports a table. Trace exports the cable or port in the trace field, and those buttons stay off until that field has text. Saved SVG uses the colours you see, written as colour values, so the file still has colour outside the app. Rack SVG uses the same status colours as the rack view. PNG uses the picture's view box, so a connection view is not a 300 pixel thumbnail. A picture that would become too narrow is saved as more than one PNG, and the page says how many. A map with more than 48 runs draws the connection view as a list.
+SVG and PNG follow the view you are on. The grid exports a table. Trace exports the cable or port in the trace field, and those buttons stay off until that field has text. In the **Export** menu, Up and Down skip an item that is turned off, so every item that works stays in reach from the keyboard. Saved SVG uses the colours you see, written as colour values, so the file still has colour outside the app. Rack SVG uses the same status colours as the rack view. PNG uses the picture's view box, so a connection view is not a 300 pixel thumbnail. A picture that would become too narrow is saved as more than one PNG, and the page says how many. A map with more than 48 runs draws the connection view as a list.
 
 The PDF is a white landscape page. It includes every column that has a value, including building, floor, rack, RU, connector, jacket, pathway, test result, test date, trunk, and strand, and continues on another page when those columns do not fit. It repeats the column headings on each page. An empty field stays an empty cell in its column. It uses a Latin font. A character outside that set is shown as `?`, and the page says to use **Print**, then print to PDF, when the schedule has other scripts.
 
@@ -1073,7 +1362,7 @@ A cable map can store tags in its JSON as an optional `tags` list. A file that h
 
 ### Circuit inventory screen
 
-The screen works the same way as the cable map start screen. It offers **Start a circuit inventory**, **Import CSV**, and the inventories already in the library. Search matches the file name, the path, tags, circuit IDs, and carriers. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a short preview with the circuit count and the first few circuits, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to…**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd` or `.cablemap.json` is refused. An empty library says to start one, import a CSV or TSV export, or browse templates, and **templates** opens the Circuit inventories section of the gallery. The empty dashboard section links there too.
+The screen works the same way as the cable map start screen. It offers **Start a circuit inventory**, **Import CSV**, and the inventories already in the library. Search matches the file name, the path, tags, circuit IDs, and carriers. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a short preview with the circuit count and the first few circuits, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to folder**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd` or `.cablemap.json` is refused. An empty library says to start one, import a CSV or TSV export, or browse templates, and **templates** opens the Circuit inventories section of the gallery. The empty dashboard section links there too.
 
 On the dashboard, inventories have their own collapsible **Circuit inventories** section after **Cable maps**, with the same cards, grid and list toggle, and page size choice. Dashboard search lists matching inventories under that heading, after Diagrams and Cable maps, and the card shows the circuit ID, carrier, tag, or name that matched. **Select** includes inventories, so they can be moved, tagged, or trashed with diagrams and cable maps, with **Undo**. A folder card and the sidebar count inventories (`2 diagrams · 1 circuit inventory`). Trash has a **Circuit inventories** filter, and a restore keeps the `.circuits.json` extension. Recent, Bookmarks, and Who's editing open an inventory in the circuit editor.
 
@@ -1135,7 +1424,7 @@ The Template gallery has a **Circuit inventories** section after **Cable maps**.
 
 In the circuit editor, **More** → **Create as template** (also in the command palette) opens the same **Create as template** dialog as a cable map: Name, Description, and Tags, and the category is always User created. It saves a copy of the inventory as it is now. The file is not changed. A name already used by a circuit template shows the clash with **Replace**. After it saves, the editor shows **Saved as a circuit inventory template.** with **Open gallery** and **Dismiss**. The saved template is a card in **User created** with **Use template**, **Rename**, and **Delete**. Delete asks first and does not change inventories already created from it. To change a saved template, use it, edit the inventory, and save it again with **Create as template** and **Replace**.
 
-Saved circuit templates are `<data>/.templates/circuits/<id>.json`, next to the saved cable map templates. `GET` and `POST /api/circuit-templates`, `GET` and `DELETE /api/circuit-templates/:id`, and `POST /api/circuit-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes, not part of `/api/v1`.
+Saved circuit templates are `<data>/.templates/circuits/<id>.json`, next to the saved cable map templates. `GET` and `POST /api/circuit-templates`, `GET` and `DELETE /api/circuit-templates/:id`, and `POST /api/circuit-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes. `GET /api/v1/circuits/templates` lists the built-in and saved templates, and `POST /api/v1/circuits` with a `template` id creates a file from one. See [Tool documents](Automation-API#tool-documents).
 
 ## Change runbooks
 
@@ -1143,7 +1432,7 @@ Saved circuit templates are `<data>/.templates/circuits/<id>.json`, next to the 
 
 ### Change runbook screen
 
-The screen works the same way as the cable map and circuit inventory start screens. It offers **Start a change runbook**, **Import CSV**, and the runbooks already in the library. Search matches the file name, the path, tags, the change number, step tasks, and targets. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a short preview with the name, the change number, type, and state, the step count, and the first few tasks, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to…**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd`, `.cablemap.json`, or `.circuits.json` is refused. An empty library says to start one, import a step table, or browse templates, and **templates** opens the Change runbooks section of the gallery. A diagram's Version history can also start one from a comparison. See [Escalate to change runbook](#escalate-to-change-runbook).
+The screen works the same way as the cable map and circuit inventory start screens. It offers **Start a change runbook**, **Import CSV**, and the runbooks already in the library. Search matches the file name, the path, tags, the change number, step tasks, and targets. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a short preview with the name, the change number, type, and state, the step count, and the first few tasks, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to folder**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd`, `.cablemap.json`, or `.circuits.json` is refused. An empty library says to start one, import a step table, or browse templates, and **templates** opens the Change runbooks section of the gallery. A diagram's Version history can also start one from a comparison. See [Escalate to change runbook](#escalate-to-change-runbook).
 
 On the dashboard, runbooks have their own collapsible **Change runbooks** section after **Circuit inventories**, with the same cards, grid and list toggle, and page size choice. Dashboard search lists matching runbooks under that heading, and the card shows the change number, task, target, tag, or name that matched. **Select** includes runbooks, so they can be moved, tagged, or trashed with the other documents, with **Undo**. A folder card and the sidebar count runbooks (`2 diagrams · 1 change runbook`). Trash has a **Change runbooks** filter, and a restore keeps the `.runbook.json` extension. Recent, Bookmarks, and Who's editing open a runbook in the runbook editor.
 
@@ -1197,7 +1486,7 @@ Saving works the same way as a cable map: a new runbook is written to disk right
 
 The Template gallery has a **Change runbooks** section after **Circuit inventories**. It ships five starters: Router OS upgrade, Firewall rule change, Carrier circuit cutover, Access switch replacement, and BGP peer turn-up. Each one fills the record, including the test, backout, and communication plans, and has steps in every phase. The change number and dates are blank, so the only warning on a new runbook is the change number. Every host, address, and team name in them is synthetic.
 
-**Use template**, **Create as template**, and the **User created** cards work the same way as [circuit templates](#circuit-templates). The command palette lists each one as **New change runbook from template:**. Saved runbook templates are `<data>/.templates/runbooks/<id>.json`. `GET` and `POST /api/runbook-templates`, `GET` and `DELETE /api/runbook-templates/:id`, and `POST /api/runbook-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes, not part of `/api/v1`.
+**Use template**, **Create as template**, and the **User created** cards work the same way as [circuit templates](#circuit-templates). The command palette lists each one as **New change runbook from template:**. Saved runbook templates are `<data>/.templates/runbooks/<id>.json`. `GET` and `POST /api/runbook-templates`, `GET` and `DELETE /api/runbook-templates/:id`, and `POST /api/runbook-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes. `GET /api/v1/runbooks/templates` lists the built-in and saved templates, and `POST /api/v1/runbooks` with a `template` id creates a file from one. See [Tool documents](Automation-API#tool-documents).
 
 ## Rack elevations
 
@@ -1205,7 +1494,7 @@ The Template gallery has a **Change runbooks** section after **Circuit inventori
 
 ### Rack elevation screen
 
-The screen works the same way as the cable map, circuit inventory, and change runbook start screens. It offers **Start a rack elevation**, **Import CSV**, and the rack elevations already in the library. Search matches the file name, the path, tags, the site, room, and tenant, rack names and rows, and device names, models, serials, and asset tags. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a small picture of the racks with the name, the site, and the rack and device counts, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to…**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd`, `.cablemap.json`, `.circuits.json`, or `.runbook.json` is refused. An empty library says to start one, import a table, or browse templates. A new rack elevation starts with one empty 42U rack.
+The screen works the same way as the cable map, circuit inventory, and change runbook start screens. It offers **Start a rack elevation**, **Import CSV**, and the rack elevations already in the library. Search matches the file name, the path, tags, the site, room, and tenant, rack names and rows, and device names, models, serials, and asset tags. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a small picture of the racks with the name, the site, and the rack and device counts, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to folder**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd`, `.cablemap.json`, `.circuits.json`, or `.runbook.json` is refused. An empty library says to start one, import a table, or browse templates. A new rack elevation starts with one empty 42U rack.
 
 On the dashboard, rack elevations have their own collapsible **Rack elevations** section after **Change runbooks**, with the same cards, grid and list toggle, and page size choice. Dashboard search lists matching rack elevations under that heading. **Select** includes them, so they can be moved, tagged, or trashed with the other documents, with **Undo**. A folder card and the sidebar count them (`2 diagrams · 1 rack elevation`). Trash has a **Rack elevations** filter, and a restore keeps the `.racks.json` extension. Recent, Bookmarks, and Who's editing open a rack elevation in its editor.
 
@@ -1272,7 +1561,178 @@ Saving works the same way as a cable map: a new rack elevation is written to dis
 
 The Template gallery has a **Rack elevations** section after **Change runbooks**. It ships five starters: Branch network rack, Core network pair, Compute row, Colocation cage, and MDF and IDF closets. Each one has racks, devices at their units, A and B PDUs, and power connections, and opens with no warnings. Every name and address in them is synthetic.
 
-**Use template**, **Create as template**, and the **User created** cards work the same way as [circuit templates](#circuit-templates). The command palette lists each one as **New rack elevation from template:**. Saved rack elevation templates are `<data>/.templates/racks/<id>.json`. `GET` and `POST /api/racks-templates`, `GET` and `DELETE /api/racks-templates/:id`, and `POST /api/racks-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes, not part of `/api/v1`.
+**Use template**, **Create as template**, and the **User created** cards work the same way as [circuit templates](#circuit-templates). The command palette lists each one as **New rack elevation from template:**. Saved rack elevation templates are `<data>/.templates/racks/<id>.json`. `GET` and `POST /api/racks-templates`, `GET` and `DELETE /api/racks-templates/:id`, and `POST /api/racks-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes. `GET /api/v1/racks/templates` lists the built-in and saved templates, and `POST /api/v1/racks` with a `template` id creates a file from one. See [Tool documents](Automation-API#tool-documents).
+
+## IP and VLAN plans
+
+**IP and VLAN plan** is under **Tools**, after **Rack elevation**, and **IP and VLAN plans** is in the command palette. A plan records a site's VLANs and subnets: prefixes, gateways, DHCP scopes, reserved ranges, VRFs, and the address blocks they come from. It works out masks and usable ranges, checks the plan as you type, and shows which diagrams use each VLAN and subnet. A plan is a `.ipplan.json` file in the library, next to diagrams and the other tools. Keep one plan for the whole network, one per site folder, or both. A diagram, cable map, circuit inventory, change runbook, and rack elevation are never rewritten, moved, or deleted by this tool, except for the diagram tag updates you confirm, described in [Where is this used?](#where-is-this-used). GitHub sync does not upload `.ipplan.json` files. Nothing here scans, pings, or reads a device. Every value is typed, pasted, or imported.
+
+### IP and VLAN plan screen
+
+The screen works the same way as the other tool start screens. It offers **Start an IP and VLAN plan**, **Import CSV**, and the plans already in the library. Search matches the file name, the path, tags, the site and owner, and subnet and VLAN names. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections, and **Untagged** last behave as they do for cable maps. Each card has a small picture of the plan with the name, the site, and the subnet and VLAN counts, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to folder**, **Duplicate**, and **Delete**. A card can be dragged onto a folder in the left pane. A rename that types another tool's extension is refused.
+
+On the dashboard, plans have their own collapsible **IP and VLAN plans** section after **Rack elevations**, with the same cards, grid and list toggle, and page size choice. Dashboard search, **Select**, tags, trash, **Undo**, folder counts (`2 diagrams · 1 IP plan`), Recent, Bookmarks, and Who's editing include them. Trash has an **IP and VLAN plans** filter.
+
+### Plan, subnets, and VLANs
+
+The editor has seven tabs: **Overview**, **Subnets**, **VLANs**, **Hosts**, **Plan**, **Config snippets**, and **Where used**. **Plan** has folding groups:
+
+| Group | Fields |
+| --- | --- |
+| Plan | Site, Location or address, Owner or team |
+| Allocations | IPv4 allocations, IPv6 allocations |
+| Services | Domain name, DNS servers, NTP servers, DHCP servers or relay targets |
+| Notes | Notes |
+
+**Subnets** and **VLANs** are grids with the same toolbar as the other tools, including **Columns**, **Filter**, **Group**, **Fill down**, **Bulk edit**, and spreadsheet paste.
+
+| Grid | Columns |
+| --- | --- |
+| Subnets | Prefix, Name, VLAN, VRF, Gateway, DHCP start, DHCP end, DHCP server or relay, Reserved ranges, Purpose, Location, Status, Notes |
+| VLANs | VLAN ID, Name, Purpose, VRF, Status, Notes |
+
+The Subnets grid also shows **Mask**, **Usable**, and **Usable range**, worked out from the prefix, for IPv4 and IPv6. When the plan has [host rows](#hosts), it also shows **Hosts**, the number of host rows in each subnet. Changing a VLAN ID in the VLANs grid changes it on the subnets that use it. **Duplicate** on a subnet leaves the copy's prefix blank, so it does not overlap the original.
+
+**Overview** shows the totals, the checks, and each VRF's address blocks with how much of each block is in subnets and the subnets nested by prefix. Choosing a check or a prefix opens its row.
+
+The checks name a missing or bad prefix, a prefix with host bits set, a VLAN that is not a number from 1 to 4094, listed twice, or missing from the VLANs table, a subnet outside the plan's allocations, a DHCP scope with no start or end, in the wrong order, or covering the gateway or a reserved range, and a reserved range that is not an address or a range or is outside its subnet. These checks never block a save.
+
+### Hosts
+
+**Hosts** is a third grid, with one row per planned address. It is IPAM-lite: it records the plan and is not a live address database. NerdGram does not ping, scan, resolve, or lease anything, and keeps no address history beyond the file's [History](#ip-and-vlan-plan-editor). The grid has the same toolbar as Subnets and VLANs, and **Add host** is also in the command palette.
+
+| Column | What it holds |
+| --- | --- |
+| Address | One IPv4 or IPv6 address. A trailing `/len`, such as `10.20.0.5/24`, is accepted and ignored |
+| VRF | Blank is the global table, as on Subnets |
+| Hostname, Device, Interface | Free text. **Device** suggests the device names in the linked rack elevations |
+| Role | Gateway, Server, Switch, Router, Firewall, Access point, Printer, Camera, Load balancer, Management, Loopback, Reserved, or Other. Other text is allowed |
+| Status | Planned, Reserved, Active, or Deprecated |
+| MAC address | `00:1a:2b:3c:4d:5e`, `00-1a-…`, `001a.2b3c.4d5e`, or 12 hex digits |
+| Notes | Several lines |
+
+Two read-only columns are worked out:
+
+- **Subnet** is the smallest subnet in the host's VRF that holds the address. **Group** by **Subnet** uses it.
+- **Rack** links to the linked rack elevation that lists the host's device.
+
+**Add host** copies the VRF of the last host. It fills in the next free address in that host's subnet, skipping:
+
+- the gateway
+- the DHCP scope
+- reserved ranges
+- addresses already listed in that VRF
+- the network address, for IPv4. An IPv6 subnet also skips its first address, the subnet-router anycast address.
+
+**Duplicate** leaves the copy's address blank.
+
+The checks name:
+
+- a host with no address, or an address that does not parse
+- an address listed twice in one VRF
+- an address in no subnet of its VRF
+- the network or broadcast address of an IPv4 subnet of /30 or larger
+- an address inside the subnet's DHCP scope
+- a **Gateway** role on an address that is not the subnet's gateway
+- a bad MAC address
+- a device that is not in a linked rack elevation, when the plan links one
+
+The checks never block a save. **Overview** adds a **Hosts** total. When the plan has hosts, each subnet in the tree also shows its host rows and its free addresses. Free means not the gateway, not in the DHCP scope, not reserved, and not a host.
+
+**Rack elevations** in the Hosts toolbar links the plan to `.racks.json` files in the library, up to 50. Linking only reads those files. Once a rack is linked:
+
+- the device check and the Device suggestions use its device names
+- **Rack** shows **Open rack**
+- **Add from rack devices** adds one host per device **Management address** that the table does not list yet, with the device name, the **Management** role, the `Mgmt` interface, and **Active** when the device is Active, or **Planned** otherwise
+
+Renaming or moving a linked rack elevation, or a folder that holds one, asks first, as a renamed diagram link target does, then rewrites the link in each plan.
+
+A plan with no host rows and no rack links is saved exactly as before, so older NerdGram versions and scripts read it unchanged. The `/api/v1/ipplans` routes and the MCP plan tools read and write `hosts` and `rackElevations` with the rest of the document. See [Tool documents](Automation-API#tool-documents).
+
+### Overlapping subnets
+
+Two subnets overlap when they are in the same VRF and their ranges share an address. A blank VRF is the global table, and VRF names ignore case. An edit that makes a new overlap opens **Allow overlap?**, which names the subnets and has a **Note** field. **Allow overlap** keeps the edit and records the approval with the date and the note. **Cancel** throws the edit away.
+
+An allowed overlap stays visible. Both rows get a different background and border, and an **Overlap allowed** badge with the other prefix. **Revoke** removes the approval. An approval is for that pair of prefixes in that VRF only, so changing either prefix needs a new approval. The server refuses to save a plan with an overlap that is not allowed, so another browser, the API, or a restored revision cannot slip one in. Until it is resolved, the editor shows **Not saved** with **Allow overlap** and **Show the subnet**.
+
+### Next free subnet
+
+**Next free subnet** in the Subnets toolbar, or in the command palette, finds the lowest free prefixes of one size inside a block. Pick:
+
+| Field | What it does |
+| --- | --- |
+| Parent block | One of the plan's IPv4 or IPv6 allocations, or **Another prefix** to type a block such as `10.20.0.0/22` |
+| VRF | The VRF to search. **Global table** is a blank VRF. The toolbar starts with the VRF of the selected row |
+| Size | A **Prefix length** such as `/24`, or **Hosts**, the number of usable addresses you need. For IPv4, 1 host is a /32, 2 is a /31, and more add the network and broadcast addresses |
+| How many | 1 to 64 prefixes |
+
+The dialog lists each free prefix with its usable range and count, lowest first and aligned to its size. Every subnet in that VRF and family counts as taken, whatever its status, and an allowed overlap does not free space, so the result keeps the [overlap protection](#overlapping-subnets). A subnet with the same prefix as the block counts as the block itself. When fewer prefixes are free than you asked for, the dialog says how many are left. **Add subnet** adds one row per prefix with the VRF and the **Planned** status.
+
+The same search is `GET /api/v1/ipplans/next-free` in the [automation API](Automation-API) and `nerdgram_ipplan_next_free` in [MCP](MCP-Server). Both only read the plan.
+
+### Block usage map
+
+**Overview** has a **Tree** and **Map** switch above the address blocks. **Tree** is the nested subnet list. **Map** draws each block as a grid of equal cells, so you can see where the space is used and where it is free. The choice stays in this browser.
+
+- **Which blocks.** Each allocation that holds subnets in a VRF gets a map. Outside the allocations, a subnet that holds smaller subnets gets its own map, and the other subnets stay in the tree.
+- **Cells.** A block has at most 256 cells. The cell size is the smallest that fits: a /16 has /24 cells, and a /22 has /30 cells. A cell is:
+  - **Used**, colored by the purpose of the most specific subnet that holds it. Colors repeat after eight purposes. **No purpose** and **Several subnets** (smaller subnets that fill the cell) have their own colors.
+  - **Partly used**, striped, when it holds smaller subnets and some free space.
+  - **Free**, the plain cell.
+- **Naming a cell.** Hover or focus a cell to see what it holds, under the map and in its tooltip. The grid is one tab stop: arrow keys, Home, and End move between cells.
+- **Clicking.** A used or partly used cell opens its subnet on the Subnets tab. A free cell opens [Next free subnet](#next-free-subnet) with that block and VRF.
+- **Under each map.**
+  - percent used
+  - the number of free ranges
+  - the largest free prefix
+  - a **Fragmented** badge when the largest free prefix is less than half the free space
+  - the free space as the fewest CIDR prefixes, largest first, with up to 16 shown and then **+N more**
+
+Every subnet in the VRF counts as used, whatever its status, the same as Next free subnet. Present shows the map when **Map** is chosen, and Print adds a **Block usage** page for each map.
+
+### Config snippets
+
+**Config snippets**, a tab in the plan editor and a command in the palette, writes VLAN, gateway interface, and DHCP relay config from the plan for **Cisco IOS / IOS XE**, **Arista EOS**, or **Juniper Junos**. Choose the vendor in **Vendor**, and the choice stays in this browser. The text is read-only, with **Copy**, **Download** (`<plan>-<vendor>.txt`), and **Print**. NerdGram never connects to a device.
+
+| Control | What it does |
+| --- | --- |
+| VRF | **All VRFs**, the **Global table**, or one VRF |
+| VLANs | Writes each VLAN with its name. Spaces become `_`, other characters a device name cannot hold are left out, and a blank name becomes `VLAN<id>` |
+| Gateway interfaces | Writes an SVI (`interface Vlan<id>`) for IOS and EOS, or `irb.<id>` for Junos, for each subnet with a VLAN and a gateway: description, VRF, address and mask (IPv4) or prefix (IPv6), and `no shutdown` on IOS and EOS. Two subnets on one VLAN share one interface, and a second IPv4 subnet is `secondary` |
+| DHCP relay | IOS and EOS use `ip helper-address` (EOS adds `vrf`), and `ipv6 dhcp relay destination` for IPv6. Junos uses `forwarding-options dhcp-relay` server groups and groups, inside the routing instance when the subnet has a VRF |
+| Leave out Deprecated rows | On by default |
+
+The relay targets come from the subnet's **DHCP server or relay** column. A subnet with a DHCP scope and no server of its own uses the plan's **DHCP servers or relay targets**, and only the addresses of its own IP family. A subnet with no scope and no server gets no relay.
+
+**No secret is written.** A value the plan does not know is `CHANGE_ME`, the same placeholder as the [design exports](Design-Exports): the route distinguisher and VRF target of a VRF, and a relay target when a subnet has a DHCP scope and nobody named a server. The text opens with a comment that says so. Names and descriptions are one line with no quotes, so plan text cannot add a command.
+
+A subnet is skipped, with a note under the text, when it has no VLAN, no gateway, a prefix that does not parse, or a gateway outside its prefix. Other notes name a VLAN missing from the VLANs table, a VLAN listed twice, and a server that is not an address. Port and access config, routing protocols, ACLs, and NX-OS are out of scope.
+
+The same text is `GET /api/v1/ipplans/config` in the [automation API](Automation-API) and `nerdgram_ipplan_config` in [MCP](MCP-Server).
+
+### Where is this used?
+
+**Where used** lists the diagrams that link this plan, each VLAN and subnet with the diagrams whose nodes or links carry it, and each diagram's tagged elements. A diagram links a plan with **Add from IP plan**, described in [Link a diagram to an IP plan](#link-a-diagram-to-an-ip-plan). The tab reloads when the plan opens, after each save, and with **Refresh**.
+
+Changing a VLAN ID or a prefix that a diagram uses opens a dialog that lists those diagrams. **Update diagrams** saves the plan, then rewrites the matching `vlan:` and `subnet:` tags in each one. A diagram that someone is editing, or that changed since it was read, is skipped and named. **Change plan only** leaves the diagrams as they are, and the diagram's layer picker then lists the old value as not in a linked plan.
+
+Renaming or moving a plan rewrites `nerdgram.ipPlans` in each diagram that links it, after the same confirmation as a renamed link target.
+
+### IP and VLAN plan editor
+
+The open plan uses the same full-bleed editor as the other tools: the folder breadcrumb, the status pill, **Back to IP and VLAN plan**, **More** (Create as template, History, and Bookmark), and **Export**. Saving, the lock, **Take over**, the conflict dialog, **History**, and **Compare** behave the same way. **Present** (F5) shows the plan read-only. A saved plan is up to 8 MB.
+
+### Import a subnet table
+
+**Import CSV** reads a CSV or tab-separated table with a header row. A plain table is read as hosts when it has an address column (`Address`, `IP`, `IP address`), as subnets when it has a prefix column, and as VLANs when it has a VLAN ID column and no prefix column. Headers are matched by column name and common spellings. A subnet that names a VLAN the file does not list adds that VLAN. A CSV exported from a plan fills the plan fields, subnets, VLANs, and hosts. Review shows the counts and any overlaps before anything is written.
+
+### IP and VLAN plan export
+
+**Export** offers CSV, JSON, PDF, Print, and **Share (HTML)**. **CSV** is the whole plan in one file, with **Plan**, **Subnets**, and **VLANs** sections, plus **Hosts** when the plan has host rows. The subnet facts and the host **Subnet** are extra read-only columns. It imports back with **Import CSV**, which ignores those columns. **PDF** and **Print** put the plan record, then each table, on white pages. **Present** adds a **Hosts** part when the plan has hosts. **Share (HTML)** is one offline HTML file. A cell that starts with `=`, `+`, `-`, or `@` is written so a spreadsheet does not run it as a formula.
+
+### IP and VLAN plan templates
+
+The Template gallery has an **IP and VLAN plans** section after **Rack elevations**. It ships four starters: Small office, Branch office, Campus building, and Data center pod. Every address in them is from a private or documentation range. **Use template**, **Create as template**, and the **User created** cards work the same way as [circuit templates](#circuit-templates). Saved plan templates are `<data>/.templates/ipplans/<id>.json`, served by `/api/ipplans-templates`. They are browser routes. `GET /api/v1/ipplans/templates` lists the built-in and saved templates, and `POST /api/v1/ipplans` with a `template` id creates a file from one. See [Tool documents](Automation-API#tool-documents).
 
 ## Topology view
 
@@ -1328,7 +1788,7 @@ The view does not add a neighbor cap of its own. The data file limit is still 4 
 
 ### Link to diagram
 
-A node can open another diagram. The link is Mermaid's own `click` line, so the file stays valid Mermaid. **Link to diagram…** in **Diagram tools**, and the same command in the command palette, picks a diagram from this library and inserts a path relative to the diagram you are editing. The finder uses the same search as the dashboard: file name, path, title, tags, description, notes, and the words in the diagram. The library is a folder tree under that box. Folders open and close, the current diagram is marked, and the tree scrolls on its own so the dialog stays on the screen.
+A node can open another diagram. The link is Mermaid's own `click` line, so the file stays valid Mermaid. **Link to diagram** in **Diagram tools**, and the same command in the command palette, picks a diagram from this library and inserts a path relative to the diagram you are editing. The finder uses the same search as the dashboard: file name, path, title, tags, description, notes, and the words in the diagram. The library is a folder tree under that box. Folders open and close, the current diagram is marked **This diagram**, and the tree scrolls on its own so the dialog stays on the screen. The tree uses the same rows and folder icons as the folder list in **Use template**.
 
 Arrow keys, Home, and End move through it, and Enter picks a diagram. Escape closes the picker. The link mark uses the same Light, Dark, and Match system colors as the rest of the app. A missing target stays a quieter dashed mark.
 
@@ -1372,7 +1832,7 @@ The sample pair is `WAN.mmd` and `Sites/Atlanta.mmd`. Click Atlanta on the overv
 
 ### Autocomplete and warnings
 
-On a `click` line, autocomplete offers the diagrams in the workspace, with the relative path first. A missing target is a warning in the problems list and on **Diagram health**, with a hint to use **Link to diagram…** or **Repair links** when the file was renamed. Clicking it shows that message on the current diagram instead of opening a blank page.
+On a `click` line, autocomplete offers the diagrams in the workspace, with the relative path first. A missing target is a warning in the problems list and on **Diagram health**, with a hint to use **Link to diagram** or **Repair links** when the file was renamed. Clicking it shows that message on the current diagram instead of opening a blank page.
 
 ### What is not a diagram link
 
@@ -1429,7 +1889,7 @@ A diagram of about 200 nodes or more shows **Rendering 1,001 nodes…** with **C
 
 ### Find and replace in the editor
 
-The find panel can match case, whole words, or a regular expression, and it can replace one match or all of them in the open diagram. **Replace in all diagrams…** on that panel opens the workspace replace with the same search filled in. The editor does not change any other file.
+The find panel can match case, whole words, or a regular expression, and it can replace one match or all of them in the open diagram. **Replace across diagrams** on that panel opens the workspace replace with the same search filled in. The editor does not change any other file.
 
 On Windows, AltGr is reported as Ctrl+Alt. On a layout where AltGr+G types a character, Ctrl+Alt+G can type that character instead of opening Go to line. Use **Go to line** in the command palette.
 
@@ -1447,7 +1907,7 @@ Dashboard search pages **Diagrams** and **Cable maps** separately, with the same
 
 ### Replace across diagrams
 
-**Replace across…** on the dashboard, and **Replace across diagrams…** in the command palette, replace text in more than one diagram. The default scope is every diagram. You can limit it to the current folder, with or without subfolders, and uncheck diagrams or individual matches in the preview. Match case, whole word, and regular expressions (including `$1` in the replacement) match the editor's find bar. The default search is the diagram body. **Include front matter** also searches the YAML header. Hidden files, `.meta`, the trash, and templates are never changed.
+**Replace across diagrams**, on the dashboard, on the editor's find panel, and in the command palette, replaces text in more than one diagram. The default scope is every diagram. You can limit it to the current folder, with or without subfolders, and uncheck diagrams or individual matches in the preview. Match case, whole word, and regular expressions (including `$1` in the replacement) match the editor's find bar. The default search is the diagram body. **Include front matter** also searches the YAML header. Hidden files, `.meta`, the trash, and templates are never changed.
 
 Nothing is written until you preview and then replace. The preview shows each match with the line before and after, and a total such as “23 replacements in 9 diagrams”. A long list shows the first matches and says how many were left out. Those unlisted matches are still replaced in a diagram you leave selected. After the replacement, each diagram is checked. One that would not parse, or that gains a new error, is unchecked. A diagram generated from a CSV, JSON, network JSON, CDP, or LLDP file warns that **Refresh from data** would overwrite the change. A match inside a node id, a `click` target, or a path is marked, because changing an id can break styles or links from other diagrams. The data file itself is not edited.
 
@@ -1474,6 +1934,8 @@ On the dashboard, the new-diagram page, and the reference, F5 still reloads the 
 A linked node drills into that diagram without leaving full screen. **Back**, **Forward**, and the trail (**WAN > Atlanta > Rack 3**) move through the diagrams you opened. The control bar still hides until you move the pointer or press Tab. Leaving presentation returns to the diagram you started from.
 
 On the dashboard, **Present** on a card or a list row opens that diagram without the editor. The address looks like `/present/Welcome.mmd`. Presentation does not save the file and does not take the editor lock. A template opens at `/templates/present/<id>` and is not copied.
+
+**Present** on a cable map, circuit inventory, change runbook, rack elevation, or IP and VLAN plan card works the same way. That covers the dashboard, each tool's start screen, and list rows. It opens `/present/<path>`, such as `/present/Changes/Core swap.runbook.json`, in full screen. It is read-only, does not save the file, and does not take the edit lock, so a teammate who opens the document can still edit it. While the document loads, the screen says **Opening** and the file name. A file that cannot be read says **Could not open** and the reason. **Exit**, **Esc**, or leaving the browser's full screen returns to the view you left, such as the same dashboard folder or start screen. A direct link returns to the dashboard. **Present** inside a tool's editor still opens there, and **Exit** returns to that editor.
 
 ### Control bar
 
@@ -1577,7 +2039,7 @@ Each card shows a preview, the name, a short description, a category, and the di
 
 ### Use template
 
-**Use template** on a diagram asks for a **File name** and a folder. The folder list is the same picker used when you move a diagram. The app writes a new `.mmd` file and opens that copy in the editor. If the name is already there, the new file is `Name 2.mmd`, then `Name 3.mmd`. The existing file is left as it is. Editing the copy does not change the template.
+**Use template** on a diagram asks for a **File name** and a folder. The folder is picked in the [folder chooser](#folder-chooser), the same one used when you move a diagram. The app writes a new `.mmd` file and opens that copy in the editor. If the name is already there, the new file is `Name 2.mmd`, then `Name 3.mmd`. The existing file is left as it is. Editing the copy does not change the template.
 
 **Use template** on a cable map asks for a **File name** and a folder in the same `Use <title>` dialog as a diagram, then opens `/tools/cables/new` with that template, writing the `.cablemap.json` file right away. Nothing is written until you confirm the name and folder. The command palette entry **New cable map from template:** does the same thing. In the cable editor, **Commands** lists History, Present cable map, Rename file, Bookmark, the exports, Print, each view, Add row, and Create as template. **Create as template** saves a copy in the User created category. After it saves, the editor shows a confirmation banner — **Saved as a cable map template.** with an **Open gallery** link to `/templates` and a **Dismiss** button — so you can confirm it went to User created and open the gallery from there. The original file is not changed. Edit, Rename, and Delete on that card change the cable template. Edit opens it in the cable editor, marked Editing template, and Back returns to the User created gallery. Rename applies immediately and says so. A refused name clears that note, and Escape clears the error. The unsaved-draft line is not shown after Save. Save writes the template. A name with no letter or number stays in the dialog. The palette uses the same names and groups as the diagram editor: Present diagram, Export as, Editor, Preview, and Export. The schedule does not offer JPG or a transparent PNG. Present ignores Ctrl+K, the same way a diagram does. Diagram entries still open the file-name dialog.
 
@@ -1608,7 +2070,7 @@ User templates are `<data>/.templates/<id>.mmd`. The dashboard, trash, and searc
 
 ### Where the mirror lives
 
-NerdGram1337 ships a local mirror of the Mermaid diagram syntax docs so you can look up syntax with no internet connection. In the sidebar, **Syntax reference** sits under **Workspace**, after **Template gallery**. The same link in the editor top bar, and **Syntax reference** in the command palette, open `/reference` in a new tab. The dashboard or editor stays where it was.
+NerdGram1337 ships a local mirror of the Mermaid diagram syntax docs so you can look up syntax with no internet connection. In the sidebar, **Syntax reference** sits under **Workspace**, after **Template gallery**. The same link under **More** in the editor, and **Syntax reference** in the command palette, open `/reference` in a new tab. The dashboard or editor stays where it was. The reference tab shows only the Syntax Reference Library, with no workspace sidebar, so you can keep it open beside a diagram or on a second monitor. The NerdGram1337 name in its header is not a link, so the tab stays on the reference.
 
 - Bundled mirror: `reference/manifest.json` and `reference/pages/*.md`, checked into the repo and copied read-only into the image.
 - When `NERDGRAM_DATA_DIR` is set, a sync writes to `<data>/.meta/reference`. Reads use that copy when it has a manifest, and the bundled tree otherwise.

@@ -49,7 +49,7 @@ The `cli/` directory is what gets published. Its `prepack` script bundles that p
 
 ## Use
 
-`NERDGRAM_URL` overrides the default. When it is unset, `nerdgram` uses `http://127.0.0.1` and the `PORT` environment variable, or `8787` when `PORT` is unset. `--url` overrides both. `NERDGRAM_TOKEN` is an automation token from Settings. `--token` overrides it. `nerdgram --version` prints `nerdgram` and the version with its code name, such as `nerdgram v3.2.5 Sextant`, then exits. `nerdgram doctor` prints the data-folder report for this computer. It exits 0 when that folder is fine, 1 for a warning, and 2 when the folder is not writable.
+`NERDGRAM_URL` overrides the default. When it is unset, `nerdgram` uses `http://127.0.0.1` and the `PORT` environment variable, or `8787` when `PORT` is unset. `--url` overrides both. `NERDGRAM_TOKEN` is an automation token from Settings. `--token` overrides it. `nerdgram --version` prints `nerdgram` and the version with its code name, such as `nerdgram v3.2.10 Sextant`, then exits. `nerdgram doctor` prints the data-folder report for this computer. It exits 0 when that folder is fine, 1 for a warning, and 2 when the folder is not writable.
 
 An info note, such as a case-insensitive disk, prints as `Info:` and does not change that exit code. It does not take or refresh `.meta/instance-lock.json`. A server that is already running on this machine is not a second instance. Doctor asks that server for `GET /api/doctor` on `127.0.0.1` and the port stored in the lock when it can. If it cannot, the report says NerdGram is running, with the pid and the age of the heartbeat, and that line is not a warning. `--json` prints that report and nothing else. `--repair` quarantines bad settings and history files, restores fresh copies, removes old temp files, and runs migrations.
 
@@ -69,6 +69,7 @@ nerdgram search Atlanta
 nerdgram search Atlanta --limit 20 --cursor <token>
 nerdgram search Atlanta --all
 nerdgram get Welcome.mmd -o Welcome.mmd
+nerdgram get Campus.mmd --bake-labels -o Campus-labels.mmd
 nerdgram put Notes.mmd ./Notes.mmd
 nerdgram export Examples -o ./exported
 nerdgram lint Welcome.mmd
@@ -112,11 +113,11 @@ nerdgram sync connect --name nerdgram-diagrams
 nerdgram sync disconnect
 ```
 
-`render` writes `.svg`, `.png`, or `.html`. Another extension stops with `The output file must end in .svg, .png, or .html.` `.html` is one offline page: the SVG is inlined, and the file does not fetch anything. `--server` still asks the API for SVG or PNG. An `.html` name is wrapped on this computer after that SVG comes back. `jpg` and `pdf` are browser exports. `cluster` reads a local flowchart and prints suggested groups. It does not write. `--accept` with `-o` writes a copy and leaves the original file alone. `render` and `lint` of a `.mmd` file on disk do not need a server. `cluster` does not need a server.
+`render` writes `.svg`, `.png`, or `.html`. Another extension stops with `The output file must end in .svg, .png, or .html.` `.html` is one offline page: the SVG is inlined, and the file does not fetch anything. `--server` still asks the API for SVG or PNG. An `.html` name is wrapped on this computer after that SVG comes back. `jpg` and `pdf` are browser exports. `cluster` reads a local flowchart and prints suggested groups. It does not write. `--accept` with `-o` writes a copy and leaves the original file alone. `render` and `lint` of a `.mmd` file on disk do not need a server. `cluster` does not need a server. A diagram with [IP labels](Features#ip-labels), [cable labels](Features#link-a-diagram-to-a-cable-map), or [circuit labels](Features#link-a-diagram-to-a-circuit-inventory) on gets them only from `render --server`, which reads the linked documents in the library. A file rendered on this computer is drawn as it is. `get --bake-labels` returns the diagram with those labels [written into the text](Features#write-labels-into-the-file) and the label settings removed, for a file shared outside NerdGram. It does not change the file in the library.
 
 `convert` does not need a server. `--server` sends `render` to the API instead. A file with the line `%% nerdgram: warnings=muted`, after any YAML front matter, omits warnings from `lint`. Errors are still reported, and `--strict` still exits 1 for a warning on a diagram that is not muted. `nerdgram lint Welcome.mmd` is a workspace path: it needs a running server and `NERDGRAM_TOKEN` unless a file named `Welcome.mmd` is already in the current directory.
 
-In a checkout the sample is `diagrams/Welcome.mmd`, and `nerdgram lint diagrams/Welcome.mmd` (or `node server/dist/cli.js lint diagrams/Welcome.mmd` after `npm run build`) does not need a server. `lint` exits `1` when a diagnostic is an error. `--strict` also exits `1` for warnings.
+In a checkout the sample is `diagrams/Welcome.mmd`, and `nerdgram lint diagrams/Welcome.mmd` (or `node server/dist/cli.js lint diagrams/Welcome.mmd` after `npm run build`) does not need a server. `lint` exits `1` when a diagnostic is an error. `--strict` also exits `1` for warnings. `lint` through a server also reports the [linked-data checks](Features#linked-data-checks) for a diagram that links an IP plan, cable map, or circuit inventory, such as `linked-unknown-cable` or `linked-circuit-term`. They are warnings. A file on disk checked without a server skips them, because there is no library to read.
 
 `rename`, `move`, `duplicate`, and `delete` need the server and a read-write token. `rename` and `move` also move a sibling CSV, JSON, network JSON, CDP, or LLDP file and update `nerdgram.source`. `duplicate --copy-data` copies that file onto the new diagram. `duplicate --share-data` keeps both diagrams on the original file. `delete --with-data` moves the file to the trash with the diagram. `delete --keep-data` leaves it in the workspace. When a data file is present and the flag is omitted, `duplicate` and `delete` stop and list the file.
 
@@ -228,6 +229,57 @@ Every `nerdgram` command is listed with the `/api/v1` route it calls. `none` mea
 | `nerdgram replace` | `POST /api/v1/replace/preview` |
 | `nerdgram replace --yes` | `POST /api/v1/replace/apply` |
 | `nerdgram replace --undo` | `POST /api/v1/replace/undo` |
+| none | `GET /api/v1/cablemaps` |
+| none | `GET /api/v1/cablemaps/content` |
+| none | `POST /api/v1/cablemaps` |
+| none | `PUT /api/v1/cablemaps` |
+| none | `DELETE /api/v1/cablemaps` |
+| none | `GET /api/v1/cablemaps/check` |
+| none | `GET /api/v1/cablemaps/csv` |
+| none | `POST /api/v1/cablemaps/import` |
+| none | `GET /api/v1/cablemaps/templates` |
+| none | `GET /api/v1/cablemaps/trace` |
+| none | `GET /api/v1/circuits` |
+| none | `GET /api/v1/circuits/content` |
+| none | `POST /api/v1/circuits` |
+| none | `PUT /api/v1/circuits` |
+| none | `DELETE /api/v1/circuits` |
+| none | `GET /api/v1/circuits/check` |
+| none | `GET /api/v1/circuits/csv` |
+| none | `POST /api/v1/circuits/import` |
+| none | `GET /api/v1/circuits/templates` |
+| none | `GET /api/v1/runbooks` |
+| none | `GET /api/v1/runbooks/content` |
+| none | `POST /api/v1/runbooks` |
+| none | `PUT /api/v1/runbooks` |
+| none | `DELETE /api/v1/runbooks` |
+| none | `GET /api/v1/runbooks/check` |
+| none | `GET /api/v1/runbooks/csv` |
+| none | `POST /api/v1/runbooks/import` |
+| none | `GET /api/v1/runbooks/templates` |
+| none | `GET /api/v1/racks` |
+| none | `GET /api/v1/racks/content` |
+| none | `POST /api/v1/racks` |
+| none | `PUT /api/v1/racks` |
+| none | `DELETE /api/v1/racks` |
+| none | `GET /api/v1/racks/check` |
+| none | `GET /api/v1/racks/csv` |
+| none | `POST /api/v1/racks/import` |
+| none | `GET /api/v1/racks/templates` |
+| none | `GET /api/v1/racks/elevation` |
+| none | `GET /api/v1/ipplans` |
+| none | `GET /api/v1/ipplans/content` |
+| none | `POST /api/v1/ipplans` |
+| none | `PUT /api/v1/ipplans` |
+| none | `DELETE /api/v1/ipplans` |
+| none | `GET /api/v1/ipplans/check` |
+| none | `GET /api/v1/ipplans/csv` |
+| none | `POST /api/v1/ipplans/import` |
+| none | `GET /api/v1/ipplans/templates` |
+| none | `GET /api/v1/ipplans/usage` |
+| none | `GET /api/v1/ipplans/next-free` |
+| none | `GET /api/v1/ipplans/config` |
+| none | `POST /api/v1/ipplans/retag` |
 | `nerdgram template` | local `<data>/.templates` |
 | `nerdgram token` | loopback `GET` and `POST /api/tokens`, `DELETE /api/tokens/<id>` |
 | `nerdgram sync` | loopback sign-in. `GET /api/sync/status` is not limited to loopback. |
@@ -235,7 +287,7 @@ Every `nerdgram` command is listed with the `/api/v1` route it calls. `none` mea
 | `nerdgram doctor` | none |
 <!-- /cli-route-map -->
 
-`nerdgram put` sends `force: true`, so it is the overwrite route, not `POST /api/v1/diagrams`. That POST creates a file and fails when the path exists. There is no `nerdgram` command for it, for folders, for linting unsaved source, for `GET /api/v1/render`, for generate preview, for listing history, or for renaming or deleting a baseline. Those are in the endpoint table in [Automation API](Automation-API).
+`nerdgram put` sends `force: true`, so it is the overwrite route, not `POST /api/v1/diagrams`. That POST creates a file and fails when the path exists. There is no `nerdgram` command for it, for folders, for linting unsaved source, for `GET /api/v1/render`, for generate preview, for listing history, or for renaming or deleting a baseline. Those are in the endpoint table in [Automation API](Automation-API). Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VLAN plans have no `nerdgram` command yet. Script them with the routes in [Tool documents](Automation-API#tool-documents), or use the MCP tools in [MCP server](MCP-Server#tool-documents).
 
 ## MCP
 
