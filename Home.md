@@ -6,6 +6,14 @@ NerdGram1337 is a free, open-source, local-first app for network diagrams in [Me
 
 I built it for myself, to take the friction out of creating and maintaining accurate network diagrams.
 
+## Why Mermaid
+
+Most diagram tools store geometry: boxes at coordinates, lines between them. The meaning lives in the head of whoever drew it, which is why those diagrams rot, and why automating them means reverse-engineering intent from pixels.
+
+Mermaid inverts that. The source is the model: nodes, edges, and labels as plain text. It diffs, it versions, it generates. And in practice, most Mermaid is not hand-typed like a visual drawing. It is emitted by scripts, documentation pipelines, and agents. NerdGram1337 is built for that reality. The editor is there when you want to think visually, but everything the editor can do, a script can do too, through the [Automation API](Automation-API), the [command-line tool](Command-Line-Tool), and the [MCP server](MCP-Server).
+
+Generating a diagram is the easy part now. The hard part is knowing the diagram is still true: that it agrees with your cable maps, rack elevations, and circuit inventories, and that you can see what changed. That is where NerdGram1337 puts its weight. The editor gets you started; the checks are what make it infrastructure.
+
 ![Editor open on NetworkMap, with the live preview](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/editor.png)
 
 Current release: **v3.2.10 "Sextant"** (2026-12-19). MIT licensed, © Ryan Thomas Huff.
