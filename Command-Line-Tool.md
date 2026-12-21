@@ -41,7 +41,7 @@ Inside the running container the image already puts `nerdgram` on `PATH`:
 docker exec -e NERDGRAM_TOKEN=ng_your_token nerdgram1337 nerdgram list
 ```
 
-The install downloads Mermaid and Puppeteer's chrome-headless-shell. Offline `lint` and `render` use them. Commands that only call the API do not launch the shell. That shell is the large part of the install. The linux/amd64 server image uses the same kind of shell. The linux/arm64 image uses Debian chromium. See [Install](Install#docker).
+The install downloads Mermaid 13, its ELK, grid, and tidy-tree layouts, its hand-drawn and math plugins, and Puppeteer's chrome-headless-shell. Offline `lint` and SVG `render` use Mermaid alone. Offline PNG render and a lens render also launch the shell. Commands that only call the API do not launch the shell. That shell is the large part of the install. The linux/amd64 server image uses the same kind of shell. The linux/arm64 image uses Debian chromium. See [Install](Install#docker).
 
 npm 11 can print `puppeteer (postinstall) not yet covered by allowScripts` during `npm install -g nerdgram1337`. That warning means npm has not yet classified Puppeteer's install script. The Chrome download still runs. Offline PNG render still works after that install, including when `PUPPETEER_CACHE_DIR` was empty before the install and Chrome was downloaded into it. You do not need to set `ignore-scripts` or approve the script by hand for the render command to work.
 
@@ -49,7 +49,7 @@ The `cli/` directory is what gets published. Its `prepack` script bundles that p
 
 ## Use
 
-`NERDGRAM_URL` overrides the default. When it is unset, `nerdgram` uses `http://127.0.0.1` and the `PORT` environment variable, or `8787` when `PORT` is unset. `--url` overrides both. `NERDGRAM_TOKEN` is an automation token from Settings. `--token` overrides it. `nerdgram --version` prints `nerdgram` and the version with its code name, such as `nerdgram v3.2.10 Sextant`, then exits. `nerdgram doctor` prints the data-folder report for this computer. It exits 0 when that folder is fine, 1 for a warning, and 2 when the folder is not writable.
+`NERDGRAM_URL` overrides the default. When it is unset, `nerdgram` uses `http://127.0.0.1` and the `PORT` environment variable, or `8787` when `PORT` is unset. `--url` overrides both. `NERDGRAM_TOKEN` is an automation token from Settings. `--token` overrides it. `nerdgram --version` prints `nerdgram` and the version with its code name, such as `nerdgram v3.5.0 Lodestar`, then exits. `nerdgram doctor` prints the data-folder report for this computer. It exits 0 when that folder is fine, 1 for a warning, and 2 when the folder is not writable.
 
 An info note, such as a case-insensitive disk, prints as `Info:` and does not change that exit code. It does not take or refresh `.meta/instance-lock.json`. A server that is already running on this machine is not a second instance. Doctor asks that server for `GET /api/doctor` on `127.0.0.1` and the port stored in the lock when it can. If it cannot, the report says NerdGram is running, with the pid and the age of the heartbeat, and that line is not a warning. `--json` prints that report and nothing else. `--repair` quarantines bad settings and history files, restores fresh copies, removes old temp files, and runs migrations.
 
@@ -87,6 +87,7 @@ nerdgram generate --path Campus.mmd --data docs/samples/campus-links.csv
 nerdgram generate --path Core.mmd --data docs/samples/neighbors/cisco-ios-cdp.cdp --format cdp
 nerdgram generate --path Core.mmd --data docs/samples/neighbors/cisco-ios-lldp.lldp --format lldp
 nerdgram generate --path Edge.mmd --data docs/samples/neighbors/lldpd.json --format lldp --local-device edge
+nerdgram generate --path Core.mmd --data docs/samples/neighbors/cisco-ios-cdp.cdp --format cdp --lens-tags
 nerdgram generate --path Campus-L3.mmd --data docs/samples/network/campus.network.json --format network --view l3
 nerdgram generate --path Campus-L2.mmd --data docs/samples/network/campus.network.json --format network --view l2 --group-by site
 nerdgram convert netbox docs/samples/translators/netbox/campus.json -o campus.network.json
@@ -95,6 +96,12 @@ nerdgram refresh Campus.mmd
 nerdgram diff Campus.mmd --from "Baseline - pre-change" --to current --format md
 nerdgram diff Campus.mmd --from "Baseline - pre-change" --format svg -o campus-diff.svg
 nerdgram baseline Campus.mmd --name "Baseline - pre-change"
+nerdgram tags Campus.mmd
+nerdgram tags add Campus.mmd "core>idf1" cable:B1-07 l1
+nerdgram tags remove Campus.mmd core l2
+nerdgram tags inspect Campus.mmd "core>idf1"
+nerdgram tags link Campus.mmd Sites/Campus.cablemap.json
+nerdgram tags unlink Campus.mmd Sites/Campus.cablemap.json
 nerdgram replace CORE-SW1 ATL-CORE-01 --folder Sites/ATL
 nerdgram replace CORE-SW1 ATL-CORE-01 --yes
 nerdgram replace CORE-SW1 ATL-CORE-01 --regex --yes
@@ -102,6 +109,8 @@ nerdgram replace --undo <id>
 nerdgram render Welcome.mmd -o Welcome.svg
 nerdgram render Welcome.mmd -o Welcome.png
 nerdgram render Welcome.mmd -o Welcome.html
+nerdgram render Sites/Campus.mmd --server -o Campus-l3.svg --lens routing
+nerdgram render Campus.mmd -o Campus-vlan10.png --view vlan:10
 nerdgram cluster Campus.mmd
 nerdgram cluster Campus.mmd --accept all -o Campus-grouped.mmd
 nerdgram token create --name ci --scope read-write
@@ -113,11 +122,11 @@ nerdgram sync connect --name nerdgram-diagrams
 nerdgram sync disconnect
 ```
 
-`render` writes `.svg`, `.png`, or `.html`. Another extension stops with `The output file must end in .svg, .png, or .html.` `.html` is one offline page: the SVG is inlined, and the file does not fetch anything. `--server` still asks the API for SVG or PNG. An `.html` name is wrapped on this computer after that SVG comes back. `jpg` and `pdf` are browser exports. `cluster` reads a local flowchart and prints suggested groups. It does not write. `--accept` with `-o` writes a copy and leaves the original file alone. `render` and `lint` of a `.mmd` file on disk do not need a server. `cluster` does not need a server. A diagram with [IP labels](Features#ip-labels), [cable labels](Features#link-a-diagram-to-a-cable-map), or [circuit labels](Features#link-a-diagram-to-a-circuit-inventory) on gets them only from `render --server`, which reads the linked documents in the library. A file rendered on this computer is drawn as it is. `get --bake-labels` returns the diagram with those labels [written into the text](Features#write-labels-into-the-file) and the label settings removed, for a file shared outside NerdGram. It does not change the file in the library.
+`render` writes `.svg`, `.png`, or `.html`. Another extension stops with `The output file must end in .svg, .png, or .html.` `.html` is one offline page: the SVG is inlined, and the file does not fetch anything. `--server` still asks the API for SVG or PNG. An `.html` name is wrapped on this computer after that SVG comes back. `jpg` and `pdf` are browser exports. A `.png` is drawn on the diagram theme's own page color, the same as an editor export and as [`/api/v1/render`](Automation-API#png-page-color). `--lens` and `--view` draw one lens or view of a flowchart with layers on, with the nodes and links outside it dimmed, as in [Render a lens or view](Automation-API#render-a-lens-or-view). `--lens` is `physical`, `switching`, `routing`, `wan`, or `everything`. `--view` is `l1`, `l2`, `l3`, `circuits`, `vlan:<id>`, `vrf:<name>`, `site:<name>`, or `subnet:<prefix>`. Both work with `--server`, on a file on this computer, and for `.html`. The line it prints names the view, such as `Wrote Campus-l3.svg (Routing lens)`. With `--server` a lens also draws only its own labels. A file on this computer has no linked documents, so it has no labels to narrow. A lens or view the diagram has nothing tagged for exits 1 and lists the ones it has. `cluster` reads a local flowchart and prints suggested groups. It does not write. `--accept` with `-o` writes a copy and leaves the original file alone. `render` and `lint` of a `.mmd` file on disk do not need a server. `cluster` does not need a server. A diagram with [IP labels](Features#ip-labels), [cable labels](Features#link-a-diagram-to-a-cable-map), or [circuit labels](Features#link-a-diagram-to-a-circuit-inventory) on gets them only from `render --server`, which reads the linked documents in the library. A file rendered on this computer is drawn as it is. `get --bake-labels` returns the diagram with those labels [written into the text](Features#write-labels-into-the-file) and the label settings removed, for a file shared outside NerdGram. It does not change the file in the library.
 
 `convert` does not need a server. `--server` sends `render` to the API instead. A file with the line `%% nerdgram: warnings=muted`, after any YAML front matter, omits warnings from `lint`. Errors are still reported, and `--strict` still exits 1 for a warning on a diagram that is not muted. `nerdgram lint Welcome.mmd` is a workspace path: it needs a running server and `NERDGRAM_TOKEN` unless a file named `Welcome.mmd` is already in the current directory.
 
-In a checkout the sample is `diagrams/Welcome.mmd`, and `nerdgram lint diagrams/Welcome.mmd` (or `node server/dist/cli.js lint diagrams/Welcome.mmd` after `npm run build`) does not need a server. `lint` exits `1` when a diagnostic is an error. `--strict` also exits `1` for warnings. `lint` through a server also reports the [linked-data checks](Features#linked-data-checks) for a diagram that links an IP plan, cable map, or circuit inventory, such as `linked-unknown-cable` or `linked-circuit-term`. They are warnings. A file on disk checked without a server skips them, because there is no library to read.
+In a checkout the sample is `diagrams/Welcome.mmd`, and `nerdgram lint diagrams/Welcome.mmd` (or `node server/dist/cli.js lint diagrams/Welcome.mmd` after `npm run build`) does not need a server. `lint` exits `1` when a diagnostic is an error. `--strict` also exits `1` for warnings. `lint` through a server also reports the [linked-data checks](Features#linked-data-checks) for a diagram that links an IP plan, cable map, circuit inventory, or rack elevation, such as `linked-unknown-cable`, `linked-circuit-term`, or `linked-unknown-device`. They are warnings. A file on disk checked without a server skips them, because there is no library to read.
 
 `rename`, `move`, `duplicate`, and `delete` need the server and a read-write token. `rename` and `move` also move a sibling CSV, JSON, network JSON, CDP, or LLDP file and update `nerdgram.source`. `duplicate --copy-data` copies that file onto the new diagram. `duplicate --share-data` keeps both diagrams on the original file. `delete --with-data` moves the file to the trash with the diagram. `delete --keep-data` leaves it in the workspace. When a data file is present and the flag is omitted, `duplicate` and `delete` stop and list the file.
 
@@ -130,6 +139,8 @@ Without a sibling data file, `nerdgram duplicate <path>` and `nerdgram delete <p
 `nerdgram list [folder] [--limit n] [--cursor token]` lists one folder. `nerdgram search <query> [--limit n] [--cursor token] [--all]` searches. Omit `limit`, `cursor`, and `all` and the result is the same capped list as before: at most 40 hits. `--limit` is a whole number from 1 to 500 and pages every match. `--cursor` is the previous page's `nextCursor` and is only valid with `--limit`. `--all` follows `nextCursor` until the last page and prints every match. It uses `--limit` as the page size, or 100 when `--limit` is omitted. A bad `limit` or `cursor` is rejected. `NERDGRAM_URL` and `--url` choose the server, the same as the other commands.
 
 `nerdgram baseline <path> --name "…" [--note "…"] [--id <revision>]` saves the current diagram as a named baseline. `--id` names an existing revision instead of snapshotting the current file. Each diagram keeps the last 100 unnamed revisions. A name is kept when that limit drops older saves. Named baselines stop at 100, or at `NERDGRAM_BASELINE_CAP` when that is a whole number from 1 to 1000. Anything else stays at 100. The command needs a read-write token. Removing a name is `DELETE /api/v1/history/baseline`.
+
+`nerdgram tags <path> [--all]` prints the documents a diagram links and each tagged node and link with its tags. `--all` also prints the elements with no tags. A link is `from>to#n`, where `n` counts the links between that pair from 0. Quote a link ref in the shell, because `>` redirects. `nerdgram tags add <path> <ref> <tag>...` and `nerdgram tags remove <path> <ref> <tag>...` edit the tag lines as the editor's inspector chips do. `nerdgram tags inspect <path> <ref>` prints what the inspector shows for that element: its tags, and each VLAN, subnet, VRF, cable, circuit, or rack device with the lines from the linked document that defines it. `nerdgram tags link <path> <document>` links an IP and VLAN plan, cable map, circuit inventory, or rack elevation and turns layers on. `nerdgram tags unlink <path> <document>` unlinks it, and the tags stay. Listing and inspect need a read token. The other four need a read-write token, and they are refused while the diagram is open in an editor. The routes are in [Diagram tags and linked documents](Automation-API#diagram-tags-and-linked-documents).
 
 `nerdgram replace <find> <replace> [--folder path] [--regex] [--whole-word] [--match-case] [--front-matter] [--no-recursive] [--dry-run] [--yes]` previews a replace across diagrams. The default prints the preview and writes nothing. `--dry-run` is that default. `--yes` applies the preview, skipping a diagram that would not parse, a diagram open in an editor, and a file that changed after the preview. Each saved diagram gets a revision first. `--folder` limits the scope. `--no-recursive` does not enter subfolders. The body is searched unless `--front-matter` is set. Hidden files, `.meta`, trash, and templates are not changed.
 
@@ -175,7 +186,7 @@ nerdgram refresh Network/Core.mmd --data docs/samples/neighbors/cisco-ios-cdp.cd
 
 `generate` is `POST /api/v1/generate/upsert`. The first run creates the diagram. The next run of the same path updates the generated block and the data file beside it. Notes outside the generated markers stay. `--create-only` is `POST /api/v1/generate` and returns **409** when the path already exists. `refresh` is `POST /api/v1/generate/refresh` with `save: true`, and with `writeData: true` when `--data` is set. `format` on refresh comes from the diagram, so the new file has to match the format `generate` stored.
 
-CDP and LLDP use `--format cdp` or `--format lldp`, `--group-by platform|capability`, and `--local-device` when the paste has no prompt. A Cisco routing table uses `--format route`. ARP and MAC tables use `--format arpmac`. `--hosts` is `ports`, `port-counts`, or `vlan-counts` for either. `--local-device` names a paste that has no prompt. The paste is still at most 4 MiB. Network JSON uses `--format network` and `--view l3`, `--view l2`, or `--view layered`. `--include-down` draws shutdown and down interfaces. `--vlan` keeps Layer 2 links that carry that VLAN.
+CDP and LLDP use `--format cdp` or `--format lldp`, `--group-by platform|capability`, and `--local-device` when the paste has no prompt. `--lens-tags` writes `l1`, `l2`, and `l3` tags from the reported capabilities and turns layers on, as in [Tag for lenses](Generate-from-Data#tag-for-lenses). A Cisco routing table uses `--format route`. ARP and MAC tables use `--format arpmac`. `--hosts` is `ports`, `port-counts`, or `vlan-counts` for either. `--local-device` names a paste that has no prompt. The paste is still at most 4 MiB. Network JSON uses `--format network` and `--view l3`, `--view l2`, or `--view layered`. `--include-down` draws shutdown and down interfaces. `--vlan` keeps Layer 2 links that carry that VLAN.
 
 `--group-by` is `vrf` for Layer 3, or `site`, `role`, or `platform` for Layer 2. Refresh does not take `--view`. The view and the options are already in the diagram. The same HTTP calls are in [One call builds the whole diagram](Automation-API#one-call-builds-the-whole-diagram). The format is described in [Layer 3 and Layer 2 from network data](Generate-from-Data#network-data-json).
 
@@ -193,6 +204,11 @@ Every `nerdgram` command is listed with the `/api/v1` route it calls. `none` mea
 | none | `GET /api/v1/schema/graph.json` |
 | none | `GET /api/v1/whoami` |
 | none | `GET /api/v1/folders` |
+| `nerdgram tags <path>` | `GET /api/v1/diagrams/tags` |
+| `nerdgram tags add`, `nerdgram tags remove` | `PATCH /api/v1/diagrams/tags` |
+| `nerdgram tags inspect` | `GET /api/v1/diagrams/inspect` |
+| `nerdgram tags link` | `POST /api/v1/diagrams/links` |
+| `nerdgram tags unlink` | `DELETE /api/v1/diagrams/links` |
 | `nerdgram list` | `GET /api/v1/diagrams` |
 | `nerdgram search` | `GET /api/v1/search` |
 | `nerdgram get` | `GET /api/v1/diagrams/content` |
@@ -239,6 +255,8 @@ Every `nerdgram` command is listed with the `/api/v1` route it calls. `none` mea
 | none | `POST /api/v1/cablemaps/import` |
 | none | `GET /api/v1/cablemaps/templates` |
 | none | `GET /api/v1/cablemaps/trace` |
+| none | `GET /api/v1/cablemaps/usage` |
+| none | `POST /api/v1/cablemaps/retag` |
 | none | `GET /api/v1/circuits` |
 | none | `GET /api/v1/circuits/content` |
 | none | `POST /api/v1/circuits` |
@@ -248,6 +266,8 @@ Every `nerdgram` command is listed with the `/api/v1` route it calls. `none` mea
 | none | `GET /api/v1/circuits/csv` |
 | none | `POST /api/v1/circuits/import` |
 | none | `GET /api/v1/circuits/templates` |
+| none | `GET /api/v1/circuits/usage` |
+| none | `POST /api/v1/circuits/retag` |
 | none | `GET /api/v1/runbooks` |
 | none | `GET /api/v1/runbooks/content` |
 | none | `POST /api/v1/runbooks` |

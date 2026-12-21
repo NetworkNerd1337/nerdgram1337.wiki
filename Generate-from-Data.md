@@ -49,7 +49,7 @@ Notes, the theme, and anything outside the markers stay, including a node you ad
 
 A file can be up to 4 MiB, the same cap for CSV, JSON, CDP, LLDP, a routing table, ARP and MAC tables, and network JSON. That is about 3,000 CDP detail neighbors, or a full BGP or OSPF table plus ARP and MAC output from many devices. A paste over that size is refused with the same message as the other inputs: it is larger than 4 MiB. There is no smaller cap on the routing-table parser, the generate or refresh request, the paste box, or the MCP tool. The HTTP body parser allows 5mb, so the 4 MiB check is the one that answers. A diagram still stops at 2,000 nodes and 5,000 edges.
 
-The app sets Mermaid's text limit to 4 MiB and its edge limit to 5,000. A diagram's front matter, or an `%%{init}%%` directive, cannot raise those. A hub with many leaf neighbors can be drawn as a compact grid or as rings. In **Diagram info**, set **Hub layout** to **Compact grid** or **Radial rings**. That writes `nerdgram.hubLayout` in the file. Leave it unset and the diagram keeps the usual rank layout. The preview step says so before you create the file when the diagram has 200 nodes or more, or a hub with 50 or more leaf neighbors. Choose **Default rank**, **Compact hub layout**, or **Radial hub layout**.
+The app sets Mermaid's text limit to 4 MiB and its edge limit to 5,000. A diagram's front matter, or an `%%{init}%%` directive, cannot raise those. A hub with many leaf neighbors can be drawn as a compact grid or as rings. In **Diagram info**, set **Hub layout** to **Compact grid** or **Radial rings**. That writes `nerdgram.hubLayout` in the file. Leave it unset and the diagram keeps the usual rank layout. The preview step says so before you create the file when the diagram has 200 nodes or more, or a hub with 50 or more leaf neighbors. Choose **Default rank**, **Compact hub layout**, or **Radial hub layout**. Those choices appear only when the diagram is the hub and its leaves. A diagram with a subgraph or any other node keeps the rank layout, and the note says so.
 
 On a hub that large, the note says Default rank is one long column and that Compact or Radial stays readable. Compact and radial write the same `nerdgram.hubLayout` field. A smaller import does not ask. The editor preview **Fit** shows the whole diagram when that zoom stays at least 25%. A page fit below 25% uses the shorter side and lets you pan. A bad row, or a neighbor block that cannot be parsed, names its row or line and does not create the diagram. Labels are escaped so a cell or a hostname cannot close a Mermaid string or add a directive.
 
@@ -97,6 +97,27 @@ These commands need the [command-line tool](Command-Line-Tool#nerdgram-command),
 ```bash
 nerdgram generate --path Core.mmd --data docs/samples/neighbors/cisco-ios-cdp.cdp --format cdp
 nerdgram generate --path Edge.mmd --data docs/samples/neighbors/lldpd.json --format lldp --local-device edge
+```
+
+### Tag for lenses
+
+**Tag for lenses**, on the **Options** step for Cisco CDP and LLDP neighbors, writes `l1`, `l2`, and `l3` tags so the [lenses](Features#lenses-and-the-layer-picker) work on the new diagram. It is off by default. It reads the capabilities each neighbor reports, the enabled ones when LLDP lists both:
+
+| Element | Tags |
+| --- | --- |
+| Every device | `l1` |
+| A device that reports Switch or Bridge | `l2` as well |
+| A device that reports Router or Firewall | `l3` as well |
+| Every link | `l1` |
+| A link where every end with a known capability switches | `l2` as well |
+| A link where every end with a known capability routes | `l3` as well |
+
+The local device's own capability is known only when another device in the paste reports it as a neighbor. Paste the output from both ends to tag it. A device with no reported capability, and a link with no known end, keep `l1` only. The diagram gets `layers: true`, and the option is stored as `lensTags: true` under `source:` in the front matter.
+
+**Refresh from data** writes the `l1`, `l2`, and `l3` tags again from the new output. Other tags you add stay, such as `site:north`, a `cable:` tag, or a free tag, as long as the device or link is still in the data. A device that drops out of the data takes its tags with it. `device:` tags are not written. Link a [rack elevation](Features#rack-elevations) and tag devices in the [inspector](Features#inspector) for those.
+
+```bash
+nerdgram generate --path Core.mmd --data docs/samples/neighbors/cisco-ios-cdp.cdp --format cdp --lens-tags
 ```
 
 ## Routing tables

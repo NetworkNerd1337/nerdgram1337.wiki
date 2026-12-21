@@ -4,6 +4,9 @@ Stop the app before you replace it.
 
 ## Contents
 
+- [Upgrading to 3.5.0 Lodestar](#upgrading-to-350-lodestar)
+- [Upgrade a shared data folder](#upgrade-a-shared-data-folder)
+- [Upgrading to Mermaid 13](#upgrading-to-mermaid-13)
 - [Upgrading to 3.2.10 Sextant](#upgrading-to-3210-sextant)
 - [Upgrading to 3.2.5 Sextant](#upgrading-to-325-sextant)
 - [Upgrading toward 3.0.0 Horizon](#upgrading-toward-300-horizon)
@@ -24,13 +27,58 @@ Paths in this document use two placeholders, always in code formatting so GitHub
 
 Stop the app before you replace it. Diagrams stay where they are when you keep the same data directory or the same volume. Do not run `docker volume rm` on a volume you still want. There is no updater inside the container.
 
+## Upgrading to 3.5.0 Lodestar
+
+3.5.0 Lodestar shipped on 2026-12-21. It follows 3.2.10 Sextant. There was no 3.3 or 3.4 release. The minor number moved to 5 because the diagram engine moved from Mermaid 12 to Mermaid 13. Diagrams, cable maps, and the other tool files stay where they are, and nothing in a `.mmd` file is rewritten.
+
+- **Mermaid 13.** Some diagrams draw differently, mostly through theme names. [Upgrading to Mermaid 13](#upgrading-to-mermaid-13) lists each change and how to keep the old look.
+- **Shared data folder.** Upgrade every install on the folder together, as in [Upgrade a shared data folder](#upgrade-a-shared-data-folder). 3.5.0 is the first release that warns about installs on the folder that run another release. It names 3.2.10 and earlier as an older release.
+- **Style presets.** The first start copies `.meta/style-presets.json` to `.meta/backups/` and moves it to `schemaVersion` 2. 3.2.10 leaves that file alone instead of resetting it.
+- **CLI.** Install the CLI again after you upgrade the server: `npm install -g nerdgram1337`. It brings Mermaid 13 and its plugins.
+- **Support.** 3.5.0 ends support for the 3.2 line. 3.2.10 is deprecated on 2026-12-21, with grace through 2027-01-19. See [Supported versions](Versioning-and-Releases#supported-versions).
+
+## Upgrade a shared data folder
+
+On a shared data folder, [Mode B in Team use](Team-Use#mode-b-several-instances-on-one-library), every install must run the same release. Different releases on one folder are not supported. This holds for every upgrade, not only the ones below.
+
+1. Tell everyone on the share. Ask them to save and close their diagrams.
+2. Stop every NerdGram that uses the folder: Docker containers, `npm` installs, git clones, and ZIP copies.
+3. Run [the doctor](#check-the-data-folder) on one install.
+4. Upgrade every install to the same release. Pin Docker installs to the same tag, as in [Pin a version](#pin-a-version).
+5. Start them again.
+
+Why mixed releases are not supported:
+
+- An older release does not keep fields a newer release added when it saves a file. For example, 3.0.5 and earlier drop fiber details from a cable map.
+- An older release can draw the same diagram differently, for example a Mermaid 12 install and a Mermaid 13 install.
+- An older release does not change a settings file that a newer release wrote. It shows a warning and does not let you edit that file until it is upgraded.
+
+3.5.0 and later warn about mixed releases. Each running install writes a small file under `.meta/instances/` with its release and its **Instance name**, and refreshes it every minute. The data folder banner, **Settings > Data folder**, and `nerdgram doctor` name each install on the folder that runs another release and say which install to upgrade. The banner checks again when you come back to the tab or open another page. **Who's editing** shows the release of each install that has a file open. 3.2.10 and earlier do not record their release and cannot show this warning. A newer install names them as an older release instead, from the instance lock or the editor locks they hold.
+
+## Upgrading to Mermaid 13
+
+3.5.0 Lodestar bundles Mermaid 13 in place of Mermaid 12. Diagrams stay where they are and nothing in a `.mmd` file is rewritten. A few files draw differently. The checks warn about `look: neo`, `themeCSS`, and a layout Mermaid 13 does not know. They do not warn about `theme: default` or `theme: dark`, because those names are still valid and now mean the new designs. See **Themes** below. Mermaid's own notes are [the v13 migration guide](https://mermaid.js.org/config/migration.html).
+
+- **Themes.** Mermaid 13 renamed its themes. Its `default` and `dark` are new designs, and the Mermaid 12 themes are now `classic` and `classic-dark`. A file with no theme keeps the old look, because NerdGram's default is now `classic-dark`. A file that sets `theme: default` or `theme: dark` draws with the new design. Set `theme: classic` or `theme: classic-dark` to keep the Mermaid 12 picture. Dark now has a navy page, `#13141f`. A file that sets `dark` in a `%%{init}%%` directive also gets the navy page and the new design.
+- **Templates.** The shipped templates that set `default` or `dark` now set `classic` or `classic-dark`, so a new diagram from the gallery looks the way it did on Mermaid 12. The two rack templates start with `block` in place of `block-beta`. Mermaid 13 accepts both names. A diagram you already made from one of those templates is your file and is not changed. It draws with the new design until you set `theme: classic` or `theme: classic-dark` in it.
+- **Look.** The `neo` look is gone. A file that sets `look: neo` and no theme is drawn with the `neo-dark` theme, and the checks suggest `theme: neo-dark`. A style preset saved with `look: neo` applies as that theme. A file with `look: neo` and a theme draws with that theme. `handDrawn` still works.
+- **Theme CSS.** Mermaid 13 ignores `themeCSS`, `htmlLabels`, and `dompurifyConfig`. NerdGram no longer passes them to Mermaid, and Diagram info and style presets no longer have a Theme CSS box. A file that sets `themeCSS` gets a warning. Move the styling into `themeVariables`, `classDef`, or `style` lines. Applying a style preset removes an old `themeCSS` value.
+- **Layouts.** `layered` is the default layout. `dagre` still works as its old name. The ELK layouts are `elk`, `elk.stress`, `elk.force`, `elk.mrtree`, and `elk.radial`. `grid` and `tidy-tree` are new. `tidy-tree` is for mindmaps.
+- **Math.** Mermaid 13 moved `$$…$$` math into a plugin. NerdGram bundles it, so math labels still draw, with no network.
+- **Labels.** Every label is SVG text. SVG, PDF, and HTML exports keep the words in the file, as before. Node sizes can differ by a few pixels from Mermaid 12.
+- **Server renders.** The server, `/api/v1/render`, the CLI, and MCP draw SVG in the Node process. A headless browser starts only for PNG and for a render with a lens. A render that used to fail because Chrome would not start now succeeds for SVG.
+- **CLI package.** `npm install -g nerdgram1337` installs Mermaid 13 and its ELK, grid, tidy-tree, hand-drawn, and math plugins. Install the CLI again after you upgrade the server.
+- **Shared data folder.** Upgrade every install on the folder together, as in [Upgrade a shared data folder](#upgrade-a-shared-data-folder). An instance on Mermaid 12 draws `theme: dark` with the old dark theme, and it may not draw `classic`, `classic-dark`, `auto`, or the new layout names the way Mermaid 13 does.
+- **Syntax reference.** A copy you synced on Mermaid 12 is not shown after the upgrade. The reference page shows the Mermaid 13 pages bundled with NerdGram and says so. **Sync Syntax Reference** replaces your copy with the current Mermaid docs. Your notes on reference pages are kept.
+- **Style presets.** The first start on Mermaid 13 copies `.meta/style-presets.json` to `.meta/backups/` and moves it to `schemaVersion` 2. 3.2.10 and earlier leave a newer file alone. On a shared folder, an instance still on 3.2.10 then shows no presets and says that a newer NerdGram wrote the file. It does not change that file, and upgrading it brings the presets back. A preset that uses a Mermaid 13 theme, such as `classic-dark`, cannot be read by 3.2.10 at all.
+
 ## Upgrading to 3.2.10 Sextant
 
 3.2.10 Sextant shipped on 2026-12-19. It is a maintenance release on the 3.2 line, after 3.2.5. Diagrams, cable maps, and the other tool files stay where they are, and nothing is migrated.
 
 - A new tool adds its own files to the library: IP and VLAN plans (`.ipplan.json`). An older release does not list them.
-- A diagram can link IP plans, cable maps, and circuit inventories. The links and the label switches are new keys under `nerdgram:` in the front matter: `ipPlans`, `cableMaps`, `circuitInventories`, `ipLabels`, `cableLabels`, and `circuitLabels`. Tags stay `%% nerdgram:tag` comment lines. Labels are drawn, not written into the file, unless you use **Write labels into file**.
-- On a shared data folder (Mode B in [Team use](Team-Use)), upgrade every instance. 3.2.5 keeps those front matter keys when it saves a diagram, but it does not draw the labels, list IP plans, or update the links when a linked document is renamed or moved.
+- A diagram can link IP plans, cable maps, circuit inventories, and rack elevations. The links and the label switches are new keys under `nerdgram:` in the front matter: `ipPlans`, `cableMaps`, `circuitInventories`, `rackElevations`, `ipLabels`, `cableLabels`, and `circuitLabels`. Tags stay `%% nerdgram:tag` comment lines. Labels are drawn, not written into the file, unless you use **Write labels into file**.
+- On a shared data folder, upgrade every install, as in [Upgrade a shared data folder](#upgrade-a-shared-data-folder). 3.2.5 keeps those front matter keys when it saves a diagram, but it does not draw the labels, list IP plans, or update the links when a linked document is renamed or moved.
 - `/api/v1` and MCP add routes and tools for tool documents. `nerdgram get` adds `--bake-labels`. Existing routes, tools, and commands work as before.
 
 ## Upgrading to 3.2.5 Sextant
@@ -39,7 +87,7 @@ Stop the app before you replace it. Diagrams stay where they are when you keep t
 
 - Three new tools add their own files to the library: circuit inventories (`.circuits.json`), change runbooks (`.runbook.json`), and rack elevations (`.racks.json`). An older release does not list them.
 - A cable map can now hold fiber cable details, splice points, and splices. A map without them is saved the same way as before.
-- On a shared data folder (Mode B in [Team use](Team-Use)), upgrade every instance before anyone edits a cable map with fiber details. An older instance does not know those fields and does not keep them when it saves that map.
+- On a shared data folder, upgrade every install before anyone edits a cable map with fiber details, as in [Upgrade a shared data folder](#upgrade-a-shared-data-folder). An older instance does not know those fields and does not keep them when it saves that map.
 - The CLI, `/api/v1`, and MCP are unchanged from 3.0.
 
 ## Upgrading toward 3.0.0 Horizon
@@ -196,7 +244,7 @@ There is no **Update now** for a ZIP. About shows the hand steps.
 
 ## In-app updates
 
-The running version is the **About** button in the top-right header, next to **Support**, and **About NerdGram1337** in the command palette. Both show the version and its code name, for example `v3.2.10 Sextant`. The header button puts that string in its tooltip. The dialog also shows how this copy was installed, the Mermaid engine version when the build recorded one, the commit when one is known, and links to the author, the issues page, this README, the MIT license, and Ko-fi. The header **Support** button opens Ko-fi directly. `GET /api/version` returns `name`, `version`, `codename`, `commit`, and `installKind`.
+The running version is the **About** button in the top-right header, next to **Support**, and **About NerdGram1337** in the command palette. Both show the version and its code name, for example `v3.5.0 Lodestar`. The header button puts that string in its tooltip. The dialog also shows how this copy was installed, the Mermaid engine version when the build recorded one, the commit when one is known, and links to the author, the issues page, this README, the MIT license, and Ko-fi. The header **Support** button opens Ko-fi directly. `GET /api/version` returns `name`, `version`, `codename`, `commit`, and `installKind`.
 
 `GET /api/health` returns those fields plus `"ok": true` and `dataDir`. `installKind` is `git`, `docker`, `zip`, or `unknown`. `commit` is a SHA when the build or the git checkout has one, and null otherwise. Docker never shells out to git to discover a commit. Set `NERDGRAM_COMMIT` at image build time when you want one. When a newer release is available, the side pane shows **New release available!** with that version, and the banner and the release dialog show that release's code name. The side pane notice opens About. It stays hidden when this install matches or is ahead of the latest release, and when the check fails.
 

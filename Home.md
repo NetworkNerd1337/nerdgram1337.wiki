@@ -16,7 +16,7 @@ Generating a diagram is the easy part now. The hard part is knowing the diagram 
 
 ![Editor open on NetworkMap, with the live preview](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/editor.png)
 
-Current release: **v3.2.10 "Sextant"** (2026-12-19). MIT licensed, © Ryan Thomas Huff.
+Current release: **v3.5.0 "Lodestar"** (2026-12-21). MIT licensed, © Ryan Thomas Huff.
 
 ## Quick start
 
@@ -73,7 +73,7 @@ The `nerdgram` command-line client is on npm: `npm install -g nerdgram1337`. It 
 ### Project
 
 - [Versioning and releases](Versioning-and-Releases). Releases are semantic versions: `vX.Y.Z`, three numbers with no prerelease suffix.
-- [Roadmap](Roadmap). 3.2.10 Sextant is the current release, a maintenance release on the 3.2 line. 3.2.5 shipped the 3.1.0 Latitude, 3.1.5 Longitude, 3.2.0 Equator, and 3.2.5 Sextant milestones. Future ideas at the end are not committed.
+- [Roadmap](Roadmap). 3.5.0 Lodestar is the current release. It moves the diagram engine to Mermaid 13. 3.2.10 Sextant is the previous release. Future ideas at the end are not committed.
 - [Developing](Developing). The project folders, the npm scripts, and what CI runs.
 
 ## Links

@@ -43,7 +43,7 @@ Set a variable in the same terminal before `npm run dev` or `npm start`, so the 
 | `NERDGRAM_BASELINE_CAP` | `100` | How many named baselines each diagram or cable map keeps. They are not dropped by the 100-revision limit. A whole number from 1 to 1000. Anything else uses 100. |
 | `NERDGRAM_RENDER_LIMIT` | `30` | How many `/api/v1/render` calls one token can make in one window. A whole number above 0. Anything else uses 30. Over the limit is **429** with `Retry-After`. |
 | `NERDGRAM_RENDER_WINDOW_MS` | `60000` | The window for the render limit, in milliseconds. A whole number of 1000 or more. Anything else uses 60000. |
-| `PUPPETEER_EXECUTABLE_PATH` | unset | Browser Puppeteer launches for SVG and PNG. Unset uses the downloaded chrome-headless-shell. The linux/arm64 image sets this to `/usr/lib/chromium/chromium`, the Debian chromium binary. |
+| `PUPPETEER_EXECUTABLE_PATH` | unset | Browser Puppeteer launches for PNG and for lens renders. Plain SVG renders need no browser. Unset uses the downloaded chrome-headless-shell. The linux/arm64 image sets this to `/usr/lib/chromium/chromium`, the Debian chromium binary. |
 | `NERDGRAM_CHROME_ARGS` | unset | Extra browser flags, separated by spaces. The arm64 CI smoke sets `--no-zygote --single-process` because QEMU cannot fork Chromium's zygote. Leave this unset on real hardware. |
 | `NERDGRAM_CHROME_DUMPIO` | unset | `1` copies the browser's own log to the server log. |
 | `NERDGRAM_RENDER_LAUNCH_TIMEOUT_MS` | `30000` | How long Puppeteer waits for the browser to start. A whole number from 1000 to 600000. Anything else uses 30000. |

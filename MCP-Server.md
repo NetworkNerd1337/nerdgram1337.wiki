@@ -10,6 +10,7 @@ An MCP client can list, read, lint, render, create, and update diagrams through 
 - [NetClaw](#netclaw)
 - [Tools](#tools)
 - [Tool documents](#tool-documents)
+- [Diagram tags and linked documents](#diagram-tags-and-linked-documents)
 - [Resources and prompts](#resources-and-prompts)
 - [Use cases](#use-cases)
 - [What does not work](#what-does-not-work)
@@ -136,7 +137,9 @@ Lint with `nerdgram_lint` before `nerdgram_create` or `nerdgram_put`. `content` 
 
 Any other `groupBy` and `vlan` are not. Generate fails when the path exists. Upsert creates the diagram or updates the generated block and the data file beside it. Notes outside the generated markers stay. Refresh uses the format and view already stored in the diagram. It does not take a new view.
 
-`nerdgram_render` returns JSON in `content` and the same object as `structuredContent`. `format` `svg` is `{format, svg}`. `format` `png` is `{format, path, uri}` plus a resource link. It does not return a base64 image. On `/mcp` the file is on the machine running NerdGram. With `nerdgram mcp` the file is on the machine running the command. Render is limited to 30 calls a minute for each token, the same limit as `POST /api/v1/render`. A diagram with [IP labels](Features#ip-labels), [cable labels](Features#link-a-diagram-to-a-cable-map), or [circuit labels](Features#link-a-diagram-to-a-circuit-inventory) on is drawn with them, from the documents it links in the library.
+`nerdgram_render` returns JSON in `content` and the same object as `structuredContent`. `format` `svg` is `{format, svg}`. `format` `png` is `{format, path, uri}` plus a resource link. It does not return a base64 image. A PNG is drawn on the diagram theme's own page color, the same as [`/api/v1/render`](Automation-API#png-page-color), unless `background` sets one. On `/mcp` the file is on the machine running NerdGram. With `nerdgram mcp` the file is on the machine running the command. Render is limited to 30 calls a minute for each token, the same limit as `POST /api/v1/render`. A diagram with [IP labels](Features#ip-labels), [cable labels](Features#link-a-diagram-to-a-cable-map), or [circuit labels](Features#link-a-diagram-to-a-circuit-inventory) on is drawn with them, from the documents it links in the library.
+
+`lens` and `view` on `nerdgram_render` draw one lens or view of a flowchart with layers on, the same as `lens` and `view` on [`/api/v1/render`](Automation-API#render-a-lens-or-view): the nodes and links outside it are dimmed, a lens draws only its own labels, and the SVG `<desc>` names the view. A lens or view the diagram has nothing tagged for is an error that lists the ones it has. `nerdgram_tags` shows the tags that views come from.
 
 `nerdgram_duplicate` copies to `Name (copy)` when `to` is omitted, then `Name (copy 2)`. `to` is an optional workspace path for the copy. A path that already exists is a conflict and nothing is written.
 
@@ -174,6 +177,8 @@ Any other `groupBy` and `vlan` are not. Generate fails when the path exists. Ups
 | `nerdgram_document_templates` | read | `readOnlyHint` |
 | `nerdgram_rack_elevation` | read | `readOnlyHint` |
 | `nerdgram_cable_trace` | read | `readOnlyHint` |
+| `nerdgram_cablemap_usage` | read | `readOnlyHint` |
+| `nerdgram_circuit_usage` | read | `readOnlyHint` |
 | `nerdgram_ipplan_usage` | read | `readOnlyHint` |
 | `nerdgram_ipplan_next_free` | read | `readOnlyHint` |
 | `nerdgram_ipplan_config` | read | `readOnlyHint` |
@@ -181,6 +186,13 @@ Any other `groupBy` and `vlan` are not. Generate fails when the path exists. Ups
 | `nerdgram_document_put` | read-write | `destructiveHint` |
 | `nerdgram_document_import` | read-write | |
 | `nerdgram_ipplan_retag` | read-write | |
+| `nerdgram_cablemap_retag` | read-write | |
+| `nerdgram_circuit_retag` | read-write | |
+| `nerdgram_tags` | read | `readOnlyHint` |
+| `nerdgram_inspect` | read | `readOnlyHint` |
+| `nerdgram_tags_update` | read-write | `destructiveHint` |
+| `nerdgram_link_document` | read-write | |
+| `nerdgram_unlink_document` | read-write | `destructiveHint` |
 
 `readOnlyHint` means the tool does not change a diagram or a tool document. `destructiveHint` means a client should be able to ask before it runs. The other write tools are not marked destructive. `idempotentHint` is true on the read tools and on `nerdgram_replace_preview`. Calling those again does not change a diagram. It is false on the write tools. `openWorldHint` is false on every tool. None of them call out to the network.
 
@@ -195,7 +207,7 @@ These are the arguments of the diagram tools. A name in **bold** is required. Th
 | `nerdgram_get` | **`path`**, `bakeLabels` | `path`, `name`, `content`, `hash`, `mtimeMs`, and `size`. With `bakeLabels: true`, `content` has the diagram's IP, cable, and circuit labels written in and the label settings removed, and `labels` is `baked`. The file is not changed |
 | `nerdgram_export` | `path` (omit for the whole workspace) | `files`: every diagram under the folder, with its source |
 | `nerdgram_lint` | `path` or `source`, not both. Omit both to lint the workspace | `diagnostics` for one diagram. For the workspace, `diagrams`, `unreadable`, `muted`, `checked`, and `relinted` |
-| `nerdgram_render` | `path` or `source`, **`format`** (`svg` or `png`), `background` (a hex color) | `{format, svg}`, or `{format, path, uri}` and a resource link for PNG |
+| `nerdgram_render` | `path` or `source`, **`format`** (`svg` or `png`), `background` (a hex color), `lens` (`physical`, `switching`, `routing`, `wan`, or `everything`), `view` (`l1`, `l2`, `l3`, `circuits`, `vlan:<id>`, `vrf:<name>`, `site:<name>`, or `subnet:<prefix>`) | `{format, svg}`, or `{format, path, uri}` and a resource link for PNG |
 | `nerdgram_history` | **`path`**, `limit`, `cursor` | `revisions`, `retention`, `baselineCap`, and `baselineCount` |
 | `nerdgram_diff` | **`path`**, **`from`**, **`to`** (a revision id, a baseline name, or `current`) | `summary`, `counts`, `nodes`, `edges`, `clicks`, `subgraphs`, `text`, and `markdown`. The file is not changed |
 | `nerdgram_create` | **`path`**, **`content`** | `path`, `hash`, `mtimeMs`, `size`, and `revisionId` |
@@ -205,7 +217,7 @@ These are the arguments of the diagram tools. A name in **bold** is required. Th
 | `nerdgram_move` | **`from`**, `toFolder` (empty is the root), `updateLinks` (default true) | The new `path`, `updated`, `skippedLocked`, and the `dataFiles` that moved |
 | `nerdgram_duplicate` | **`path`**, `to`, `copyData` (required when a sibling data file exists) | The copy's `path`, its `type`, and `dataFiles` |
 | `nerdgram_trash` | **`path`**, `deleteData` (required when a sibling data file exists), `confirmLinks` (default true) | `path` and `trashed` |
-| `nerdgram_generate` | **`path`**, **`data`**, **`format`**, `view`, `includeDown`, `vlan`, `direction`, `groupBy`, `localDevice`, `hosts`, `title`, `edgesText`, `storeData` (default true) | `path`, `dataPath`, `mermaid`, `counts`, and `warnings` |
+| `nerdgram_generate` | **`path`**, **`data`**, **`format`**, `view`, `includeDown`, `vlan`, `direction`, `groupBy`, `localDevice`, `lensTags` (CDP and LLDP), `hosts`, `title`, `edgesText`, `storeData` (default true) | `path`, `dataPath`, `mermaid`, `counts`, and `warnings` |
 | `nerdgram_upsert` | The same as `nerdgram_generate` | The same as generate, and `created` true or false |
 | `nerdgram_refresh` | **`path`**, `data` (omit to reread the stored file), `edgesText` | `path`, `mermaid`, the `diff`, `counts`, `warnings`, `saved`, and the new `hash` |
 | `nerdgram_replace_preview` | **`find`**, **`replace`**, `matchCase`, `wholeWord`, `regex`, `includeFrontMatter`, `scope` (`folder`, `recursive`, `paths`) | `files`, each with `path`, `hash`, and `matches`, and `totals` |
@@ -218,7 +230,7 @@ There is no undo tool for a replace. Send the `operationId` from `nerdgram_repla
 
 ## Tool documents
 
-Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VLAN plans have their own tools. The extension sets the kind: `.cablemap.json`, `.circuits.json`, `.runbook.json`, `.racks.json`, or `.ipplan.json`. The `nerdgram_document_*` tools work out the kind from `path`, so one tool covers all five. `nerdgram_documents` and `nerdgram_document_templates` take `kind` instead: `cablemaps`, `circuits`, `runbooks`, `racks`, or `ipplans`. A `.mmd` path is refused. Use the diagram tools for those. An IP and VLAN plan `document` includes its `hosts` and its linked `rackElevations`, and `nerdgram_document_check` on a plan runs the host checks against those rack elevations. See [Hosts](Features#hosts).
+Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VLAN plans have their own tools. The extension sets the kind: `.cablemap.json`, `.circuits.json`, `.runbook.json`, `.racks.json`, or `.ipplan.json`. The `nerdgram_document_*` tools work out the kind from `path`, so one tool covers all five. `nerdgram_documents` and `nerdgram_document_templates` take `kind` instead: `cablemaps`, `circuits`, `runbooks`, `racks`, or `ipplans`. A `.mmd` path is refused. Use the diagram tools for those. An IP and VLAN plan `document` includes its `hosts` and its linked `rackElevations`, and `nerdgram_document_check` on a plan runs the host checks against those rack elevations. A cable map `document` can carry `rackElevations` the same way, and `nerdgram_document_check` on it adds the rack and RU warnings. On a rack elevation, `nerdgram_document_check` also checks device management addresses against the plans that link it. See [Hosts](Features#hosts).
 
 | Tool | Arguments | Result |
 | --- | --- | --- |
@@ -229,13 +241,17 @@ Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VL
 | `nerdgram_document_templates` | `kind` | `templates`, each with `id`, `title`, `description`, `tags`, `summary`, and `source` (`builtin` or `saved`) |
 | `nerdgram_rack_elevation` | `path`, optional `face`, `row`, `rack`, `background` | `{path, format, svg}` |
 | `nerdgram_cable_trace` | `path`, `cable` | `steps` through the patch panels, and `warning` |
-| `nerdgram_ipplan_usage` | `path` | Linked `diagrams`, and `vlans` and `subnets` with the diagrams that tag each one |
+| `nerdgram_cablemap_usage` | `path` | Linked `diagrams` with their tagged `elements`, `ids`: each Cable ID with the diagrams that tag it, and `runbooks`: the change runbooks with a step that targets the map |
+| `nerdgram_circuit_usage` | `path` | Linked `diagrams` with their tagged `elements`, `ids`: each circuit ID with the diagrams that tag it, and `strands`: the fiber strands in the library's cable maps that carry one of its circuit IDs, and `runbooks`: the change runbooks with a step that targets the inventory |
+| `nerdgram_ipplan_usage` | `path` | Linked `diagrams`, `vlans` and `subnets` with the diagrams that tag each one, and `runbooks`: the change runbooks with a step that targets the plan |
 | `nerdgram_ipplan_next_free` | `path`, `block`, `length`, optional `vrf`, `count` | `block`, `vrf`, `length`, `prefixes` (each with `prefix`, `firstUsable`, `lastUsable`, `usable`), and `message` when fewer are free |
 | `nerdgram_ipplan_config` | `path`, `vendor` (`ios`, `eos`, or `junos`), optional `vrf` (empty string for the global table), `includeDeprecated`, `sections` | `vendor`, `text`, and `notes` about skipped rows. Unknown values are `CHANGE_ME`, and no secret is written |
 | `nerdgram_document_create` | `path`, `document` or `template`, optional `name` | `kind`, `path`, `hash`, `mtimeMs` |
 | `nerdgram_document_put` | `path`, `document`, optional `expectedHash` | `kind`, `path`, `hash`, `mtimeMs` |
 | `nerdgram_document_import` | `path`, `text`, optional `name`, `format`, `overlapNote`, `force` | `kind`, `path`, `hash`, `mtimeMs`, `ignored`, `warnings` |
 | `nerdgram_ipplan_retag` | `path`, `changes` | `updated`, `skippedLocked`, `skippedChanged` |
+| `nerdgram_cablemap_retag` | `path`, `changes` | `updated`, `skippedLocked`, `skippedChanged` |
+| `nerdgram_circuit_retag` | `path`, `changes` | `updated`, `skippedLocked`, `skippedChanged` |
 
 `nerdgram_document_create` fails when the path exists. With `template`, the copy is named after the file unless `name` is set. `nerdgram_document_put` works like `nerdgram_put`. Pass `expectedHash` from `nerdgram_document_get`. A hash that does not match is a conflict and nothing is written. Omitting it replaces the current file. To change one field, read the document, edit it, and send the whole document back.
 
@@ -245,9 +261,27 @@ Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VL
 
 `nerdgram_ipplan_usage` shows which diagrams tag a VLAN or subnet before you change it. After a VLAN ID or prefix changes in the plan, `nerdgram_ipplan_retag` rewrites those tags. Each change is `{"kind":"vlan","from":10,"to":110}` or `{"kind":"subnet","from":"10.20.10.0/24","to":"10.20.110.0/24"}`. A locked diagram, or one that changed during the call, is skipped and listed.
 
+`nerdgram_cablemap_usage` and `nerdgram_circuit_usage` show which diagrams tag a Cable ID or circuit ID. After an ID changes in the document, `nerdgram_cablemap_retag` and `nerdgram_circuit_retag` rewrite the `cable:` or `circuit:` tags in each diagram that links it. Each change is `{"from":"B1-01","to":"B2-01"}`, and the old ID matches with case ignored. A locked diagram, or one that changed during the call, is skipped and listed.
+
 `nerdgram_rename`, `nerdgram_move`, `nerdgram_duplicate`, `nerdgram_trash`, `nerdgram_history`, `nerdgram_diff`, and `nerdgram_baseline` also take a tool document path. A tool document keeps its extension when renamed. Renaming or moving an IP and VLAN plan updates the diagrams that link it. `nerdgram_list`, `nerdgram_search`, `nerdgram_get`, `nerdgram_export`, and the diagram resources still cover diagrams only.
 
 The same routes for scripts are in [Tool documents](Automation-API#tool-documents).
+
+## Diagram tags and linked documents
+
+These tools read and edit a diagram's `%% nerdgram:tag` lines and the documents it links, with the same edits as the editor's [inspector](Features#inspector) and Link dialogs. An agent does not need to parse or rewrite the Mermaid source.
+
+| Tool | Arguments | Returns |
+| --- | --- | --- |
+| `nerdgram_tags` | `path` | `hash`, `layers`, `linked` (`ipPlans`, `cableMaps`, `circuitInventories`, `rackElevations`), and `elements`: each node, then each link, with `ref`, `kind`, `label`, `tags`, and `found` |
+| `nerdgram_tags_update` | `path`, `changes`, optional `expectedHash` | `added`, `removed`, the changed `elements`, the new `hash`, and `revisionId`, or `unchanged: true` |
+| `nerdgram_inspect` | `path`, `ref` | `tags`, `entries` (each with `kind`, `tag`, `lines`, `known`, and the `path` of the document that defines it), `linked`, and `unavailable` |
+| `nerdgram_link_document` | `path`, `document`, optional `expectedHash` | `document`, `source` (the front matter list), `linked`, `hash`, or `unchanged: true` |
+| `nerdgram_unlink_document` | `path`, `document`, optional `expectedHash` | `document`, `source`, `linked`, `hash`, or `unchanged: true` |
+
+A node `ref` is its Mermaid id. A link `ref` is `from>to#n`, where `n` counts links between that pair from 0, and `from>to` means `#0`. Read refs from `nerdgram_tags` first. Each change is `{"ref":"core>idf1","add":["cable:B1-07"],"remove":["l2"]}`, and `remove` runs before `add`. A tag has no spaces. A ref the diagram does not draw or tag is refused. `document` ends in `.ipplan.json`, `.cablemap.json`, `.circuits.json`, or `.racks.json`, and linking turns layers on. Unlinking keeps the tags. A write to a diagram open in an editor is refused as locked, and a stale `expectedHash` is a conflict. In both cases nothing is written.
+
+The same routes for scripts are in [Diagram tags and linked documents](Automation-API#diagram-tags-and-linked-documents).
 
 ## Resources and prompts
 
@@ -405,9 +439,9 @@ The browser on this computer can edit diagrams. It still cannot create the token
 
 `tools/list` returns only the tools that token can call. A read token that calls a write tool is refused. The tool is not in that token's list.
 
-Read tools: `nerdgram_list`, `nerdgram_search`, `nerdgram_get`, `nerdgram_export`, `nerdgram_lint`, `nerdgram_render`, `nerdgram_history`, `nerdgram_diff`, `nerdgram_replace_preview`, `nerdgram_documents`, `nerdgram_document_get`, `nerdgram_document_check`, `nerdgram_document_csv`, `nerdgram_document_templates`, `nerdgram_rack_elevation`, `nerdgram_cable_trace`, `nerdgram_ipplan_usage`, `nerdgram_ipplan_next_free`, `nerdgram_ipplan_config`.
+Read tools: `nerdgram_list`, `nerdgram_search`, `nerdgram_get`, `nerdgram_export`, `nerdgram_lint`, `nerdgram_render`, `nerdgram_history`, `nerdgram_diff`, `nerdgram_replace_preview`, `nerdgram_documents`, `nerdgram_document_get`, `nerdgram_document_check`, `nerdgram_document_csv`, `nerdgram_document_templates`, `nerdgram_rack_elevation`, `nerdgram_cable_trace`, `nerdgram_cablemap_usage`, `nerdgram_circuit_usage`, `nerdgram_ipplan_usage`, `nerdgram_ipplan_next_free`, `nerdgram_ipplan_config`, `nerdgram_tags`, `nerdgram_inspect`.
 
-Read-write tools, in addition to those: `nerdgram_create`, `nerdgram_put`, `nerdgram_mkdir`, `nerdgram_rename`, `nerdgram_move`, `nerdgram_duplicate`, `nerdgram_trash`, `nerdgram_generate`, `nerdgram_upsert`, `nerdgram_refresh`, `nerdgram_replace_apply`, `nerdgram_baseline`, `nerdgram_document_create`, `nerdgram_document_put`, `nerdgram_document_import`, `nerdgram_ipplan_retag`. `nerdgram_replace_preview` is read, matching `POST /api/v1/replace/preview`.
+Read-write tools, in addition to those: `nerdgram_create`, `nerdgram_put`, `nerdgram_mkdir`, `nerdgram_rename`, `nerdgram_move`, `nerdgram_duplicate`, `nerdgram_trash`, `nerdgram_generate`, `nerdgram_upsert`, `nerdgram_refresh`, `nerdgram_replace_apply`, `nerdgram_baseline`, `nerdgram_document_create`, `nerdgram_document_put`, `nerdgram_document_import`, `nerdgram_ipplan_retag`, `nerdgram_cablemap_retag`, `nerdgram_circuit_retag`, `nerdgram_tags_update`, `nerdgram_link_document`, `nerdgram_unlink_document`. `nerdgram_replace_preview` is read, matching `POST /api/v1/replace/preview`.
 
 Create a read token with `--scope read`, or choose **Read** on the settings page. Create a read-write token with `--scope read-write`.
 

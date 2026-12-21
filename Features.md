@@ -18,11 +18,13 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Save conflict](#save-conflict)
 - [Who's editing](#whos-editing)
 - [Config explorer](#config-explorer)
+  - [Check against an IP plan](#check-against-an-ip-plan)
   - [Masking rules](#masking-rules)
 - [Topology view](#topology-view)
   - [When it opens](#when-it-opens)
   - [How it looks](#how-it-looks)
   - [Controls](#controls)
+  - [Lenses in the topology view](#lenses-in-the-topology-view)
   - [Routing and MAC views](#routing-and-mac-views)
   - [Limits](#limits)
 - [Layered views](#layered-views)
@@ -35,6 +37,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Which elements a view shows](#which-elements-a-view-shows)
   - [Clear and the layers lock](#clear-and-the-layers-lock)
   - [Link a diagram to an IP plan](#link-a-diagram-to-an-ip-plan)
+  - [Link a diagram to a rack elevation](#link-a-diagram-to-a-rack-elevation)
 - [Dashboard refresh](#dashboard-refresh)
 - [Files](#files)
   - [Sidebar navigation](#sidebar-navigation)
@@ -94,6 +97,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Start screen](#start-screen)
   - [Views](#views)
   - [Fiber strands and splices](#fiber-strands-and-splices)
+  - [Where a cable map is used](#where-a-cable-map-is-used)
   - [Export](#export)
   - [Sharing and locks](#sharing-and-locks)
 - [Circuit inventories](#circuit-inventories)
@@ -101,6 +105,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Circuit inventory screen](#circuit-inventory-screen)
   - [Circuit columns](#circuit-columns)
   - [Circuit editor](#circuit-editor)
+  - [Where a circuit inventory is used](#where-a-circuit-inventory-is-used)
   - [Import a circuit table](#import-a-circuit-table)
   - [Circuit export](#circuit-export)
   - [Circuit templates](#circuit-templates)
@@ -113,6 +118,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Import a rack table](#import-a-rack-table)
   - [Rack elevation export](#rack-elevation-export)
   - [Rack elevation templates](#rack-elevation-templates)
+  - [Diagrams that link a rack elevation](#diagrams-that-link-a-rack-elevation)
 - [IP and VLAN plans](#ip-and-vlan-plans)
   - [IP and VLAN plan screen](#ip-and-vlan-plan-screen)
   - [Plan, subnets, and VLANs](#plan-subnets-and-vlans)
@@ -240,7 +246,7 @@ Export from the editor is SVG, PNG, JPG, PDF, or one HTML file, and a lab or inv
 - If that export returns warnings, a dismissible note lists them after the download. No warnings means no note.
 - Each picture uses the diagram's theme and background, the same colors you see in the editor. PNG can be saved transparent from the export menu.
 - PNG, JPG, and a PDF that is drawn from the picture scale down from 2× when that canvas would pass the browser's size limit, and a note says the scale that was used.
-- SVG, PDF, and HTML are drawn again with SVG text labels so the words are in the file, not only in an HTML label. If that PDF cannot be built, the PDF is the same picture as the PNG.
+- Mermaid 13 draws every label as SVG text, so the words are in the SVG, PDF, and HTML files. Those exports are drawn again with fixed colors in place of theme CSS variables, so the file looks the same in any viewer. If that PDF cannot be built, the PDF is the same picture as the PNG.
 - The HTML file is one page you can send to someone who does not have NerdGram. The dashboard **Share** button writes the same kind of file. The API renders SVG or PNG. The CLI can also write the HTML file.
 
 [Share a diagram](#share-a-diagram) and [Suggest groups](#suggest-groups) are the two 2.5.5 pieces. [Diagram checks](#diagram-checks) lists the warnings and the quick fixes.
@@ -249,7 +255,7 @@ Export from the editor is SVG, PNG, JPG, PDF, or one HTML file, and a lab or inv
 
 ### Pan, zoom, and Fit
 
-The preview canvas uses the diagram theme's page color, so a dark theme stays readable when the app is light, and a light theme stays readable when the app is dark. A `themeVariables.background` value, including one from a style preset, wins. Neo dark uses Mermaid's `#333` page color. The graph-paper grid is tinted for that surface. The preview toolbar and the code pane stay on the app theme. Theme, Look, and Layout are as wide as their longest choice, and the spare space stays between Preview and Theme. Exports are unchanged, and a transparent PNG stays transparent.
+The preview canvas uses the diagram theme's page color, so a dark theme stays readable when the app is light, and a light theme stays readable when the app is dark. A `themeVariables.background` value, including one from a style preset, wins. Classic dark, Neo dark, and the Redux dark themes use Mermaid's `#333` page color. Mermaid 13's Dark theme uses its navy `#13141f`. A theme set in a `%%{init}%%` directive counts, because Mermaid applies it over the front matter. The Theme menu shows it, and the preview, Present, HTML share, and exports use its page color. Picking another theme moves the directive into the front matter first, so the new theme shows. The graph-paper grid is tinted for that surface. The preview toolbar and the code pane stay on the app theme. Theme, Look, and Layout are as wide as their longest choice, and the spare space stays between Preview and Theme. Exports are unchanged, and a transparent PNG stays transparent.
 
 The preview pane shows the diagram from the file. Drag anywhere on the picture to pan. The mouse wheel zooms toward the pointer. A trackpad pinch zooms, and a two-finger scroll pans.
 
@@ -329,17 +335,17 @@ Creating a diagram does not need a baseline. Saving over a file that already exi
 
 ### How linked data fits together
 
-A diagram can use three other documents in the library: an IP and VLAN plan, a cable map, and a circuit inventory. You link each one once. The link is stored under `nerdgram:` in the diagram's front matter. Then tags on nodes and links pick the rows they mean, such as `vlan:10,30`, `cable:MDF-IDF1-01`, or `circuit:EXT-DIA-10001`. Labels, checks, hover details, the inspector, and the lenses all read those tags. Nothing is copied into the diagram.
+A diagram can use four other documents in the library: an IP and VLAN plan, a cable map, a circuit inventory, and a rack elevation. You link each one once. The link is stored under `nerdgram:` in the diagram's front matter. Then tags on nodes and links pick the rows they mean, such as `vlan:10,30`, `cable:MDF-IDF1-01`, `circuit:EXT-DIA-10001`, or `device:core-sw-01`. Labels, checks, hover details, the inspector, and the lenses all read those tags. Nothing is copied into the diagram.
 
 Tags you type yourself, such as `l1`, `l2`, `l3`, `site:HQ`, or a word like `guest`, sit on the same lines. Every tag is saved as a `%% nerdgram:tag` comment in the `.mmd` file. Mermaid skips those lines, so the file still opens in any Mermaid tool. **Write labels into file** turns the labels into plain text when you share the file outside the app.
 
-![Three linked documents on the left, each with an example tag, feed a diagram in the middle. The tag comment lines are on the right, and the five lenses are along the bottom.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/linked-data-explainer.png)
+![Four linked documents on the left, each with an example tag, feed a diagram in the middle. The tag comment lines are on the right, and the five lenses are along the bottom.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/linked-data-explainer.png)
 
 **How linked data works** at the foot of the [linked data panel](#linked-data-panel) opens this section.
 
 ### Turning layers on
 
-**Layers** is in **Diagram tools** on the preview header of a flowchart, with **Add from IP plan**, **Add from cable map**, **Add from circuit inventory**, **Link to diagram**, **Links**, **Suggest groups**, and **Trace path**. It is off until the diagram opts in. Turning it on writes `layers: true` under `nerdgram:` in the front matter and saves like any other diagram setting, so the editor needs the lock. Turning it off removes that key. With layers off, the file draws as it does today. Tag lines are ordinary Mermaid comments, and the picker is not shown.
+**Layers** is in **Diagram tools** on the preview header of a flowchart, with **Add from IP plan**, **Add from cable map**, **Add from circuit inventory**, **Add from rack elevation**, **Link to diagram**, **Links**, **Suggest groups**, and **Trace path**. It is off until the diagram opts in. Turning it on writes `layers: true` under `nerdgram:` in the front matter and saves like any other diagram setting, so the editor needs the lock. Turning it off removes that key. With layers off, the file draws as it does today. Tag lines are ordinary Mermaid comments, and the picker is not shown.
 
 ### Lenses and the layer picker
 
@@ -357,23 +363,36 @@ With layers on, the picker starts with a **Lens** row. A lens picks the view and
 
 A lens only narrows the labels the file turns on. It never turns on a kind the file has off. The hint after the lens buttons names what the preview draws, such as **Cable labels**, or **Cable labels are off** when the file has them off. Choosing a lens dims the other nodes and links in place. The layout does not move, and nothing is hidden.
 
-The lens changes the preview only. The file, the dashboard thumbnail, **Present**, and every export keep the full diagram and the labels the file turns on, whichever lens is showing. The lens is stored in this browser, one per diagram path. It is not written to the file, to `<data>/.meta/`, or to the server. Another browser on the same library keeps its own lens. A save, an external edit, or **Refresh from data** re-renders and applies the saved lens again.
+The lens changes the preview only. The file, the dashboard thumbnail, plain **Present**, and every export keep the full diagram and the labels the file turns on, whichever lens is showing, unless you ask for the lens as described in [Present and export a lens](#present-and-export-a-lens). The lens is stored in this browser, one per diagram path. It is not written to the file, to `<data>/.meta/`, or to the server. Another browser on the same library keeps its own lens. A save, an external edit, or **Refresh from data** re-renders and applies the saved lens again.
 
 **View** on the lens row picks a finer view: one VLAN, subnet, VRF, or site found in the tags. It is shown when the tags have any of those, and it reads **View: Lens view** until you pick one, then names it, such as **View: VLAN 10 · Users**. It opens a list with a search box, **Find a VLAN, subnet, VRF, or site**. **Lens view** is first and goes back to the lens's own view. Then come **VLANs**, **Subnets**, **VRFs**, and **Sites**, each row with how many nodes and links carry that value. When the diagram links an [IP and VLAN plan](#link-a-diagram-to-an-ip-plan), VLANs and subnets show their names from the plan. A long subnet list shows the first six and a **+ N more** row. Typing filters every group by value, name, or group. Up and Down move, Enter picks, and Escape closes. A finer view dims everything outside it and keeps the labels of the current lens. It stays until you choose a lens again, and it is stored in this browser with the lens. In a narrow preview, the **Lens** title and the label hint are hidden so the row stays on one line. With no tag lines at all, the lens row shows a short hint that links to this section.
 
 The **N linked** button at the end of the lens row opens the [linked data panel](#linked-data-panel). Turning layers off clears the dimming.
+
+### Present and export a lens
+
+When a lens other than **Everything**, or a finer **View**, is showing, two more controls take it out of the editor. Both use the same view the preview shows: its labels, with the nodes and links outside it dimmed in place. The layout is the same as the full diagram. Nothing is hidden, and the file is not changed.
+
+- **Present this lens** sits next to **Present** on the preview toolbar. It opens Present on that view. A caption under the title names it, such as **WAN lens. Parts outside it are dimmed.** or **View: VLAN 10 · Users. Parts outside it are dimmed.** A diagram that Present opens through a link draws in full. Plain **Present**, **F5**, and the command palette still open the full diagram.
+- **Use current lens**, at the top of the editor's **Export** menu, is a checkbox that names the lens. It is off each time the editor opens. Checking it keeps the menu open. While it is on, SVG, PNG, the transparent PNG, JPG, PDF, and HTML draw the lens view. The title adds the lens, such as **Campus (WAN lens)**, and so does the file name, written the way every export writes it: `Campus_WAN_lens_.svg`. An SVG keeps the caption as its description, and an HTML file shows it after the diagram's description. **Mermaid with labels** and the lab exports keep the full file.
+
+With **Everything** showing and no finer view, neither control is shown. The dashboard thumbnail and **Share** on a card always draw the full diagram.
+
+Scripts and agents draw the same views without the editor. `lens` and `view` on [`/api/v1/render`](Automation-API#render-a-lens-or-view), `--lens` and `--view` on [`nerdgram render`](Command-Line-Tool), and the same arguments on the [`nerdgram_render`](MCP-Server) MCP tool dim what the view leaves out, narrow the labels to the lens, and caption the SVG the same way. They name the lens or view in the request, so the lens stored in a browser does not matter. A finer view is named by its tag, such as `VLAN 10`, without the IP plan's VLAN name. The editor's Export menu has no Print. Use PDF, or print the HTML file, for a printed copy.
 
 ### Inspector
 
 With layers on, clicking a node or a link in the preview opens the **inspector** at the right edge of the preview. It shows everything linked to that one element, so you do not have to read the labels, the hover text, and the tag lines separately. The preview keeps its zoom and pan, and the clicked element is outlined. Clicking the code still moves the cursor to the element, as before. Clicking the empty canvas, **Escape**, or the close button closes the inspector.
 
 - The header names the element, such as **Core switch → IDF 1 switch** for a link, with its tag ref, such as `core>idf1#0`.
-- **Physical**, **Switching**, **Routing**, and **WAN** sections, with the lens colors, show what the linked documents say about the element's own tags: the cable from the [cable map](#link-a-diagram-to-a-cable-map), the VLANs from the [IP plan](#link-a-diagram-to-an-ip-plan), the subnets and VRFs, and the circuit from the [circuit inventory](#link-a-diagram-to-a-circuit-inventory). Each section has **Open in cable map**, **Open in IP plan**, or **Open in circuit inventory** for the document that defines the value. A value no linked document defines is marked ⚠. A section with nothing tagged says so, such as **No circuit on this link.**
+- **Physical**, **Switching**, **Routing**, and **WAN** sections, with the lens colors, show what the linked documents say about the element's own tags: the cable from the [cable map](#link-a-diagram-to-a-cable-map), the VLANs from the [IP plan](#link-a-diagram-to-an-ip-plan), the subnets and VRFs, and the circuit from the [circuit inventory](#link-a-diagram-to-a-circuit-inventory). On a node, **Physical** also shows the device from a [rack elevation](#link-a-diagram-to-a-rack-elevation): its rack, units, face, status, role, model, and power feeds. Each section has **Open in cable map**, **Open in rack elevation**, **Open in IP plan**, or **Open in circuit inventory** for the document that defines the value. A value no linked document defines is marked ⚠. A section with nothing tagged says so, such as **No circuit on this link.**
 - **Tags** lists the element's tags as chips. **×** on a chip removes that tag from the element's tag lines, and a line left with no tags is removed. **Add tag** adds one or more tags typed in the box, separated by spaces, and suggests the tags the diagram already uses. Both edit the `%% nerdgram:tag` lines in the code, so they save and undo like typing.
 - **Show in code** selects the element's tag line in the code, or the element itself when it has no tag line.
-- **Add from** opens **Add from IP plan**, **Add from cable map**, or **Add from circuit inventory**.
+- **Add from** opens **Add from IP plan**, **Add from cable map**, **Add from circuit inventory**, or **Add from rack elevation**.
 
 A read-only diagram shows the inspector without the chip buttons, **Add tag**, and **Add from**. The inspector is not in the file, Present, or the exports.
+
+Scripts and agents get the same view and the same edits without the editor. `GET /api/v1/diagrams/inspect` returns what the inspector shows for one element. `GET` and `PATCH /api/v1/diagrams/tags` read and edit the tags as the chips do, and `POST` and `DELETE /api/v1/diagrams/links` link and unlink a document as the Link dialogs do. The CLI is `nerdgram tags`, and the MCP tools are `nerdgram_tags`, `nerdgram_tags_update`, `nerdgram_inspect`, `nerdgram_link_document`, and `nerdgram_unlink_document`. See [Diagram tags and linked documents](Automation-API#diagram-tags-and-linked-documents).
 
 ### Tag lines
 
@@ -403,7 +422,7 @@ Deleting `layers: true` turns the picker off. Tag lines that remain stay as comm
 
 ### Tag syntax
 
-The ref is a node id, or a link written `source>target`. `#n` is the 0-based order of that directed pair in the source. Without `#n` it means `#0`. Mermaid draws the first of those links as `L_<source>_<target>_0` and the second as `L_<source>_<target>_2`. You still write `#1` for the second link. A tag is one token. Several lines for one ref add together, and a duplicate is ignored. The reserved tags are `l1`, `l2`, `l3`, `vlan:` with ids and ranges, `vrf:<name>`, `site:<name>`, and `subnet:<prefix>`, such as `subnet:10.20.10.0/24` or `subnet:2001:db8:10::/64`. `site:<name>` adds a view under **View** > **Sites**, and [Suggest groups](#suggest-groups) uses it to propose a group per site. The inspector shows it as a tag chip. It draws no label on the diagram. `cable:<ID>` and `circuit:<ID>` name a cable or a circuit for [cable labels](#link-a-diagram-to-a-cable-map) and [circuit labels](#link-a-diagram-to-a-circuit-inventory). They are not views, they do not lock layers, and no **Clear** button removes them. Any other token is a free tag. A ref that matches nothing, and a line that is not in this form, is ignored. The diagram still renders, lints, and saves.
+The ref is a node id, or a link written `source>target`. `#n` is the 0-based order of that directed pair in the source. Without `#n` it means `#0`. Mermaid draws the first of those links as `L_<source>_<target>_0` and the second as `L_<source>_<target>_2`. You still write `#1` for the second link. A tag is one token. Several lines for one ref add together, and a duplicate is ignored. The reserved tags are `l1`, `l2`, `l3`, `vlan:` with ids and ranges, `vrf:<name>`, `site:<name>`, and `subnet:<prefix>`, such as `subnet:10.20.10.0/24` or `subnet:2001:db8:10::/64`. `site:<name>` adds a view under **View** > **Sites**, and [Suggest groups](#suggest-groups) uses it to propose a group per site. The inspector shows it as a tag chip. It draws no label on the diagram. `cable:<ID>` and `circuit:<ID>` name a cable or a circuit for [cable labels](#link-a-diagram-to-a-cable-map) and [circuit labels](#link-a-diagram-to-a-circuit-inventory). They are not views, they do not lock layers, and no **Clear** button removes them. `device:<name>` on a node names a device in a [linked rack elevation](#link-a-diagram-to-a-rack-elevation) the same way. Any other token is a free tag. A ref that matches nothing, and a line that is not in this form, is ignored. The diagram still renders, lints, and saves.
 
 ### Which elements a view shows
 
@@ -413,11 +432,11 @@ A link is in a view when it carries a matching tag. `l1`, `l2`, and `l3` are one
 
 **Layers** cannot be turned off while L2, L3, VLAN, VRF, site, subnet, or a free tag still has content. The menu entry stays focusable and disabled, and its tooltip names those views. **Toggle layers** in the command palette shows the same message and does nothing.
 
-**Remove tags**, in the **Maintenance** row of the [linked data panel](#linked-data-panel), opens a menu. It lists only the kinds of tag the diagram has, each with a count: **L1 tags**, **L2 tags**, **L3 tags**, **VLAN tags**, **VRF tags**, **Site tags**, **Subnet tags**, **Free tags**, **Cable tags**, and **Circuit tags**. With more than one kind, it also has **Every tag**, which removes every tag line. While **Layers** is locked, it also has **Tags that keep Layers on**, which removes every tag except `l1`, `cable:`, and `circuit:` so the toggle unlocks. Each choice asks first, in a dialog that says how many tags it removes. A line that has no tags left is dropped. Removing tags never unlinks an IP plan, cable map, or circuit inventory. A read-only diagram has **Remove tags** turned off.
+**Remove tags**, in the **Maintenance** row of the [linked data panel](#linked-data-panel), opens a menu. It lists only the kinds of tag the diagram has, each with a count: **L1 tags**, **L2 tags**, **L3 tags**, **VLAN tags**, **VRF tags**, **Site tags**, **Subnet tags**, **Free tags**, **Cable tags**, **Circuit tags**, and **Device tags**. With more than one kind, it also has **Every tag**, which removes every tag line. While **Layers** is locked, it also has **Tags that keep Layers on**, which removes every tag except `l1`, `cable:`, `circuit:`, and `device:` so the toggle unlocks. Each choice asks first, in a dialog that says how many tags it removes. A line that has no tags left is dropped. Removing tags never unlinks an IP plan, cable map, circuit inventory, or rack elevation. A read-only diagram has **Remove tags** turned off.
 
 Nodes, links, labels, styles, and every line that is not a tag stay as they were. When every view except L1 is empty, the toggle unlocks. Turning layers off then removes only the `layers` key. A diagram that only has `l1` tags can turn layers off, and those lines stay as comments. Editing the text by hand is not blocked. Removing `layers: true` yourself leaves the tag lines as comments.
 
-The dashboard, thumbnails, Present, and the exports draw the full diagram. The dashboard tag filter and `nerdgram.tags` are unchanged. A diagram generated with a layered view rewrites its tag lines on **Refresh from data**, so a view you cleared can come back and lock the toggle again.
+The dashboard, thumbnails, Present, and the exports draw the full diagram. The dashboard tag filter and `nerdgram.tags` are unchanged. A diagram generated with a layered view, or from CDP or LLDP with [Tag for lenses](Generate-from-Data#tag-for-lenses), rewrites its tag lines on **Refresh from data**, so a view you cleared can come back and lock the toggle again.
 
 ### Link a diagram to an IP plan
 
@@ -445,9 +464,9 @@ flowchart LR
 
 With layers on, the lens row ends with one button for every linked document. It reads **3 linked**, for example, with ✓ when every check passes, or a ⚠ count of the checks that need a look, including a linked file that is not in the library. With nothing linked, it reads **Link data**. Selecting it opens the **Linked to this diagram** panel. Escape or a click outside closes it.
 
-- **Link a document** at the top opens a menu of **Add from IP plan**, **Add from cable map**, and **Add from circuit inventory**.
-- One section for each kind with a link: **IP plan**, **Cable map**, and **Circuits**. Its colored dot matches the lens that uses it. Each section lists each linked document with a link that opens it, its path, and **Unlink**, then the checks with their actions, then a one-line summary, such as **2 cables tagged, all found in the map.**
-- The labels button in each section header, **IP labels**, **Cable labels**, or **Circuit labels**, turns that kind of label on or off in the file. It saves like any other diagram setting.
+- **Link a document** at the top opens a menu of **Add from IP plan**, **Add from cable map**, **Add from circuit inventory**, and **Add from rack elevation**.
+- One section for each kind with a link: **IP plan**, **Cable map**, **Circuits**, and **Rack elevation**. Its colored dot matches the lens that uses it. Each section lists each linked document with a link that opens it, its path, and **Unlink**, then the checks with their actions, then a one-line summary, such as **2 cables tagged, all found in the map.**
+- The labels button in each section header, **IP labels**, **Cable labels**, or **Circuit labels**, turns that kind of label on or off in the file. **Rack elevation** has no labels button, because device tags draw no label. It saves like any other diagram setting.
 - **Maintenance** at the bottom has **Remove tags**, described in [Clear and the layers lock](#clear-and-the-layers-lock), and **Write labels into file**, described in [Write labels into the file](#write-labels-into-the-file), when labels are on.
 - **How linked data works** at the foot opens [How linked data fits together](#how-linked-data-fits-together) in a new tab.
 
@@ -562,7 +581,7 @@ flowchart LR
 
 With layers on, the **Cable map** section of the [linked data panel](#linked-data-panel) has a link to each linked map and **Unlink**. **Cable labels** in its header turns `nerdgram.cableLabels` on or off. The panel's checks list a linked map that is not in the library, with **Remove link**, and Cable IDs that no linked map defines, with **Open cable map**.
 
-**Unlink** asks first, then removes the map's path from `nerdgram.cableMaps` and the `cable:` tags of every ID that only this map defines. An ID that another linked map also defines stays. Unlinking the last map also removes `cableLabels`, so cable labels turn off, and the confirmation says so. Layered views stay on. **Unlink** waits until every linked map has loaded. Renaming or moving a cable map rewrites `nerdgram.cableMaps` in the diagrams that link it. Changing a Cable ID in the map does not retag the diagram, so the old tag shows `⚠ not in cable map` until you tag the link again.
+**Unlink** asks first, then removes the map's path from `nerdgram.cableMaps` and the `cable:` tags of every ID that only this map defines. An ID that another linked map also defines stays. Unlinking the last map also removes `cableLabels`, so cable labels turn off, and the confirmation says so. Layered views stay on. **Unlink** waits until every linked map has loaded. Renaming or moving a cable map rewrites `nerdgram.cableMaps` in the diagrams that link it. Changing a Cable ID that a diagram uses offers to update those diagrams. See [Where a cable map is used](#where-a-cable-map-is-used).
 
 ### Link a diagram to a circuit inventory
 
@@ -592,7 +611,38 @@ The preview draws the link label `Example Fiber · 1 Gbps · EXA-100`. A second 
 
 The **Circuits** section of the [linked data panel](#linked-data-panel) has **Unlink**, and **Circuit labels** in its header turns circuit labels on or off. The **WAN** lens shows only the links with a circuit tag. The panel's checks list a missing inventory, circuit IDs that no linked inventory defines, and each tagged circuit whose term ends within 90 days or has ended. **Unlink**, rename repair, and where the labels draw work as they do for [cable maps](#link-a-diagram-to-a-cable-map). Unlinking the last inventory removes `circuitLabels`.
 
+Changing a circuit ID that a diagram uses offers to update those diagrams. See [Where a circuit inventory is used](#where-a-circuit-inventory-is-used).
+
 IP, cable, and circuit labels can all be on at once. On one link the lines are combined in that order, IP first, then cable, then circuit.
+
+### Link a diagram to a rack elevation
+
+**Add from rack elevation** tags nodes with device names from a [rack elevation](#rack-elevations) in the same library, so the inspector and the hover text can say where a device sits and how it is powered. It is in **Diagram tools** on a flowchart, and under **Link a document** in the [linked data panel](#linked-data-panel) while layers are on. The two steps match [Add from cable map](#link-a-diagram-to-a-cable-map): choose an elevation, then choose devices and nodes. **Find a rack elevation** matches the name, path, site, room, tenant, rack names, device names, and tags. Each device row shows its rack, units, role, and model. Choosing a device also picks the node whose label or ID is the device name, with case ignored. You can change that pick before **Add tags**.
+
+Adding tags writes the elevation's path under `nerdgram.rackElevations`, turns layers on, and adds a `device:` tag to each chosen node. A name with spaces is written with `%20`, the same as a cable ID.
+
+```text
+---
+nerdgram:
+  layers: true
+  rackElevations:
+    - Sites/HQ.racks.json
+---
+flowchart LR
+  core[core-sw-01] --> edge[edge-fw-01]
+  %% nerdgram:tag core device:core-sw-01
+```
+
+A device tag is an ID tag, not a view. It does not change the lens or the **View** list, it does not lock layers, and it draws no label. Clicking the node opens the [inspector](#inspector), whose **Physical** section shows the device:
+
+- The rack, the units, such as `U40–U41`, and the face.
+- The status and role, and the manufacturer and model.
+- Each power supply's PDU and outlet, with the PDU's feed, such as `PSU 1: PDU-A (feed A), outlet 5`.
+- **Open in rack elevation**, which opens the elevation that lists the device.
+
+The same lines are the node's hover text. A device name that no linked elevation lists shows `⚠` and `not in a linked rack elevation`.
+
+The **Rack elevation** section of the [linked data panel](#linked-data-panel) lists each linked elevation with **Unlink**, and a one-line summary, such as **2 devices tagged, all found in the elevation.** Its checks list a linked elevation that is not in the library, and device names that no linked elevation lists, with **Open rack elevation**. The same check is the **Unknown devices** rule in [Diagram checks](#diagram-checks). **Unlink** asks first, then removes the elevation's path and the `device:` tags of every name that only this elevation lists. Layered views stay on. Renaming or moving a rack elevation rewrites `nerdgram.rackElevations` in the diagrams that link it, after the same confirmation as a renamed link target. Nothing in the rack elevation changes when you link, tag, or unlink it.
 
 ### Hover details for tagged nodes and links
 
@@ -602,6 +652,7 @@ Hover a tagged node, link, or link label in the preview or in Present to see wha
 - **Subnet.** The prefix and name, the VRF, VLAN, purpose, and status, the gateway, the DHCP range and server, and the reserved range and location.
 - **Cable.** The Cable ID, media, connector, length, and status, both ends, and the test result. A fiber trunk shows its strand count and panels.
 - **Circuit.** The circuit ID, carrier, service type, bandwidth, and status, both ends, the handoff, VLAN, and addressing, and the contract end with its warning.
+- **Device.** The device name, rack, units, face, status, role, model, and power feeds, from a linked rack elevation.
 
 A tag that no linked document defines says so, for example `VLAN 99 · not in a linked IP plan`. A kind adds hover text only when the diagram links a document of that kind. The hover text does not need the label settings on, and it never goes into the file. SVG exports keep it as `<title>` elements, which most browsers show on hover. A wide VLAN range describes its first 6 VLANs and counts the rest.
 
@@ -802,7 +853,7 @@ Lucid is the CSV of shape data (File, Export, CSV of shape data) or the Lucid JS
 
 Visio is a `.vsdx` file, a zip of XML. Each page's shapes become nodes and the Connects section becomes edges, with the connector text as the label. A group becomes a subgraph. Exact positions, colors, and stencil art are dropped, and NerdGram lays the diagram out. A file with more than one page can come in as one diagram per page, or you pick a page. A shape with no text, a connector with no ends, and anything else that cannot be mapped is listed in the dialog. A connector with one free end is a stub labelled `unconnected`, and the connector text stays on the edge. The dialog says the line is missing one end.
 
-A diagram of about 200 nodes, or a hub of 50 leaf neighbors, offers **Default rank**, **Compact hub layout**, or **Radial hub layout** before the file is saved. On a hub that large, the note says Default rank is one long column and that Compact or Radial stays readable. Older binary `.vsd` and `.vss` files are refused: save them as `.vsdx` in Visio. Samples are [lucid-campus.csv](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/docs/samples/imports/lucid-campus.csv), [lucid-campus.json](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/docs/samples/imports/lucid-campus.json), and [visio-campus.vsdx](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/docs/samples/imports/visio-campus.vsdx).
+A diagram of about 200 nodes, or a hub of 50 leaf neighbors, offers **Default rank**, **Compact hub layout**, or **Radial hub layout** before the file is saved. Those choices appear only when the diagram is the hub and its leaves. On a hub that large, the note says Default rank is one long column and that Compact or Radial stays readable. Older binary `.vsd` and `.vss` files are refused: save them as `.vsdx` in Visio. Samples are [lucid-campus.csv](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/docs/samples/imports/lucid-campus.csv), [lucid-campus.json](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/docs/samples/imports/lucid-campus.json), and [visio-campus.vsdx](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/docs/samples/imports/visio-campus.vsdx).
 
 #### Name already taken
 
@@ -861,7 +912,7 @@ The name, note, and the time it was named live in the same `.meta` revision inde
 
 **Compare** in History shows what changed between two revisions, or between a revision and the current diagram. **Compare with baseline** starts from a named one.
 
-The compare window stays within the screen, about 90% of the window height, including when the window is not maximized. The title, From and To, and the Merged, Side by side, and Text choices stay put. The footer stays at the bottom of the comparison, under a divider. Export buttons are on the left, and **Back to history** and **Close** are on the right, in the same row. For a diagram whose two versions differ, **Escalate to change runbook** comes first on the right. On a narrow window the row wraps. **Back to history** returns to the revision list. **Close** closes Version history. Escape does that too. The comparison itself scrolls inside that frame. From, To, the picture, and the Save baseline Name and Note fields follow the app theme in dark, light, and the default theme.
+The compare window stays within the screen, about 90% of the window height, including when the window is not maximized. The title, From and To, and the Merged, Side by side, and Text choices stay put. The footer stays at the bottom of the comparison, under a divider. Export buttons are on the left, and **Back to history** and **Close** are on the right, in the same row. When the two versions differ, **Escalate to change runbook** comes first on the right, for a diagram, cable map, circuit inventory, rack elevation, or IP and VLAN plan. On a narrow window the row wraps. **Back to history** returns to the revision list. **Close** closes Version history. Escape does that too. The comparison itself scrolls inside that frame. From, To, the picture, and the Save baseline Name and Note fields follow the app theme in dark, light, and the default theme.
 
 | View | What you see |
 | --- | --- |
@@ -875,11 +926,11 @@ The compare window stays within the screen, about 90% of the window height, incl
 
 ### Escalate to change runbook
 
-A diagram comparison can become a [change runbook](#change-runbooks). **Escalate to change runbook** is in the compare footer for Mermaid diagrams only, and only when the two versions differ. Cable map, circuit inventory, and change runbook history do not have it.
+A comparison can become a [change runbook](#change-runbooks). **Escalate to change runbook** is in the compare footer of Version history for diagrams, cable maps, circuit inventories, rack elevations, and IP and VLAN plans, only when the two versions differ. Change runbook history does not have it. For a tool document, a change in formatting alone does not count: the button shows when a row or a document field changed.
 
-It opens the **New change runbook** dialog, the same one **Start a change runbook** uses. The file name starts as `<diagram name> change`, or the next free name in that folder, and the folder starts as the diagram's folder. Choose any folder there. **Cancel** returns to the diagram and writes nothing. **Create** writes the `.runbook.json` file and opens it in the runbook editor. If the diagram has unsaved edits, the editor asks before it leaves.
+It opens the **New change runbook** dialog, the same one **Start a change runbook** uses. The file name starts as `<document name> change`, or the next free name in that folder, and the folder starts as the document's folder. Choose any folder there. **Cancel** returns to the document and writes nothing. **Create** writes the `.runbook.json` file and opens it in the runbook editor. If a diagram has unsaved edits, the editor asks before it leaves. A tool editor saves its open edits first, the same way it does before any other page opens. If they cannot be saved, for example while the editor shows a conflict, it stays open and says to save or undo them first.
 
-Only the parts that describe the difference are filled in:
+Only the parts that describe the difference are filled in. For a diagram:
 
 | Field | Filled with |
 | --- | --- |
@@ -890,7 +941,20 @@ Only the parts that describe the difference are filled in:
 | Implementation plan summary | The change summary, then only the changed lines of the text diff, `-` for From and `+` for To, with line numbers |
 | Backout or rollback plan | Restore the From version from Version history |
 
-Steps get one **Implementation** step per change in the summary, up to 100, and one more that points at the plan for the rest. A diagram type with no node and edge diff gets one text step. Then a **Validation** step compares the diagram with the From version again, and the last step is a **Rollback** step to restore the previous diagram version. Each step targets the diagram path and starts as Not started. The runbook is a Normal change in Draft. Owners, dates, approvers, risk, and impact stay blank for you to fill in. The diagram and its history are not changed.
+Steps get one **Implementation** step per change in the summary, up to 100, and one more that points at the plan for the rest. A diagram type with no node and edge diff gets one text step.
+
+For a cable map, circuit inventory, rack elevation, or IP and VLAN plan, the short description is `Update <document name>`, and the description names the path, the two versions compared, and the change summary. The other fields come from the rows that were added, removed, or changed:
+
+| Tool | Configuration items | Implementation steps |
+| --- | --- | --- |
+| Cable map | Added, removed, and changed cables and fiber cables, as `label (ID)` | One per changed cable, fiber cable, strand, splice point, or splice |
+| Circuit inventory | Changed circuits, by circuit ID | One per changed circuit |
+| Rack elevation | Changed racks, devices, and PDUs, such as `Device core-sw-01` | One per changed rack, device, or PDU |
+| IP and VLAN plan | Changed subnets, VLANs, and hosts, such as `Subnet 10.0.0.0/24 (Users)` | One per changed subnet, VLAN, or host |
+
+A step reads **Add**, **Remove**, or **Change**, then the row, such as `Change device core-sw-01`. Its details list each field that changed, such as `Position (U): 40 → 38`, or the filled fields of an added or removed row. A change to the document itself, such as its name, tags, site or plan fields, hidden columns, or linked rack elevations, gets one step each, worded as the change summary words it. **In scope** has one line per kind of row, such as `Devices changed: core-sw-01`, then those document changes. The implementation plan lists every step with its details, then only the changed rows of the comparison, `-` for From and `+` for To. The step cap is the same: up to 100, and one more that points at the plan for the rest. Every changed row stays in Configuration items and in the plan.
+
+Then, for every kind of document, a **Validation** step compares the document with the From version again, and the last step is a **Rollback** step to restore the previous version. Each step targets the document path and starts as Not started. The runbook is a Normal change in Draft. Owners, dates, approvers, risk, and impact stay blank for you to fill in. The document and its history are not changed.
 
 ### Confirmations
 
@@ -931,7 +995,7 @@ The file you edit stays a plain `.mmd` file. Bookkeeping lives under the data di
 - `.meta/style-presets.json`: named style presets and the optional default for new diagrams. The values are copied into each diagram. The preset file is not a diagram.
 - `.meta/favorites.json`: bookmarks
 - `.meta/syntax-overrides.json`: notes on syntax-reference pages
-- `.templates/`: templates you saved with **Create as template**. The name starts with a dot, so the folder tree skips it.
+- `.templates/` — templates you saved with **Create as template**. The name starts with a dot, so the folder tree skips it.
 
 ## Titles, themes, and notes
 
@@ -959,7 +1023,7 @@ flowchart LR
 
 ### Diagram info
 
-**Diagram info** in the editor edits the title, description, notes, and tags, and sets the theme, look, layout, and font. On a flowchart it also sets **Hub layout**. **Compact grid** or **Radial rings** is stored as `nerdgram.hubLayout` in the file. A hub with many leaf neighbors then draws roughly square in the preview, in Present, and in SVG and PNG export. Unset, the rank layout is unchanged.
+**Diagram info** in the editor edits the title, description, notes, and tags, and sets the theme, look, layout, and font. On a flowchart it also sets **Hub layout**. **Compact grid** or **Radial rings** is stored as `nerdgram.hubLayout` in the file. A hub with many leaf neighbors then draws roughly square in the preview, in Present, and in SVG and PNG export. The grid and rings are spaced by the size of the drawn nodes, so no node sits on another and none is cut off at the edge. Unset, the rank layout is unchanged. The grid and rings apply only when the diagram is the hub and its leaves. A diagram with a subgraph, or with any other node, such as an uplink, keeps the rank layout, so nothing is drawn on top of the hub.
 
 The tag field is a combobox. As you type, it suggests tags already used in the workspace, up to about eight. A prefix match comes before a match later in the word, and a more-used tag comes before a rarer one. Matching ignores case, and the matching letters are underlined.
 
@@ -971,7 +1035,7 @@ Enter or a comma with nothing highlighted adds the text you typed. When that tex
 
 The editor header has the same theme, look, and layout controls on the preview toolbar. **Diagram info** itself is the header button, not a second button on that toolbar.
 
-The preview, dashboard thumbnails, and the editor's SVG, PNG, JPG, and PDF export use the theme in the file. If the file does not set one, they use **dark**. [Appearance](#appearance) changes the app around the diagram. It does not change this theme.
+The preview, dashboard thumbnails, and the editor's SVG, PNG, JPG, and PDF export use the theme in the file. If the file does not set one, they use **Classic dark**, the dark theme Mermaid 12 drew. Diagram info calls that choice **App default (classic dark)**. The preview toolbar shortens it to **App default**. When the toolbar is narrow, a long choice is cut short there; hover over the menu to see the full name. [Appearance](#appearance) changes the app around the diagram. It does not change this theme.
 
 ### Font family
 
@@ -983,7 +1047,13 @@ A file that already names one of the presets opens on that preset. Any other val
 
 ### Built-in values
 
-The built-in Mermaid themes are `default`, `neutral`, `dark`, `forest`, `base`, `neo`, `neo-dark`, `redux`, `redux-dark`, `redux-color`, and `redux-dark-color`. Looks are `classic`, `handDrawn`, and `neo`. Layouts are `dagre` and `elk`.
+NerdGram bundles Mermaid 13. Its built-in themes are `default`, `dark`, `auto`, `classic`, `classic-dark`, `neutral`, `forest`, `base`, `neo`, `neo-dark`, `redux`, `redux-dark`, `redux-color`, and `redux-dark-color`.
+
+- `default` and `dark` are Mermaid 13's new themes. `classic` and `classic-dark` are the themes Mermaid 12 called `default` and `dark`. A file that sets `theme: default` or `theme: dark` draws with the new look. Set `classic` or `classic-dark` to keep the old one.
+- `auto` follows the light or dark setting of the computer that draws the diagram.
+- Looks are `classic` and `handDrawn`. Mermaid 13 has no `neo` look. A file that still sets `look: neo` and no theme is drawn with the `neo-dark` theme, the Neo theme on NerdGram's dark default, and a warning suggests setting `theme: neo-dark` and removing the look. A theme in the file wins, and the warning names that theme. Applying a style preset saved on Mermaid 12 with `look: neo` writes `theme: neo-dark`, or the preset's own theme, and no look. The menu shows that value as **Neo (Mermaid 12)** until you change it.
+- Layouts are `layered` (Mermaid's default), `grid`, `tidy-tree`, `elk`, `elk.stress`, `elk.force`, `elk.mrtree`, and `elk.radial`. `tidy-tree` is for mindmaps. `dagre` still works and is shown as **Layered (dagre)**. The ELK options in Diagram info show for every `elk` layout.
+- Flowchart curves add `rounded`.
 
 ### Dashboard create row
 
@@ -997,7 +1067,7 @@ The Syntax Reference Library opens in its own tab and has no back button. Diagra
 
 If update status cannot be loaded, About still shows Version, Code name, and Engine, and a line that starts with Update status unavailable and gives the reason. **About** lists Version, with **latest** or **upgrade available** when a check confirms it, Code name when this release has one, Engine, Install, and Commit when the build has one.
 
-The line under the name describes a local Mermaid tool for network engineers. The copyright line includes ryanthomashuff.com. Engine is the Mermaid.js version bundled in this copy. The value reads **Mermaid** and that version, for example **Mermaid 12.3.0**, and the version is a link to the matching mermaid-js release. The row is left out when the build did not record a version. You cannot change the engine from About.
+The line under the name describes a local Mermaid tool for network engineers. The copyright line includes ryanthomashuff.com. Engine is the Mermaid.js version bundled in this copy. The value reads **Mermaid** and that version, for example **Mermaid 13.0.0**, and the version is a link to the matching mermaid-js release. The row is left out when the build did not record a version. You cannot change the engine from About.
 
 ### Choosing a file name
 
@@ -1021,7 +1091,7 @@ Description, notes, and tags live under `nerdgram:` because Mermaid has no field
 
 ### What a preset stores
 
-A style preset is a named copy of the style fields in Diagram info: theme, look, hand-drawn seed, layout, font family, theme variables, theme CSS, flowchart curve, ELK options (`mergeEdges` and node placement), and Gantt display. Title, description, notes, and tags stay on the diagram and are not part of a preset.
+A style preset is a named copy of the style fields in Diagram info: theme, look, hand-drawn seed, layout, font family, theme variables, flowchart curve, ELK options (`mergeEdges` and node placement), and Gantt display. Title, description, notes, and tags stay on the diagram and are not part of a preset.
 
 ### Apply and undo
 
@@ -1169,7 +1239,7 @@ Turn a warning off under **Check rules** on the settings page (`/settings#diagra
 | Unlabeled endpoints | A connection names a node that was never given a label. That is usually a typo. These are not that warning: a link to a subgraph id (`subgraph ID`, `subgraph ID["Label"]`, `subgraph "Title only"`, or a subgraph inside another); a flowchart that mostly uses bare ids, such as `A --> B`, including when one extra node has a label; a dotted `-.->` link. A case-only mismatch, such as `SouthBound` against `Southbound`, still warns, and the message names the closest id when there is one. |
 | Unused classes | A `classDef` is never applied with `class` or `:::`. `classDef default` is treated as used. |
 | Undefined classes | A `class` or `:::` name has no `classDef`. |
-| Front matter | The YAML header cannot be parsed, or a theme, look, layout, curve, ELK placement, title, description, or tag list is not one the file format accepts. |
+| Front matter | The YAML header cannot be parsed, or a theme, look, layout, curve, ELK placement, title, description, or tag list is not one the file format accepts. `look: neo` and a `themeCSS` value also warn, because Mermaid 13 no longer draws either. |
 | Broken diagram links | A `click` target that points at a workspace diagram (`nerdgram:`, `diagram:`, or a relative `.mmd` path) is missing, or the path leaves the workspace. Web links are not checked. |
 | Duplicate classes | The same class name is defined again with a different label. Repeating `class Animal` to add members is left alone. |
 | Undeclared classes | A class diagram relationship names a class that was never declared with `class` or a member line. A diagram that only uses relationships, with no `class` statement and no member line, is left alone. |
@@ -1179,21 +1249,22 @@ Turn a warning off under **Check rules** on the settings page (`/settings#diagra
 | Invalid dates | A Gantt date does not match the diagram's `dateFormat`, or is not a real calendar date. Durations such as `3d`, and `excludes weekends`, are left alone. A `dateFormat` this check does not understand is left alone. |
 | Duplicate siblings | A mindmap repeats a label under the same parent, or a timeline repeats an event in one period. The same label under a different parent, or the same event in a different period, is left alone. |
 | Empty nodes | A mindmap node or a timeline event has no text. An icon line (`::icon(...)`) is not a node. |
-| Missing linked documents | An IP plan, cable map, or circuit inventory that the diagram links is not in the library, or the path is not that kind of document. See [Linked-data checks](#linked-data-checks). |
+| Missing linked documents | An IP plan, cable map, circuit inventory, or rack elevation that the diagram links is not in the library, or the path is not that kind of document. See [Linked-data checks](#linked-data-checks). |
 | Unknown cables | A link carries a `cable:` tag that no linked cable map defines. |
 | Unknown circuits | A link carries a `circuit:` tag that no linked circuit inventory defines. |
 | Circuit terms | A tagged circuit's term ends within its inventory's warning window (90 days), or has ended. A disconnected circuit is left alone. |
+| Unknown devices | A node carries a `device:` tag that no linked rack elevation lists. |
 | Unknown VLANs | A `vlan:` tag names a VLAN that no linked IP plan defines. |
 | Unknown subnets | A `subnet:` tag names a prefix that no linked IP plan defines. |
 
 ### Linked-data checks
 
-A diagram that links an [IP and VLAN plan](#link-a-diagram-to-an-ip-plan), a [cable map](#link-a-diagram-to-a-cable-map), or a [circuit inventory](#link-a-diagram-to-a-circuit-inventory) is checked against those documents, the same checks the [linked data panel](#linked-data-panel) shows. They are the last six rows of the table above. Each one is a warning on the line that carries the value: the tag line for a tag, and the front matter line for a linked file. They never block a save.
+A diagram that links an [IP and VLAN plan](#link-a-diagram-to-an-ip-plan), a [cable map](#link-a-diagram-to-a-cable-map), a [circuit inventory](#link-a-diagram-to-a-circuit-inventory), or a [rack elevation](#link-a-diagram-to-a-rack-elevation) is checked against those documents, the same checks the [linked data panel](#linked-data-panel) shows. They are the last seven rows of the table above. Each one is a warning on the line that carries the value: the tag line for a tag, and the front matter line for a linked file. They never block a save.
 
 - **Diagram health**, its sidebar badge, and the dashboard card badges count them, so a diagram nobody opens still shows an expired circuit or a cable that was taken out of the map.
 - In the editor they are rows in the problems list under the code, as well as checks in the linked data panel. [Mute warnings](#mute-warnings) mutes them with the diagram's other warnings. They have no gutter mark in the code.
 - `nerdgram lint` through a server, `GET /api/v1/lint`, `POST /api/v1/lint`, `POST /api/lint`, and the MCP `nerdgram_lint` tool report them. A `.mmd` file on disk that `nerdgram lint` checks without a server has no library to read, so it skips them.
-- A diagram that links nothing gets none of them, even when it has `vlan:`, `subnet:`, `cable:`, or `circuit:` tags.
+- A diagram that links nothing gets none of them, even when it has `vlan:`, `subnet:`, `cable:`, `circuit:`, or `device:` tags.
 - Unknown IDs and values are only reported once every linked document of that kind has been read. A linked file that cannot be read for another reason, such as a permission error, holds those checks back rather than calling every ID unknown.
 - The **Check rules** switches turn each rule off in this browser's editor, like any other rule.
 
@@ -1213,7 +1284,7 @@ One unreadable diagram does not stop the server, the dashboard, search, sync, or
 
 ## Who's editing
 
-**Who's editing** is in the sidebar. It lists every diagram and cable map that is open in this library. Each row names the file, the instance, when the lock was taken, and whether the lock looks stale. A row for this computer uses that instance's name, the same as every other row, and the current tab is not marked. A cable map opens in Cable map. On one computer the list is that copy's open edits. When several instances share the library, the same list shows the other instances too. It reads the lock files that are already there. It does not take a lock, break a lock, or add accounts. The page refreshes when you open it and about every 15 seconds. Closing the editor removes that row.
+**Who's editing** is in the sidebar. It lists every diagram and cable map that is open in this library. Each row names the file, the instance, that instance's release, when the lock was taken, and whether the lock looks stale. A lock written by 3.2.10 or earlier has no release and shows **Older release**. Every install on a shared folder must run the same release. See [Upgrade a shared data folder](Upgrading#upgrade-a-shared-data-folder). A row for this computer uses that instance's name, the same as every other row, and the current tab is not marked. A cable map opens in Cable map. On one computer the list is that copy's open edits. When several instances share the library, the same list shows the other instances too. It reads the lock files that are already there. It does not take a lock, break a lock, or add accounts. The page refreshes when you open it and about every 15 seconds. Closing the editor removes that row.
 
 ## Config explorer
 
@@ -1241,6 +1312,24 @@ NerdGram draws the paste as a collapsible map. Interfaces, routing, ACLs, route 
 **References** on the same page switches the map from the stanza tree to a policy reference tree. **Uses** shows what an interface, neighbor, or protocol uses, and what those objects use in turn. **Used by** shows the other direction. A missing object is named and not defined. An orphaned object is defined and never used. `class-default` and route targets are left out of those lists. IOS and NX-OS follow ACLs, route maps, prefix lists, communities, peer groups, service policies, NAT, SNMP, and VRFs, including `vrf member` and `vrf forwarding`.
 
 EOS adds `vrf instance`, `peer group`, management access groups, interface NAT, VLAN ranges, and route maps on BGP and IS-IS. Junos follows policy statements, prefix lists, firewall filters, and import or export on BGP, OSPF, OSPFv3, and IS-IS. The paste is still not saved.
+
+### Check against an IP plan
+
+**Check against IP plan**, after **References**, compares the paste with one [IP and VLAN plan](#ip-and-vlan-plans) in the library. The first time, it opens the same plan list as **Add from IP plan**: type to find a plan, use the arrow keys, and choose **Check**. With one plan in the library, that plan is checked without asking. **Change plan** picks another. The plan is only read, and it is read again when the window regains focus, so an edit made in another tab is checked. The comparison runs in this page. The configuration is not sent to the server.
+
+The check reads interface addresses written as `ip address 10.1.1.1 255.255.255.0` or `ip address 10.1.1.1/24`, VRFs from `vrf forwarding`, `ip vrf forwarding`, `vrf member`, and EOS `vrf NAME`, and VLANs from `vlan` stanzas and their `name`, `switchport access vlan`, `switchport trunk native vlan`, `switchport trunk allowed vlan` (with `add`), and `interface VlanN`. Junos reads `family inet` and `family inet6` unit addresses as `ge-0/0/0.0`, `vlans` with `vlan-id` and `l3-interface`, VLAN `members` by name, ID, or range, `native-vlan-id`, and the interfaces of each `routing-instances` entry, in braces or `set` form. Secondary addresses are skipped.
+
+It lists:
+
+- an interface address in no subnet of the plan
+- a prefix length that differs from the plan subnet's
+- an SVI or IRB address that is not the plan subnet's gateway, when the plan names one
+- a subnet in a different VRF from the plan, where a VRF named `default` or `global` is the global table
+- an address used on two interfaces in the same VRF
+- a VLAN that is not in the plan: defined, an access or native VLAN, an SVI, or allowed on a trunk
+- a VLAN name that differs from the plan, with case ignored
+
+VLAN 1 and VLANs 1002 to 1005 are not listed when the plan leaves them out. A trunk range of 256 VLANs or more, such as `1-4094`, means every VLAN and is not listed one by one. Each finding shows its line. **Line N** selects that line in the **Configuration** box. If the paste changed after the check read it, choose **Show map** first. **Open in IP plan** opens the plan on its **Subnets** or **VLANs** tab. A finding names interfaces, addresses, VLANs, and VRFs only, so no other configuration text, such as a secret, is shown.
 
 ### Masking rules
 
@@ -1318,6 +1407,7 @@ The view tabs are a tab list: arrow keys move between them, and the view is a ta
 
 - **Picture.** Tubes and strands are drawn in TIA-598 colors: blue, orange, green, brown, slate, white, red, black, yellow, violet, rose, and aqua. Strands 13 to 24 in a tube carry a black tracer, and black carries a yellow one. Each strand is numbered. A solid ring is lit, a dashed ring is reserved, a dotted ring is spare, and a cross is damaged. A diamond marks a strand assigned to a circuit. The fiber colors are a fixed standard palette. Lines and labels use the theme.
 - **Strand table.** Strand, tube color, fiber color, status (lit, dark, spare, reserved, or damaged), circuit, service, A end, Z end, wavelength, loss in dB, and notes. **Patched as** lists schedule rows that use the strand. **Spliced at** lists the splice points that join it. **Bulk edit** sets status, circuit, service, or wavelength on the selected strands.
+- **Circuits.** The Circuit cell and **Bulk edit** suggest the circuit IDs from every [circuit inventory](#circuit-inventories) in the library. You can still type any text, and a circuit that no inventory lists yet still saves. A strand whose circuit an inventory lists shows **Open in circuit inventory** under the cell. When the same ID is in more than one inventory, the link opens the first by path. The list is read when the tab opens and again when the window regains focus.
 - **Trace.** **Trace** on a strand follows it through every splice, from the A end to the Z end, with each splice's loss and the total.
 - **Delete fiber cable** asks first. It removes the cable's strand details and splices. Schedule rows that name it stay.
 
@@ -1328,9 +1418,29 @@ The view tabs are a tab list: arrow keys move between them, and the view is a ta
 - **Splice diagram** draws the splices by cable pair. Express splices are dashed.
 - **Delete splice point** asks first and removes its splices.
 
-Both tabs list warnings below the table: an unknown splice point or cable, a strand past a cable's count, a strand spliced to itself, a strand spliced more than twice, and a strand spliced twice in one splice point. Save is still allowed.
+Both tabs list warnings below the table: an unknown splice point or cable, a strand past a cable's count, a strand spliced to itself, a strand spliced more than twice, and a strand spliced twice in one splice point. **Fiber strands** also warns about a strand whose circuit is not in any circuit inventory, such as **Strand 2 of FDR-1 carries LOCAL-9, which is not in any circuit inventory.** IDs match with case and outer spaces ignored. That check is off while the library has no circuit inventory. Save is still allowed.
 
 On these tabs, **Export** writes the strand report or the splice report. CSV has one row per strand or splice. SVG, PNG, JPG, and transparent PNG draw the chosen cable or splice point. The PDF has one page per fiber cable or splice point, then the report table. **Print** uses the same pages. **Share** adds each picture and both reports after the schedule. **Present** shows the picture in the app theme. Library search matches fiber cable labels, splice point labels, and strand circuits and services. **History** lists added, removed, and changed strands, splice points, and splices.
+
+### Check a schedule against rack elevations
+
+**Rack elevations**, in the schedule toolbar after **Columns**, links the map to `.racks.json` files in the library, up to 50. The button shows the count, such as **Rack elevations (2)**. Linking only reads those files. Neither the map nor the rack elevation is changed by the check. Once a rack elevation is linked, the schedule warns about:
+
+- a rack at the A end or Z end that no linked rack elevation lists, such as **C-2: rack R9 at the A end is not in the linked rack elevations.**
+- an RU where the linked rack has no device or patch panel, such as **C-2: R1 U20 at the Z end has no device or patch panel in the linked rack elevations.**
+- a linked file that cannot be read, such as **Linked rack elevation Racks/Hall.racks.json could not be read.**
+
+Racks match by name, with case ignored. Building, floor, and room narrow the match only when both the cable end and the rack elevation fill them in. An RU can be written `12`, `U12`, or `RU 12`. A device covers every unit of its height, and a rack numbered top to bottom is read by its own rail labels. An end with no rack is not checked, and an end with a rack and no RU checks the rack only. The warnings sit with the schedule's own and never block a save.
+
+Renaming or moving a linked rack elevation, or a folder that holds one, asks first, as a renamed diagram link target does, then rewrites the link in each cable map, the same way it does for [IP and VLAN plans](#hosts). A map with no rack links is saved exactly as before. The `/api/v1/cablemaps` routes and the MCP document tools read and write `rackElevations` with the rest of the document, and `GET /api/v1/cablemaps/check` adds the rack warnings. See [Tool documents](Automation-API#tool-documents).
+
+### Where a cable map is used
+
+**Where used**, after the view tabs, opens a panel above the current view. It lists the diagrams that link this map, each Cable ID with the diagrams whose nodes or links carry it in a `cable:` tag, and each diagram's tagged elements. A fiber trunk's label counts as a Cable ID. A diagram that links the map but tags none of its IDs is listed under **Linked, no tagged elements**. A diagram links a map with **Add from cable map**, described in [Link a diagram to a cable map](#link-a-diagram-to-a-cable-map). The panel reloads when the map opens, after each save, and with **Refresh**. It changes nothing. **Change runbooks**, at the end, lists the change runbooks with a step whose **Target or CI** names this map, with each step as the steps table numbers it, such as **Rollback 2**, and its task, and **Open in runbook**. See [Steps](#steps).
+
+Changing a Cable ID or a trunk label that a diagram uses opens a dialog that lists those diagrams. A typed ID waits in its cell until you leave the cell. **Update diagrams** saves the map, then rewrites the matching `cable:` tags in each one. The old ID matches with case ignored. A diagram that someone is editing, or that changed since it was read, is skipped and named in the message that follows. **Change only this document** leaves the diagrams as they are, and the linked-data checks then report the old tag as not in a linked map. **Cancel** keeps the old ID. A blank ID, a change of case alone, and a deleted row do not ask: a deleted row is not a rename, and the [linked-data checks](#linked-data-checks) report its tags.
+
+Renaming or moving a map rewrites `nerdgram.cableMaps` in each diagram that links it, after the same confirmation as a renamed link target.
 
 ### Export
 
@@ -1344,7 +1454,7 @@ A saved map is compact JSON, up to 8 MB. The editor says when a map is close to 
 
 ### History
 
-**History** lists earlier saves of the open cable map. The pager is the same one diagram History uses: 5 per page, with 5, 10, 20, and All, First, Previous, Next, and Last, and the same page status, scroll, and focus behavior. Each row has the time and the instance name, the same way a diagram revision does. Preview shows the saved JSON with line breaks. **Diff** compares every schedule column, including rack, notes, and status. The views are **Merged**, **Side by side**, and **Text**, the same three a diagram compare offers. Merged is one read-only schedule: added, removed, changed, and unchanged rows use the legend colours, and a changed cell is marked. Name, tags, and trunk changes sit above that schedule. **Change Summary** lists the words, and **Copy** puts those lines on the clipboard. A tags-only edit is listed in Change Summary as added, removed, or changed tags, without a zero schedule count, and those lines are highlighted in Text and Side by side. The tag row is not numbered as a schedule row. Clearing the last tag says no tags. A change to the name, the label pattern, or a trunk is listed in Change Summary and marked in the Text view too. Side by side highlights the lines that changed, including a repeated line on the copy that changed. Side by side shows each version as JSON. Picture export and Present stay on diagrams. Rename and move take the history with the file. A duplicate starts with no history, the same way a copied diagram does. **Restore** writes that revision back through the lock. The copy you had open becomes the newest revision, so it is not discarded. Autosave and **Save** both store the previous bytes. History lives in `.meta/versions`, so two installs that share one data folder (Mode B) see the same history. GitHub sync skips `.meta` for cable maps the same way it skips diagram history.
+**History** lists earlier saves of the open cable map. The pager is the same one diagram History uses: 5 per page, with 5, 10, 20, and All, First, Previous, Next, and Last, and the same page status, scroll, and focus behavior. Each row has the time and the instance name, the same way a diagram revision does. Preview shows the saved JSON with line breaks. **Diff** compares every schedule column, including rack, notes, and status. The views are **Merged**, **Side by side**, and **Text**, the same three a diagram compare offers. Merged is one read-only schedule: added, removed, changed, and unchanged rows use the legend colours, and a changed cell is marked. Name, tags, and trunk changes sit above that schedule. **Change Summary** lists the words, and **Copy** puts those lines on the clipboard. A tags-only edit is listed in Change Summary as added, removed, or changed tags, without a zero schedule count, and those lines are highlighted in Text and Side by side. The tag row is not numbered as a schedule row. Clearing the last tag says no tags. A change to the name, the label pattern, or a trunk is listed in Change Summary and marked in the Text view too. Side by side highlights the lines that changed, including a repeated line on the copy that changed. Side by side shows each version as JSON. Picture export and Present stay on diagrams. When the two versions differ, [Escalate to change runbook](#escalate-to-change-runbook) drafts a runbook with one step per changed cable, fiber cable, strand, splice point, or splice. Rename and move take the history with the file. A duplicate starts with no history, the same way a copied diagram does. **Restore** writes that revision back through the lock. The copy you had open becomes the newest revision, so it is not discarded. Autosave and **Save** both store the previous bytes. History lives in `.meta/versions`, so two installs that share one data folder (Mode B) see the same history. GitHub sync skips `.meta` for cable maps the same way it skips diagram history.
 
 ### Tags
 
@@ -1390,7 +1500,17 @@ The grid has **Add row**, **Copy** (the visible rows with a header row, ready to
 
 Warnings sit under the grid. Nothing blocks a save. They name a row with no circuit ID, a circuit ID on more than one row, a date that is not `YYYY-MM-DD`, a contract end before its start, a contract that has ended, and a contract that ends within 90 days. A disconnected circuit is not warned about its contract.
 
-Saving works the same way as a cable map: a new inventory is written to disk right away, the editor saves about 500 ms after a change, a cell is kept until you leave it or press Enter, and the lock, the read-only state, **Take over**, and the conflict dialog behave the same. **History** lists earlier saves, and **Compare** shows **Side by side** and **Text** with a change summary. **Present** (F5) shows the grid read-only, with the totals line, zoom, Fit, and Title. A saved inventory is up to 8 MB and up to 20,000 circuits.
+Saving works the same way as a cable map: a new inventory is written to disk right away, the editor saves about 500 ms after a change, a cell is kept until you leave it or press Enter, and the lock, the read-only state, **Take over**, and the conflict dialog behave the same. **History** lists earlier saves, and **Compare** shows **Side by side** and **Text** with a change summary. When the two versions differ, [Escalate to change runbook](#escalate-to-change-runbook) drafts a runbook with one step per changed circuit. **Present** (F5) shows the grid read-only, with the totals line, zoom, Fit, and Title. A saved inventory is up to 8 MB and up to 20,000 circuits.
+
+### Where a circuit inventory is used
+
+**Where used**, before **Present**, opens a panel above the grid. It lists the diagrams that link this inventory, each circuit ID with the diagrams whose nodes or links carry it in a `circuit:` tag, and each diagram's tagged elements. A diagram links an inventory with **Add from circuit inventory**, described in [Link a diagram to a circuit inventory](#link-a-diagram-to-a-circuit-inventory). The panel reloads when the inventory opens, after each save, and with **Refresh**. It changes nothing. **Change runbooks**, at the end, lists the change runbooks with a step whose **Target or CI** names this inventory, with each step as the steps table numbers it, such as **Rollback 2**, and its task, and **Open in runbook**. See [Steps](#steps).
+
+**Fiber strands**, at the end of the panel, lists the strands in every cable map in the library whose Circuit is one of this inventory's circuit IDs, with case ignored: the circuit ID, cable map, fiber cable, strand, and status. **Open in cable map** opens that map on the **Fiber strands** tab with that fiber cable chosen. A cable map that cannot be read is skipped. When no strand carries one of its circuits, the section says how to set one. A circuit ID change does not rewrite strand circuits.
+
+Changing a circuit ID that a diagram uses opens the same dialog as a cable map: **Update diagrams** saves the inventory, then rewrites the matching `circuit:` tags, skipping and naming a diagram that someone is editing or that changed since it was read. **Change only this document** leaves the diagrams as they are. A blank ID, a change of case alone, and a deleted row do not ask.
+
+Renaming or moving an inventory rewrites `nerdgram.circuitInventories` in each diagram that links it, after the same confirmation as a renamed link target.
 
 ### Import a circuit table
 
@@ -1432,7 +1552,7 @@ Saved circuit templates are `<data>/.templates/circuits/<id>.json`, next to the 
 
 ### Change runbook screen
 
-The screen works the same way as the cable map and circuit inventory start screens. It offers **Start a change runbook**, **Import CSV**, and the runbooks already in the library. Search matches the file name, the path, tags, the change number, step tasks, and targets. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a short preview with the name, the change number, type, and state, the step count, and the first few tasks, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to folder**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd`, `.cablemap.json`, or `.circuits.json` is refused. An empty library says to start one, import a step table, or browse templates, and **templates** opens the Change runbooks section of the gallery. A diagram's Version history can also start one from a comparison. See [Escalate to change runbook](#escalate-to-change-runbook).
+The screen works the same way as the cable map and circuit inventory start screens. It offers **Start a change runbook**, **Import CSV**, and the runbooks already in the library. Search matches the file name, the path, tags, the change number, step tasks, and targets. **Names only** limits that search to the file name and path. **Grid** and **List**, **Auto-refresh**, **Filter by tag**, the collapsible tag sections with **Expand all** and **Collapse all**, and **Untagged** last all behave as they do for cable maps. Each card has a short preview with the name, the change number, type, and state, the step count, and the first few tasks, then **Bookmark**, **Present**, **Share**, **Rename**, **Move to folder**, **Duplicate**, and **Delete**. Rename, move, and trash show a toast with **Undo**. A card can be dragged onto a folder in the left pane. A rename that types `.mmd`, `.cablemap.json`, or `.circuits.json` is refused. An empty library says to start one, import a step table, or browse templates, and **templates** opens the Change runbooks section of the gallery. Version history for a diagram, cable map, circuit inventory, rack elevation, or IP and VLAN plan can also start one from a comparison. See [Escalate to change runbook](#escalate-to-change-runbook).
 
 On the dashboard, runbooks have their own collapsible **Change runbooks** section after **Circuit inventories**, with the same cards, grid and list toggle, and page size choice. Dashboard search lists matching runbooks under that heading, and the card shows the change number, task, target, tag, or name that matched. **Select** includes runbooks, so they can be moved, tagged, or trashed with the other documents, with **Undo**. A folder card and the sidebar count runbooks (`2 diagrams · 1 change runbook`). Trash has a **Change runbooks** filter, and a restore keeps the `.runbook.json` extension. Recent, Bookmarks, and Who's editing open a runbook in the runbook editor.
 
@@ -1455,6 +1575,8 @@ Every value is plain text, so nothing you type is rejected. Long fields are mult
 ### Steps
 
 **Steps** is a grid with these columns: Phase, Task, Details or commands, Target or CI, Owner, Expected result, Duration (min), Planned time, Status, Actual result, and Notes. A new runbook hides Planned time and Actual result. **Columns** shows or hides any of them. The first column numbers the steps within each phase, so the third rollback step is **Rollback 3**. Phase suggests Pre-check, Implementation, Validation, Rollback, Communication, and Post-implementation. Status suggests Not started, In progress, Done, Failed, and Skipped, and the status cell is colored by its value. Details, Expected result, Actual result, and Notes are multi-line. Enter adds a line there, and Ctrl+Enter (Cmd+Enter on a Mac) keeps the cell.
+
+**Target or CI** is free text: a hostname, a CI number, or a library path. Typing in it suggests the targets this runbook already uses, then the library's diagrams, cable maps, circuit inventories, rack elevations, and IP and VLAN plans. When a target is the path of one of those documents, with case ignored, the cell shows **Open**, which opens it in its editor. A path to a document that is not in the library, an absolute path, and a path with `..` stay free text. The editor reads the library list when it opens and when the window regains focus. A cable map, circuit inventory, rack elevation, or IP and VLAN plan lists the runbooks that target it under **Where used**. Renaming or moving a document, or a folder that holds it, rewrites the step targets that name it, after the same confirmation as a renamed link target. A runbook that someone is editing is skipped and named.
 
 The grid has **Add row**, **Copy** (the visible rows with a header row, ready to paste into a spreadsheet), **Duplicate**, **Delete**, **Move up**, **Move down**, **Fill down**, **Bulk edit**, **Columns**, **Filter**, and **Group** by phase, owner, status, or target. **Move up** and **Move down** keep the order of the procedure, so they are off while a filter or grouping is on. A new row takes the phase of the last row. Arrow keys move between cells, and a spreadsheet paste fills the visible rows from the active cell and adds rows for the rest. **Bulk edit** sets the status, phase, owner, target, duration, or planned time on the selected rows. A field left blank keeps what each row has.
 
@@ -1531,6 +1653,15 @@ Under the Power grid, **Space and power by rack** lists each rack's units used a
 
 Warnings sit under the grids and the elevation. Nothing blocks a save. They name a rack with no name or listed twice, a device with no rack, a rack that is not in the Racks grid, a missing or bad position or height, a device that runs past the top of its rack, two devices that share a unit, a PSU on a PDU that is not in its rack, an outlet past the PDU's outlet count or already in use, a device that draws power with no PDU connection, a PDU over 80% of its rating, a feed that cannot carry the load on failover, and a rack over its power budget or max weight.
 
+#### Management addresses and IP plans
+
+The Devices warnings also check each device's **Management address** against every IP and VLAN plan that links this rack elevation with its **Rack elevations** button. The rack elevation finds those plans through their links. It keeps no list of its own. Each warning has **Open in IP plan**:
+
+- an address in no subnet of the plan, in any VRF, such as **lab-sw-3: management address 192.0.2.50 is in no subnet of IP plan Lab plan.**
+- an address that a host row for another device already uses, such as **lab-sw-2: management address 10.40.0.12 is used by core-1 in IP plan Lab plan.** A host row with no device is not counted.
+
+The plans are read when the rack elevation opens and again when the window regains focus, so a plan edited in another tab is seen. Edits to the Devices grid are checked as you type. Neither document is changed. A rack elevation that no plan links shows none of these warnings. In the plan, the matching check is under [Hosts](#hosts).
+
 ### Elevation
 
 **Elevation** draws each row of racks side by side, as you would see them standing in the cold aisle. Each rack has its rails, a unit number on both sides of every unit, and each device drawn at its units and height, colored by role, with its name, model, and units. Patch panels show ports, cable managers show their fingers, and empty units stay open so free space is easy to see. A Planned or Staged device has a dashed outline, a Failed device has a red status light, and two devices that share a unit are outlined in red. Under each rack are its units used, power by feed, and weight.
@@ -1541,7 +1672,7 @@ Warnings sit under the grids and the elevation. Nothing blocks a save. They name
 
 The open rack elevation uses the same full-bleed editor as a cable map: the folder breadcrumb, the status pill, **Back to rack elevation**, **More** (Create as template, History, and Bookmark), and **Export**. The breadcrumb file name renames the file and keeps the edit lock. Tags use the same tag box as diagrams and cable maps.
 
-Saving works the same way as a cable map: a new rack elevation is written to disk right away, the editor saves about 500 ms after a change, a cell is kept until you leave it or press Enter, and the lock, the read-only state, **Take over**, and the conflict dialog behave the same. **History** lists earlier saves, and **Compare** shows **Side by side** and **Text** with a change summary. **Present** (F5) shows the elevation read-only, with zoom, Fit, and Title, and the bar switches to the site and each grid. A saved rack elevation is up to 8 MB, 2,000 racks, 20,000 devices, and 5,000 PDUs.
+Saving works the same way as a cable map: a new rack elevation is written to disk right away, the editor saves about 500 ms after a change, a cell is kept until you leave it or press Enter, and the lock, the read-only state, **Take over**, and the conflict dialog behave the same. **History** lists earlier saves, and **Compare** shows **Side by side** and **Text** with a change summary. When the two versions differ, [Escalate to change runbook](#escalate-to-change-runbook) drafts a runbook with one step per changed rack, device, or PDU. **Present** (F5) shows the elevation read-only, with zoom, Fit, and Title, and the bar switches to the site and each grid. A saved rack elevation is up to 8 MB, 2,000 racks, 20,000 devices, and 5,000 PDUs.
 
 ### Import a rack table
 
@@ -1562,6 +1693,14 @@ Saving works the same way as a cable map: a new rack elevation is written to dis
 The Template gallery has a **Rack elevations** section after **Change runbooks**. It ships five starters: Branch network rack, Core network pair, Compute row, Colocation cage, and MDF and IDF closets. Each one has racks, devices at their units, A and B PDUs, and power connections, and opens with no warnings. Every name and address in them is synthetic.
 
 **Use template**, **Create as template**, and the **User created** cards work the same way as [circuit templates](#circuit-templates). The command palette lists each one as **New rack elevation from template:**. Saved rack elevation templates are `<data>/.templates/racks/<id>.json`. `GET` and `POST /api/racks-templates`, `GET` and `DELETE /api/racks-templates/:id`, and `POST /api/racks-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes. `GET /api/v1/racks/templates` lists the built-in and saved templates, and `POST /api/v1/racks` with a `template` id creates a file from one. See [Tool documents](Automation-API#tool-documents).
+
+### Diagrams that link a rack elevation
+
+A diagram links a rack elevation with **Add from rack elevation**, and tags its nodes with device names. See [Link a diagram to a rack elevation](#link-a-diagram-to-a-rack-elevation). Renaming or moving an elevation rewrites `nerdgram.rackElevations` in each diagram that links it, after the same confirmation as a renamed link target. The elevation itself is not changed by a link or a tag.
+
+### Cable maps that link a rack elevation
+
+**Where used**, after the view tabs, opens a panel above the current view. It lists the cable maps that link this rack elevation with **Rack elevations** on their Schedule tab, each with **Open in cable map**. Under **Patch panels**, each device whose role is **Patch panel** shows its rack, its RU, how many distinct ports the linked cable maps land on it, those ports, and each map with its own count. A cable end lands on a panel when it names the same rack and either the panel's name or an RU the panel covers. Ports compare with case ignored. A cable map that does not link this rack elevation is not counted. **Refresh** reads the library again. With no link, the panel explains how to add one. See [Check a schedule against rack elevations](#check-a-schedule-against-rack-elevations). **Change runbooks**, at the end, lists the change runbooks with a step whose **Target or CI** names this rack elevation, with each step as the steps table numbers it, such as **Rollback 2**, and its task, and **Open in runbook**. See [Steps](#steps).
 
 ## IP and VLAN plans
 
@@ -1644,6 +1783,7 @@ The checks never block a save. **Overview** adds a **Hosts** total. When the pla
 - the device check and the Device suggestions use its device names
 - **Rack** shows **Open rack**
 - **Add from rack devices** adds one host per device **Management address** that the table does not list yet, with the device name, the **Management** role, the `Mgmt` interface, and **Active** when the device is Active, or **Planned** otherwise
+- a host whose device has a different **Management address** in a linked rack elevation is flagged, such as **10.40.0.21: device lab-sw-1 has management address 10.40.0.11 in a linked rack elevation.** A device with several host rows passes when any of them holds that address. Otherwise the warning is on its management rows (role **Management**, or an interface named `Mgmt` or `Management`), or on its first row when it has none. Addresses compare with any `/len` ignored, in any VRF
 
 Renaming or moving a linked rack elevation, or a folder that holds one, asks first, as a renamed diagram link target does, then rewrites the link in each plan.
 
@@ -1712,7 +1852,7 @@ The same text is `GET /api/v1/ipplans/config` in the [automation API](Automation
 
 ### Where is this used?
 
-**Where used** lists the diagrams that link this plan, each VLAN and subnet with the diagrams whose nodes or links carry it, and each diagram's tagged elements. A diagram links a plan with **Add from IP plan**, described in [Link a diagram to an IP plan](#link-a-diagram-to-an-ip-plan). The tab reloads when the plan opens, after each save, and with **Refresh**.
+**Where used** lists the diagrams that link this plan, each VLAN and subnet with the diagrams whose nodes or links carry it, and each diagram's tagged elements. A diagram links a plan with **Add from IP plan**, described in [Link a diagram to an IP plan](#link-a-diagram-to-an-ip-plan). The tab reloads when the plan opens, after each save, and with **Refresh**. **Change runbooks**, at the end, lists the change runbooks with a step whose **Target or CI** names this plan, with each step as the steps table numbers it, such as **Rollback 2**, and its task, and **Open in runbook**. See [Steps](#steps).
 
 Changing a VLAN ID or a prefix that a diagram uses opens a dialog that lists those diagrams. **Update diagrams** saves the plan, then rewrites the matching `vlan:` and `subnet:` tags in each one. A diagram that someone is editing, or that changed since it was read, is skipped and named. **Change plan only** leaves the diagrams as they are, and the diagram's layer picker then lists the old value as not in a linked plan.
 
@@ -1720,7 +1860,7 @@ Renaming or moving a plan rewrites `nerdgram.ipPlans` in each diagram that links
 
 ### IP and VLAN plan editor
 
-The open plan uses the same full-bleed editor as the other tools: the folder breadcrumb, the status pill, **Back to IP and VLAN plan**, **More** (Create as template, History, and Bookmark), and **Export**. Saving, the lock, **Take over**, the conflict dialog, **History**, and **Compare** behave the same way. **Present** (F5) shows the plan read-only. A saved plan is up to 8 MB.
+The open plan uses the same full-bleed editor as the other tools: the folder breadcrumb, the status pill, **Back to IP and VLAN plan**, **More** (Create as template, History, and Bookmark), and **Export**. Saving, the lock, **Take over**, the conflict dialog, **History**, and **Compare** behave the same way. When the two versions differ, [Escalate to change runbook](#escalate-to-change-runbook) drafts a runbook with one step per changed subnet, VLAN, or host. **Present** (F5) shows the plan read-only. A saved plan is up to 8 MB.
 
 ### Import a subnet table
 
@@ -1767,6 +1907,16 @@ The line between the diagram and the details panel drags, the same way the sideb
 **Back to diagram** returns to the editor. When that editor tab is still open, this tab closes and the editor is focused, so you do not get a second editor or the note that the diagram is open in another window. When the editor tab is gone, or this address was opened on its own, **Back to diagram** opens the editor in this tab and the tab stays open. If the browser will not close the tab, it opens the editor here instead. The same control stays available in presentation. **Full screen** and the `F` key fill the window with the diagram, and Escape leaves it. **Presentation** is that same split with the toolbar hidden.
 
 The divider, the scrolling, the zoom, and the selection stay as they were. **Exit presentation** puts the toolbar back. **Back to diagram** stays in the corner. **Auto-rotate** is off until you turn it on. Colors come from the app theme and follow Light, Dark, and Match system.
+
+### Lenses in the topology view
+
+When the diagram has layers on and at least one tag line, a **Lens** row sits under the toolbar. It has the same lens buttons and **View** picker as the [editor preview](#lenses-and-the-layer-picker). With no tag lines, or with layers off, the row is not shown and every device and link is drawn as before. A CDP or LLDP diagram generated with [Tag for lenses](Generate-from-Data#tag-for-lenses) has `l1`, `l2`, and `l3` tags and layers on, so the row is there from the start. Without that option, the row appears once you tag nodes or links, in the [inspector](#inspector) or with `nerdgram tags`.
+
+Choosing a lens or a finer view dims the devices and links outside it, in 3-D and in 2-D, and in 2-D with WebGL off. The layout does not move and nothing is hidden. A dimmed link has no pulse. The hint after the buttons says how many devices are in the view, such as **2 of 4 devices**.
+
+A device matches the diagram node whose label is its name, or else the node whose ID is its name. Parallel links between two devices pair up, in order, with the diagram's links between those two nodes. A device the diagram does not draw, or a link between devices it does not join, is dimmed by any lens but **Everything**.
+
+The topology view reads and stores the lens and view for that diagram in this browser, the same ones the editor uses. A pick in either tab is followed by the other one. Tags edited in the editor show up when you come back to the topology tab. The lens never changes the Mermaid file or `<name>.topology.json`. The lens row is hidden in presentation, and the dimming stays.
 
 ### Routing and MAC views
 
@@ -2055,7 +2205,7 @@ Cable maps are not files in `templates/`. The gallery adds Single IDF, MDF and t
 
 Circuit inventory templates are not files in `templates/` either. The gallery adds Branch office internet, Data center dual carrier, MPLS hub and spokes, SD-WAN underlay, and Voice trunks. See [Circuit templates](#circuit-templates).
 
-Shipped files live in `templates/` at the project root, next to `reference/`. They are not in `diagrams/`, and they are not under `.meta`. To add a shipped template, drop a `.mmd` file in `templates/` and refresh the gallery. The file name is lowercase letters, numbers, and hyphens, such as `lab-wireless.mmd`. Files in subfolders are skipped. Start the file with Mermaid front matter: `title`, `config.theme` set to a built-in Mermaid theme, and a `nerdgram` block with `description`, `tags`, and `category`. The diagram has to be valid Mermaid or the preview shows “Preview unavailable.” No manifest is required. Put `category` in one of the section names above.
+Shipped files live in `templates/` at the project root, next to `reference/`. They are not in `diagrams/`, and they are not under `.meta`. To add a shipped template, drop a `.mmd` file in `templates/` and refresh the gallery. The file name is lowercase letters, numbers, and hyphens, such as `lab-wireless.mmd`. Files in subfolders are skipped. Start the file with Mermaid front matter: `title`, `config.theme` set to a built-in Mermaid theme (shipped templates use `classic` or `classic-dark` for the Mermaid 12 light and dark looks, not `default` or `dark`), and a `nerdgram` block with `description`, `tags`, and `category`. The diagram has to be valid Mermaid or the preview shows “Preview unavailable.” No manifest is required. Put `category` in one of the section names above.
 
 ### User templates
 
@@ -2073,17 +2223,23 @@ User templates are `<data>/.templates/<id>.mmd`. The dashboard, trash, and searc
 NerdGram1337 ships a local mirror of the Mermaid diagram syntax docs so you can look up syntax with no internet connection. In the sidebar, **Syntax reference** sits under **Workspace**, after **Template gallery**. The same link under **More** in the editor, and **Syntax reference** in the command palette, open `/reference` in a new tab. The dashboard or editor stays where it was. The reference tab shows only the Syntax Reference Library, with no workspace sidebar, so you can keep it open beside a diagram or on a second monitor. The NerdGram1337 name in its header is not a link, so the tab stays on the reference.
 
 - Bundled mirror: `reference/manifest.json` and `reference/pages/*.md`, checked into the repo and copied read-only into the image.
-- When `NERDGRAM_DATA_DIR` is set, a sync writes to `<data>/.meta/reference`. Reads use that copy when it has a manifest, and the bundled tree otherwise.
+- When `NERDGRAM_DATA_DIR` is set, a sync writes to `<data>/.meta/reference`. Reads use that copy when it has a manifest and was synced for the Mermaid major version NerdGram bundles. Otherwise they use the bundled tree. A copy synced on another major, such as one synced on Mermaid 12 before an upgrade, stays on disk until the next sync replaces it, and the reference page says that it is showing the bundled pages.
 - When `NERDGRAM_DATA_DIR` is unset, sync replaces `reference/` at the repo root.
 - Local annotations: `diagrams/.meta/syntax-overrides.json`, or `<data>/.meta/syntax-overrides.json` when `NERDGRAM_DATA_DIR` is set. These notes are per page and are not part of the replace.
 
 ### Sync
 
-While online, **Sync Syntax Reference** on the reference page fetches [the Mermaid syntax reference](https://mermaid.js.org/intro/syntax-reference.html) and the linked `/syntax/*.html` diagram pages, rebuilds the mirror in a staging folder, then replaces the live copy. The sync rewrites a few retired Mermaid URLs, including the old Getting Started page, onto the current docs pages so they are not copied back in. A successful sync updates `lastSyncedAt` in the manifest. The page shows that time with [Date and time format](#date-and-time-format). A failed sync leaves the existing copy in place and the UI shows the error. From the project root:
+While online, **Sync Syntax Reference** on the reference page fetches [the Mermaid syntax reference](https://mermaid.js.org/intro/syntax-reference.html) and every page its sidebar lists for the syntax reference, rebuilds the mirror in a staging folder, then replaces the live copy. The sync rewrites a few retired Mermaid URLs, including the old Getting Started page, onto the current docs pages so they are not copied back in. A successful sync updates `lastSyncedAt` in the manifest and records the bundled Mermaid version as `mermaidVersion`. The page shows that time with [Date and time format](#date-and-time-format). A failed sync leaves the existing copy in place and the UI shows the error. From the project root:
 
 ```bash
 npm run sync:reference --prefix server
 ```
+
+The mirror is the whole Mermaid 13 syntax reference. A sync reads the sidebar of the syntax reference page on mermaid.js.org and copies every page in its **Getting started**, **Diagram syntax**, and **Customization** sections, in the site's order. A page Mermaid adds to one of those sections is picked up by the next sync. The table of contents in NerdGram1337 shows the same three sections. Install, integration, contributing, and release pages are not syntax and are not copied. If the sidebar cannot be read, such as after a site redesign, the sync uses the page list built into NerdGram1337.
+
+A page that drops its connection or answers with a server error is tried up to three times. A page that still fails stops the sync, and the copy you have stays in place, so a sync never leaves a page out. A page the site no longer has (404) is left out. A note saved on a diagram page keeps working after a sync, because those pages keep their names, such as `flowchart`.
+
+The pages are Mermaid's own text, so they cover everything Mermaid 13 offers. NerdGram1337 bundles every theme on the **Themes** page, the hand-drawn look, **TeX Math**, and the `layered`, `grid`, `tidy-tree`, and ELK layouts. All of them draw here, with no network. The **Configuration Reference** page is a search tool on the site. The mirror keeps the options it shows when it opens, the global options with their defaults. Use the site, while online, to search every option. The themes, looks, and layouts that work here are in [Upgrading to Mermaid 13](Upgrading#upgrading-to-mermaid-13).
 
 Mirrored content is from the Mermaid documentation (MIT License). Each page keeps attribution and a link back to its source on [mermaid.js.org](https://mermaid.js.org/).
 
