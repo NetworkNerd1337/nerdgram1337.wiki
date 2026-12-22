@@ -145,11 +145,14 @@ Any other `groupBy` and `vlan` are not. Generate fails when the path exists. Ups
 
 `nerdgram_replace_preview` writes nothing. `nerdgram_replace_apply` saves each selected diagram, so the previous text is a revision. `nerdgram_trash` moves a diagram, a tool document, or a folder to the trash.
 
+`nerdgram_find_value` looks for one value in every document kind: an address, a prefix, a VLAN, a circuit ID, a serial number, or a device name. An address matches the subnets that hold it, and a prefix matches the subnets and hosts inside it. Each match says where it is and which field holds it, and its `target` names the diagram line, the cable map part, or the tab, row, and field ids. It reads the library on each call and keeps no index.
+
 `nerdgram_list`, `nerdgram_search`, and `nerdgram_history` accept optional `limit` and `cursor`. Omit both and list and history return the full list. Omit both and search returns the same capped list as before, at most 40 hits. Pass `limit` to page every search match. `total` is then the full match count, and `nextCursor` is null on the last page. `limit` is a whole number from 1 to 500. `cursor` is the previous `nextCursor` and requires `limit`. `nerdgram_history` lists revisions. Each one includes `instanceName`, the configured instance name that saved it, or null when none was set. A diagram keeps the last 100 unnamed revisions, and up to 100 named baselines.
 
 | Tool | Token | Annotation |
 | --- | --- | --- |
 | `nerdgram_list` | read | `readOnlyHint` |
+| `nerdgram_find_value` | read | `readOnlyHint` |
 | `nerdgram_search` | read | `readOnlyHint` |
 | `nerdgram_get` | read | `readOnlyHint` |
 | `nerdgram_export` | read | `readOnlyHint` |
@@ -179,6 +182,9 @@ Any other `groupBy` and `vlan` are not. Generate fails when the path exists. Ups
 | `nerdgram_cable_trace` | read | `readOnlyHint` |
 | `nerdgram_cablemap_usage` | read | `readOnlyHint` |
 | `nerdgram_circuit_usage` | read | `readOnlyHint` |
+| `nerdgram_device_usage` | read | `readOnlyHint` |
+| `nerdgram_impact` | read | `readOnlyHint` |
+| `nerdgram_port_usage` | read | `readOnlyHint` |
 | `nerdgram_ipplan_usage` | read | `readOnlyHint` |
 | `nerdgram_ipplan_next_free` | read | `readOnlyHint` |
 | `nerdgram_ipplan_config` | read | `readOnlyHint` |
@@ -188,6 +194,7 @@ Any other `groupBy` and `vlan` are not. Generate fails when the path exists. Ups
 | `nerdgram_ipplan_retag` | read-write | |
 | `nerdgram_cablemap_retag` | read-write | |
 | `nerdgram_circuit_retag` | read-write | |
+| `nerdgram_device_rename` | read-write | |
 | `nerdgram_tags` | read | `readOnlyHint` |
 | `nerdgram_inspect` | read | `readOnlyHint` |
 | `nerdgram_tags_update` | read-write | `destructiveHint` |
@@ -203,6 +210,7 @@ These are the arguments of the diagram tools. A name in **bold** is required. Th
 | Tool | Arguments | Result |
 | --- | --- | --- |
 | `nerdgram_list` | `path` (empty is the root), `limit`, `cursor` | `folders` and `files` in that folder, plus `total` and `nextCursor` when paged |
+| `nerdgram_find_value` | **`q`**, `kinds` (any of `diagram`, `cablemap`, `circuits`, `runbook`, `racks`, `ipplan`) | `query`, `as` (`address`, `prefix`, `vlan`, or `text`), `documents` with `kind`, `path`, `name`, `matches`, and `more`, and `truncated`. The same body as `GET /api/v1/find` |
 | `nerdgram_search` | **`q`**, `names`, `contents` (default true), `regex`, `limit`, `cursor` | `hits` and `truncated`, plus `total` and `nextCursor` when paged |
 | `nerdgram_get` | **`path`**, `bakeLabels` | `path`, `name`, `content`, `hash`, `mtimeMs`, and `size`. With `bakeLabels: true`, `content` has the diagram's IP, cable, and circuit labels written in and the label settings removed, and `labels` is `baked`. The file is not changed |
 | `nerdgram_export` | `path` (omit for the whole workspace) | `files`: every diagram under the folder, with its source |
@@ -230,7 +238,7 @@ There is no undo tool for a replace. Send the `operationId` from `nerdgram_repla
 
 ## Tool documents
 
-Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VLAN plans have their own tools. The extension sets the kind: `.cablemap.json`, `.circuits.json`, `.runbook.json`, `.racks.json`, or `.ipplan.json`. The `nerdgram_document_*` tools work out the kind from `path`, so one tool covers all five. `nerdgram_documents` and `nerdgram_document_templates` take `kind` instead: `cablemaps`, `circuits`, `runbooks`, `racks`, or `ipplans`. A `.mmd` path is refused. Use the diagram tools for those. An IP and VLAN plan `document` includes its `hosts` and its linked `rackElevations`, and `nerdgram_document_check` on a plan runs the host checks against those rack elevations. A cable map `document` can carry `rackElevations` the same way, and `nerdgram_document_check` on it adds the rack and RU warnings. On a rack elevation, `nerdgram_document_check` also checks device management addresses against the plans that link it. See [Hosts](Features#hosts).
+Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VLAN plans have their own tools. The extension sets the kind: `.cablemap.json`, `.circuits.json`, `.runbook.json`, `.racks.json`, or `.ipplan.json`. The `nerdgram_document_*` tools work out the kind from `path`, so one tool covers all five. `nerdgram_documents` and `nerdgram_document_templates` take `kind` instead: `cablemaps`, `circuits`, `runbooks`, `racks`, or `ipplans`. A `.mmd` path is refused. Use the diagram tools for those. An IP and VLAN plan `document` includes its `hosts` and its linked `rackElevations`, and `nerdgram_document_check` on a plan runs the host checks against those rack elevations. A cable map `document` can carry `rackElevations` the same way, and `nerdgram_document_check` on it adds the rack and RU warnings. On a circuit inventory, `nerdgram_document_check` also checks the A and Z ends against rack elevations and cable maps. On a rack elevation, `nerdgram_document_check` also checks device management addresses and port VLANs against the plans that link it, and device ports against the cable maps and circuits that name them. See [Hosts](Features#hosts).
 
 | Tool | Arguments | Result |
 | --- | --- | --- |
@@ -242,7 +250,10 @@ Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VL
 | `nerdgram_rack_elevation` | `path`, optional `face`, `row`, `rack`, `background` | `{path, format, svg}` |
 | `nerdgram_cable_trace` | `path`, `cable` | `steps` through the patch panels, and `warning` |
 | `nerdgram_cablemap_usage` | `path` | Linked `diagrams` with their tagged `elements`, `ids`: each Cable ID with the diagrams that tag it, and `runbooks`: the change runbooks with a step that targets the map |
-| `nerdgram_circuit_usage` | `path` | Linked `diagrams` with their tagged `elements`, `ids`: each circuit ID with the diagrams that tag it, and `strands`: the fiber strands in the library's cable maps that carry one of its circuit IDs, and `runbooks`: the change runbooks with a step that targets the inventory |
+| `nerdgram_circuit_usage` | `path` | Linked `diagrams` with their tagged `elements`, `ids`: each circuit ID with the diagrams that tag it, and `strands`: the fiber strands in the library's cable maps that carry one of its circuit IDs, each with its `route`, `runs`: the cable runs that carry one, directly or with `via` a strand, and `runbooks`: the change runbooks with a step that targets the inventory |
+| `nerdgram_device_usage` | `path`, optional `device` | `devices`: each named device in the rack elevation with its `rack`, `shared`, and the `documents` that use it, each with `count`, `uses`, and `suggested` |
+| `nerdgram_impact` | **`kind`** (`device`, `cable`, `fiber`, `circuit`, or `pdu`), **`path`**, **`id`** (name or row id) | What depends on it: `power` (for a PDU), `devices`, `circuits`, `cabling`, `addresses`, `documents`, `totals`, and `notes`. The same body as `GET /api/v1/impact` |
+| `nerdgram_port_usage` | `path`, optional `device` | `ports`: each device port with its `rack`, `device`, `name`, and the cable runs and circuits on it in `links`, plus `warnings` |
 | `nerdgram_ipplan_usage` | `path` | Linked `diagrams`, `vlans` and `subnets` with the diagrams that tag each one, and `runbooks`: the change runbooks with a step that targets the plan |
 | `nerdgram_ipplan_next_free` | `path`, `block`, `length`, optional `vrf`, `count` | `block`, `vrf`, `length`, `prefixes` (each with `prefix`, `firstUsable`, `lastUsable`, `usable`), and `message` when fewer are free |
 | `nerdgram_ipplan_config` | `path`, `vendor` (`ios`, `eos`, or `junos`), optional `vrf` (empty string for the global table), `includeDeprecated`, `sections` | `vendor`, `text`, and `notes` about skipped rows. Unknown values are `CHANGE_ME`, and no secret is written |
@@ -252,6 +263,7 @@ Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VL
 | `nerdgram_ipplan_retag` | `path`, `changes` | `updated`, `skippedLocked`, `skippedChanged` |
 | `nerdgram_cablemap_retag` | `path`, `changes` | `updated`, `skippedLocked`, `skippedChanged` |
 | `nerdgram_circuit_retag` | `path`, `changes` | `updated`, `skippedLocked`, `skippedChanged` |
+| `nerdgram_device_rename` | `path`, `changes` | `updated`, `skippedLocked`, `skippedChanged`, `skippedInvalid` |
 
 `nerdgram_document_create` fails when the path exists. With `template`, the copy is named after the file unless `name` is set. `nerdgram_document_put` works like `nerdgram_put`. Pass `expectedHash` from `nerdgram_document_get`. A hash that does not match is a conflict and nothing is written. Omitting it replaces the current file. To change one field, read the document, edit it, and send the whole document back.
 
@@ -262,6 +274,8 @@ Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VL
 `nerdgram_ipplan_usage` shows which diagrams tag a VLAN or subnet before you change it. After a VLAN ID or prefix changes in the plan, `nerdgram_ipplan_retag` rewrites those tags. Each change is `{"kind":"vlan","from":10,"to":110}` or `{"kind":"subnet","from":"10.20.10.0/24","to":"10.20.110.0/24"}`. A locked diagram, or one that changed during the call, is skipped and listed.
 
 `nerdgram_cablemap_usage` and `nerdgram_circuit_usage` show which diagrams tag a Cable ID or circuit ID. After an ID changes in the document, `nerdgram_cablemap_retag` and `nerdgram_circuit_retag` rewrite the `cable:` or `circuit:` tags in each diagram that links it. Each change is `{"from":"B1-01","to":"B2-01"}`, and the old ID matches with case ignored. A locked diagram, or one that changed during the call, is skipped and listed.
+
+`nerdgram_device_usage` shows which documents name a rack elevation's devices. `nerdgram_device_rename` renames a device in the rack elevation and in those documents. Each change is `{"from":"core-sw1","to":"core-sw9"}`, with `rack` when more than one rack holds the name. Without `paths` it covers the rack elevation and every document marked `suggested`. With `paths` it covers only those. Notes, node labels, and hostnames are not changed. See [Where a rack device is used](Features#where-a-rack-device-is-used).
 
 `nerdgram_rename`, `nerdgram_move`, `nerdgram_duplicate`, `nerdgram_trash`, `nerdgram_history`, `nerdgram_diff`, and `nerdgram_baseline` also take a tool document path. A tool document keeps its extension when renamed. Renaming or moving an IP and VLAN plan updates the diagrams that link it. `nerdgram_list`, `nerdgram_search`, `nerdgram_get`, `nerdgram_export`, and the diagram resources still cover diagrams only.
 
@@ -439,9 +453,9 @@ The browser on this computer can edit diagrams. It still cannot create the token
 
 `tools/list` returns only the tools that token can call. A read token that calls a write tool is refused. The tool is not in that token's list.
 
-Read tools: `nerdgram_list`, `nerdgram_search`, `nerdgram_get`, `nerdgram_export`, `nerdgram_lint`, `nerdgram_render`, `nerdgram_history`, `nerdgram_diff`, `nerdgram_replace_preview`, `nerdgram_documents`, `nerdgram_document_get`, `nerdgram_document_check`, `nerdgram_document_csv`, `nerdgram_document_templates`, `nerdgram_rack_elevation`, `nerdgram_cable_trace`, `nerdgram_cablemap_usage`, `nerdgram_circuit_usage`, `nerdgram_ipplan_usage`, `nerdgram_ipplan_next_free`, `nerdgram_ipplan_config`, `nerdgram_tags`, `nerdgram_inspect`.
+Read tools: `nerdgram_list`, `nerdgram_find_value`, `nerdgram_search`, `nerdgram_get`, `nerdgram_export`, `nerdgram_lint`, `nerdgram_render`, `nerdgram_history`, `nerdgram_diff`, `nerdgram_replace_preview`, `nerdgram_documents`, `nerdgram_document_get`, `nerdgram_document_check`, `nerdgram_document_csv`, `nerdgram_document_templates`, `nerdgram_rack_elevation`, `nerdgram_cable_trace`, `nerdgram_cablemap_usage`, `nerdgram_circuit_usage`, `nerdgram_device_usage`, `nerdgram_impact`, `nerdgram_port_usage`, `nerdgram_ipplan_usage`, `nerdgram_ipplan_next_free`, `nerdgram_ipplan_config`, `nerdgram_tags`, `nerdgram_inspect`.
 
-Read-write tools, in addition to those: `nerdgram_create`, `nerdgram_put`, `nerdgram_mkdir`, `nerdgram_rename`, `nerdgram_move`, `nerdgram_duplicate`, `nerdgram_trash`, `nerdgram_generate`, `nerdgram_upsert`, `nerdgram_refresh`, `nerdgram_replace_apply`, `nerdgram_baseline`, `nerdgram_document_create`, `nerdgram_document_put`, `nerdgram_document_import`, `nerdgram_ipplan_retag`, `nerdgram_cablemap_retag`, `nerdgram_circuit_retag`, `nerdgram_tags_update`, `nerdgram_link_document`, `nerdgram_unlink_document`. `nerdgram_replace_preview` is read, matching `POST /api/v1/replace/preview`.
+Read-write tools, in addition to those: `nerdgram_create`, `nerdgram_put`, `nerdgram_mkdir`, `nerdgram_rename`, `nerdgram_move`, `nerdgram_duplicate`, `nerdgram_trash`, `nerdgram_generate`, `nerdgram_upsert`, `nerdgram_refresh`, `nerdgram_replace_apply`, `nerdgram_baseline`, `nerdgram_document_create`, `nerdgram_document_put`, `nerdgram_document_import`, `nerdgram_ipplan_retag`, `nerdgram_cablemap_retag`, `nerdgram_circuit_retag`, `nerdgram_device_rename`, `nerdgram_tags_update`, `nerdgram_link_document`, `nerdgram_unlink_document`. `nerdgram_replace_preview` is read, matching `POST /api/v1/replace/preview`.
 
 Create a read token with `--scope read`, or choose **Read** on the settings page. Create a read-write token with `--scope read-write`.
 

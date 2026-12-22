@@ -113,6 +113,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Rack elevation screen](#rack-elevation-screen)
   - [Site](#site)
   - [Racks, devices, and power](#racks-devices-and-power)
+  - [Device ports](#device-ports)
   - [Elevation](#elevation)
   - [Rack elevation editor](#rack-elevation-editor)
   - [Import a rack table](#import-a-rack-table)
@@ -158,6 +159,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Palette actions](#palette-actions)
 - [Search](#search)
   - [Sidebar search](#sidebar-search)
+  - [Find a value](#find-a-value)
   - [Replace across diagrams](#replace-across-diagrams)
   - [Replace API](#replace-api)
 - [Presentation](#presentation)
@@ -470,6 +472,8 @@ With layers on, the lens row ends with one button for every linked document. It 
 - **Maintenance** at the bottom has **Remove tags**, described in [Clear and the layers lock](#clear-and-the-layers-lock), and **Write labels into file**, described in [Write labels into the file](#write-labels-into-the-file), when labels are on.
 - **How linked data works** at the foot opens [How linked data fits together](#how-linked-data-fits-together) in a new tab.
 
+The panel fits inside the window. When it holds more than fits, it scrolls, and a soft shadow at its top or bottom edge shows there is more to see. **Link a document** and **Remove tags** open their menu inside the panel, on its own row below the button, so every choice stays in view.
+
 On a read-only diagram the panel only shows what is linked. **Link a document**, **Unlink**, and **Write labels into file** are not shown. The labels buttons and **Remove tags** are shown but turned off. The links that open each document still work.
 
 The picker checks the tags against the linked plans when the diagram opens and after each edit. Nothing is polled, and the code is never changed for you. The same checks are warnings in the problems list under the code and in [Diagram health](#linked-data-checks). The **IP plan** section of the panel lists:
@@ -680,10 +684,14 @@ The timer waits while the browser tab is hidden, and refreshes once when the tab
 
 The sidebar navigation is, from top to bottom:
 
-1. **Workspace:** Dashboard, Recent, Bookmarks, Template gallery, Syntax reference, Settings, Trash
-2. **Tools:** Cable map, Config explorer, Diagram health, Who's editing
+1. **Workspace:** Dashboard, Recent, Bookmarks, Template gallery
+2. **Tools:** Cable map, Circuit inventory, Change runbook, Rack elevation, IP and VLAN plan, Config explorer, Impact view, Diagram health, Who's editing
+3. The folder tree, under a divider
+4. **Syntax**, which opens the Syntax reference, **Settings**, and **Trash**, in a bar that stays at the bottom while the rest scrolls
 
-A divider separates that list from the folder tree. Workspace and Tools are section headings. Recent and Bookmarks are compact rows in that list; clicking one opens a roomy dialog with the full list. The navigation keeps its own accessible name.
+Each item has an icon. The arrow beside **Workspace** or **Tools** shrinks that section to a row of icons, which leaves more room for folders. Every item is still one click away, and pointing at an icon shows its name. A dot on the Diagram health icon means it has issues. Choose the arrow again to bring the names back. This browser remembers the choice for each section, on every page with this sidebar.
+
+Workspace and Tools are section headings. Recent and Bookmarks are compact rows in that list; clicking one opens a roomy dialog with the full list. The navigation keeps its own accessible name.
 
 **Trash** shows how many items are in the trash, such as **Trash (3)**, and no number when it is empty. The count shows on every page that has this sidebar, not only the dashboard: Settings, the Template gallery, each tool, the Config explorer, Diagram health, and Who's editing. It updates when you move something to the trash from that page. **Trash** opens the trash view on the dashboard from any of those pages.
 
@@ -790,11 +798,13 @@ The **Diagram health** link carries the problem count. It reads `GET /api/diagra
 
 While items are selected, a bar stays at the bottom of the page. It says how many are selected and the breakdown, such as 3 folders, 12 diagrams, 2 cable maps. **Move to folder** opens the folder picker once and moves every selected item. A folder cannot move into itself or a subfolder. A name that is already in the destination is kept as **Name (copy)**, the same as a single move. **Tag** adds or removes a tag on the selected diagrams and cable maps. Folders are skipped, and the dialog says so. Existing tags sit under the field and filter as you type. Enter, **Add**, and a suggestion all stage that tag on the **Will add:** or **Will remove:** line, and the list does not cover it. Remove suggests the tags on the selected diagrams and cable maps. **Move to trash** asks once, with the counts, then trashes every selected item. You can restore them from Trash. If one item is locked or fails, the rest still run, and a message lists what finished and what failed. Dragging one selected item drags the whole selection. The same edge scroll applies.
 
-A toast appears at the bottom of the window after a trash, a move (including a drag onto a folder), or a rename, and after a bulk move, tag, or trash. It offers **Undo** for about 8 seconds, pauses while the pointer is over it or while it has focus, and stacks up to 3, newest on top. × closes it. **Undo** puts the item back. A bulk toast undoes the whole action. If the name is taken, the item is open in an editor, the file was edited, or the trash was emptied, Undo leaves that item as it is and says what could not be undone. Ctrl+Z (Cmd+Z on a Mac) undoes the newest toast when focus is not in a text field. The command palette lists **Undo** while a toast is showing. The toast is kept in this tab only. Nothing is saved for the next visit. It uses the same colors in light and dark, and it sits above the selection bar.
+A toast appears at the bottom of the window after a trash (including a drag onto Trash), a move (including a drag onto a folder), or a rename, and after a bulk move, tag, or trash. It offers **Undo** for about 8 seconds, pauses while the pointer is over it or while it has focus, and stacks up to 3, newest on top. × closes it. **Undo** puts the item back. A bulk toast undoes the whole action. If the name is taken, the item is open in an editor, the file was edited, or the trash was emptied, Undo leaves that item as it is and says what could not be undone. Ctrl+Z (Cmd+Z on a Mac) undoes the newest toast when focus is not in a text field. The command palette lists **Undo** while a toast is showing. The toast is kept in this tab only. Nothing is saved for the next visit. It uses the same colors in light and dark, and it sits above the selection bar.
 
 ### Move to
 
-**Move to folder** is on every diagram and folder, next to Rename and Delete. It opens the folder chooser. You can also drag the item onto a folder in the dashboard or the sidebar tree. The Dashboard item at the top of the sidebar, and Root in the folder tree, are both the workspace root. Trash is not a drop target.
+**Move to folder** is on every diagram and folder, next to Rename and Delete. It opens the folder chooser. You can also drag the item onto a folder in the dashboard or the sidebar tree. The Dashboard item at the top of the sidebar, and Root in the folder tree, are both the workspace root.
+
+Drag a diagram, a folder, or a tool document onto **Trash** at the bottom of the sidebar to delete it. This works on the dashboard and on the start screens for cable maps, circuit inventories, change runbooks, rack elevations, and IP and VLAN plans. Trash is outlined while the item is over it. The drop asks the same question as **Delete**, and **Undo** or Trash puts the item back. On the dashboard, dragging one selected item offers to trash the whole selection. Files from your computer cannot be dropped on Trash.
 
 While that drag is in progress, holding the pointer near the top or bottom of the window scrolls the page. The closer the pointer is to the edge, the faster it scrolls. The top edge sits below the sticky bar, using the same offset as a page change. The sidebar folder tree scrolls the same way when that list is taller than its box, so a folder that is out of view can still be a drop target. Letting go, pressing Escape, or moving the pointer away from the edge stops the scroll. A browser that asks for less motion scrolls more slowly, at one speed. The Bookmarks pop-up keeps its own edge scroll.
 
@@ -1065,7 +1075,7 @@ The top-right of that page is **About**, **Docs**, **Support**, and **Commands**
 
 The Syntax Reference Library opens in its own tab and has no back button. Diagram health stays in the dashboard view, so it shows **About**, **Docs**, **Support**, **Commands**, and **Rule settings** without a back button. On a narrow window, Diagram health does not repeat those buttons in the bar above the sidebar.
 
-If update status cannot be loaded, About still shows Version, Code name, and Engine, and a line that starts with Update status unavailable and gives the reason. **About** lists Version, with **latest** or **upgrade available** when a check confirms it, Code name when this release has one, Engine, Install, and Commit when the build has one.
+If update status cannot be loaded, About still shows Version, Code name, and Engine, and a line that starts with Update status unavailable and gives the reason. **About** lists Version, with **latest** or **upgrade available** when a check confirms it, Code name when this release has one, Engine, Install, and Commit when the build has one. Under those rows, a sentence explains any state the badge does not cover: the newer release's name when an upgrade is available, a skipped release, an install newer than the latest release, a check that failed or could not reach GitHub, checks turned off, no check yet, or no stable release yet. When the badge reads **latest**, there is no sentence, because it would only repeat the version and code name. The update checkboxes in About do not repeat the version line that **Settings** shows above them.
 
 The line under the name describes a local Mermaid tool for network engineers. The copyright line includes ryanthomashuff.com. Engine is the Mermaid.js version bundled in this copy. The value reads **Mermaid** and that version, for example **Mermaid 13.0.0**, and the version is a link to the matching mermaid-js release. The row is left out when the build did not record a version. You cannot change the engine from About.
 
@@ -1235,7 +1245,7 @@ Turn a warning off under **Check rules** on the settings page (`/settings#diagra
 | Rule | What it warns about |
 | --- | --- |
 | Duplicate ids | The same id is defined again with a different label. Flowcharts, sequence diagrams, and state diagrams. |
-| Unconnected nodes | A flowchart node is defined but never used in a connection. A single node with no connections is left alone. |
+| Unconnected nodes | A flowchart node is defined but never used in a connection. A single node with no connections is left alone. Text written inside a link, as in `A -- text --> B`, `A == text ==> B`, `A -. text .-> B`, or `A -. text .- B`, is the link's label, not a node. |
 | Unlabeled endpoints | A connection names a node that was never given a label. That is usually a typo. These are not that warning: a link to a subgraph id (`subgraph ID`, `subgraph ID["Label"]`, `subgraph "Title only"`, or a subgraph inside another); a flowchart that mostly uses bare ids, such as `A --> B`, including when one extra node has a label; a dotted `-.->` link. A case-only mismatch, such as `SouthBound` against `Southbound`, still warns, and the message names the closest id when there is one. |
 | Unused classes | A `classDef` is never applied with `class` or `:::`. `classDef default` is treated as used. |
 | Undefined classes | A `class` or `:::` name has no `classDef`. |
@@ -1305,13 +1315,19 @@ A banner, a description, or a comment after the configuration that only mentions
 
 NerdGram draws the paste as a collapsible map. Interfaces, routing, ACLs, route policy, QoS, VLANs, and management commands are grouped. **Expand all**, **Collapse all**, a level control, **Fit**, and zoom use the same buttons as the rest of the app. Search keeps the matching branch and the groups above it. Click a node to read its lines.
 
-**Export SVG**, **Export HTML**, and a copy of the shown lines use the masked text. A file that is not one of those configurations shows a message and does not draw a map. **Export SVG** and **Export HTML** save the current map with no link to a CDN. An open circle's fill is written as a colour, so the file still has that circle outside the app. The Markmap engine is bundled with the app, the same way Mermaid is, so the page works offline. The colours follow the active theme, including a live switch between light and dark.
+The map pane moves on its own, apart from the page. The mouse wheel or a trackpad pinch zooms the map at the pointer, and a drag pans it. The page does not scroll or zoom. The map has no scroll bars. Drag it to reach a branch past the edge. Click a circle to open or close a branch. Opening a branch keeps your zoom and position, so a large branch runs past the edge of the pane instead of shrinking the whole tree to fit. **Fit** brings the whole tree back into view. The map refits by itself when the window or the split between the panes changes size, until you zoom, pan, or open a branch. A node with many lines scrolls inside the lines pane, and the map pane keeps its size.
+
+**Export SVG**, **Export HTML**, and a copy of the shown lines use the masked text. A file that is not one of those configurations shows a message and does not draw a map. **Export SVG** and **Export HTML** save the current map with no link to a CDN. Every colour is written into the file, with no `var(--…)` left, so lines, text, and open circles look the same outside the app. The Markmap engine is bundled with the app, the same way Mermaid is, so the page works offline. The colours follow the active theme, including a live switch between light and dark.
 
 ![Config explorer with an Arista EOS paste. The map and the line panel hide the password and say Secret hidden.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/config-explorer.png)
 
 **References** on the same page switches the map from the stanza tree to a policy reference tree. **Uses** shows what an interface, neighbor, or protocol uses, and what those objects use in turn. **Used by** shows the other direction. A missing object is named and not defined. An orphaned object is defined and never used. `class-default` and route targets are left out of those lists. IOS and NX-OS follow ACLs, route maps, prefix lists, communities, peer groups, service policies, NAT, SNMP, and VRFs, including `vrf member` and `vrf forwarding`.
 
 EOS adds `vrf instance`, `peer group`, management access groups, interface NAT, VLAN ranges, and route maps on BGP and IS-IS. Junos follows policy statements, prefix lists, firewall filters, and import or export on BGP, OSPF, OSPFv3, and IS-IS. The paste is still not saved.
+
+### Present the map
+
+**Present**, after **Zoom out**, shows the map full screen. It opens with the same branches open as the page. The map stays interactive: the wheel zooms, a drag pans, and a click on a circle opens or closes a branch. A click on a node selects it on the page, so its lines are shown when you leave. The control bar has zoom out, zoom in, **Fit**, **Expand all**, **Collapse all**, **Title**, and **Exit**. **Full screen** shows when the browser did not enter full screen. **Exit**, **Esc**, or leaving full screen returns to the page. Present follows Appearance, light or dark, the same as cable map Present. **Check against IP plan** has no map, so it has no **Present**. The paste is still not saved.
 
 ### Check against an IP plan
 
@@ -1362,7 +1378,7 @@ Junos `type cmac value` hides the key after `value`, including when that key is 
 
 An all-digit IKE key after `ascii-text` or `hexadecimal` is hidden. A number after `trusted-key`, `ntp … key`, a key-chain `key`, or `authentication-key N` stays visible. On IOS, NX-OS, and EOS the word `type` or `value` after the NTP algorithm is the key, including when a comment follows it.
 
-The Config explorer map sets a pixel width and height only while Markmap is created, then removes them, so a large paste does not log a relative-length error and the map still follows the window. A block comment before a community or a password does not leave that secret visible. A quoted secret keeps its quotes and hides the whole value, including one that contains an escaped quote. `standby 1 authentication md5 key-string 5 KEY` and `vrrp 1 authentication text key-string KEY` hide `KEY`. A `key-string` in the secret slot, and a Junos `authentication-key type`, hide the token after them.
+The Config explorer map follows the window, and a large paste does not log a relative-length error. Labels are drawn as SVG text, so a label is never read as Markdown or HTML. A block comment before a community or a password does not leave that secret visible. A quoted secret keeps its quotes and hides the whole value, including one that contains an escaped quote. `standby 1 authentication md5 key-string 5 KEY` and `vrrp 1 authentication text key-string KEY` hide `KEY`. A `key-string` in the secret slot, and a Junos `authentication-key type`, hide the token after them.
 
 A description that contains `secret`, `password`, `key`, or `key-string` hides the next word, even when the rest of the line is a sentence. `my secret life` hides `life`, because that is the same shape as the command `secret VALUE`, and the next word may be a real password. A description with no secret word stays as written. So does `secret-lab`, and a line that ends on `key` with no value after it.
 
@@ -1385,7 +1401,7 @@ A folder card, including an empty folder, counts cable maps with the diagrams (`
 
 An empty paste, a file that is not the chosen format, and a partial read each stay on the review step with a message. Rows that could be read open in the schedule. Nothing is saved until you save there. The grid is the source of truth.
 
-The schedule columns are the cable ID, source and destination building, floor, room, rack, RU, panel, and port, the outlet, media, connector, pairs, length, jacket, color, pathway, status, test result, test date, notes, trunk, and strand. Columns can be hidden. The grid supports arrow keys, a spreadsheet paste, fill down, a series fill such as ports 1 to 48, duplicate, bulk edit, a column heading that sorts, filter, and grouping by room, rack, or panel. Fill down with no extra rows selected fills from the active cell through the rest of the visible column.
+The schedule columns are the cable ID, source and destination building, floor, room, rack, RU, panel, and port, the outlet, media, connector, pairs, length, jacket, color, pathway, status, test result, test date, notes, trunk, strand, and circuit. Columns can be hidden. The **Circuit** cell suggests the circuit IDs from every [circuit inventory](#circuit-inventories) in the library, the same way a strand's Circuit cell does. You can still type any text. A run whose circuit an inventory lists shows **Open in circuit inventory** under the cell. The schedule warns about a run whose circuit is not in any circuit inventory, such as **C-12 carries LOCAL-9, which is not in any circuit inventory.** IDs match with case and outer spaces ignored. That check is off while the library has no circuit inventory, and it never blocks a save. A blank Circuit is left out of the file, so a map with no run circuits saves exactly as before. CSV import reads a `Circuit` or `Circuit ID` column. The grid supports arrow keys, a spreadsheet paste, fill down, a series fill such as ports 1 to 48, duplicate, bulk edit, a column heading that sorts, filter, and grouping by room, rack, or panel. Fill down with no extra rows selected fills from the active cell through the rest of the visible column.
 
 A paste while the grid is sorted, grouped, or filtered lands in that visible order. A quote that is opened and not closed is an error, and those rows are not merged in. Rooms, racks, panels, and ports already in the map are suggested as you type. **Generate labels** fills the cable ID from the pattern. A port used twice, a port past the panel size, a missing end, or copper with a fiber connector is a warning. Save is still allowed. **Fiber trunk** adds one row per strand between two panels.
 
@@ -1395,7 +1411,7 @@ A new map writes `.cablemap.json` to disk right away, in the folder you pick, wi
 
 ### Views
 
-**Connection view** draws rooms and the runs in Mermaid, using the light or dark theme. A panel or device that several runs share is one node, keyed by building, room, rack, and panel or outlet. **Trace a cable** follows a cable ID or a port from end to end, including the next run that starts on that port and a trunk strand. **Rack and panel** draws the full panel. Unused ports stay dimmed, and an outlet with no panel is drawn. Ports are colored by status. **Hierarchy** is a Markmap of building, room, rack, panel, and port. The Markmap engine is the one already bundled.
+**Connection view** draws rooms and the runs in Mermaid, using the light or dark theme. A panel or device that several runs share is one node, keyed by building, room, rack, and panel or outlet. **Trace a cable** follows a cable ID or a port from end to end, including the next run that starts on that port and a trunk strand. **Rack and panel** draws the full panel. Unused ports stay dimmed, and an outlet with no panel is drawn. Ports are colored by status. **Hierarchy** is a Markmap of building, room, rack, panel, and port. The Markmap engine is the one already bundled. An SVG, PNG, PDF, or print of the Hierarchy view shows the folds as they are on screen, with the colours written in.
 
 The view tabs are a tab list: arrow keys move between them, and the view is a tab panel. **Present** shows the current view on its own, in the app theme. Switching the app theme updates the page, the grid, the rack colors, and the connection view without a reload. Dialogs move focus inside and put it back when they close.
 
@@ -1420,7 +1436,7 @@ The view tabs are a tab list: arrow keys move between them, and the view is a ta
 
 Both tabs list warnings below the table: an unknown splice point or cable, a strand past a cable's count, a strand spliced to itself, a strand spliced more than twice, and a strand spliced twice in one splice point. **Fiber strands** also warns about a strand whose circuit is not in any circuit inventory, such as **Strand 2 of FDR-1 carries LOCAL-9, which is not in any circuit inventory.** IDs match with case and outer spaces ignored. That check is off while the library has no circuit inventory. Save is still allowed.
 
-On these tabs, **Export** writes the strand report or the splice report. CSV has one row per strand or splice. SVG, PNG, JPG, and transparent PNG draw the chosen cable or splice point. The PDF has one page per fiber cable or splice point, then the report table. **Print** uses the same pages. **Share** adds each picture and both reports after the schedule. **Present** shows the picture in the app theme. Library search matches fiber cable labels, splice point labels, and strand circuits and services. **History** lists added, removed, and changed strands, splice points, and splices.
+On these tabs, **Export** writes the strand report or the splice report. CSV has one row per strand or splice. SVG, PNG, JPG, and transparent PNG draw the chosen cable or splice point. The PDF has one page per fiber cable or splice point, then the report table. **Print** uses the same pages. **Share** adds each picture and both reports after the schedule. **Present** shows the picture in the app theme. Library search matches fiber cable labels, splice point labels, strand circuits and services, and run circuits. **History** lists added, removed, and changed strands, splice points, and splices.
 
 ### Check a schedule against rack elevations
 
@@ -1448,7 +1464,7 @@ Exports are CSV, JSON, a new Mermaid `.mmd` of the connection view (a new file, 
 
 SVG and PNG follow the view you are on. The grid exports a table. Trace exports the cable or port in the trace field, and those buttons stay off until that field has text. In the **Export** menu, Up and Down skip an item that is turned off, so every item that works stays in reach from the keyboard. Saved SVG uses the colours you see, written as colour values, so the file still has colour outside the app. Rack SVG uses the same status colours as the rack view. PNG uses the picture's view box, so a connection view is not a 300 pixel thumbnail. A picture that would become too narrow is saved as more than one PNG, and the page says how many. A map with more than 48 runs draws the connection view as a list.
 
-The PDF is a white landscape page. It includes every column that has a value, including building, floor, rack, RU, connector, jacket, pathway, test result, test date, trunk, and strand, and continues on another page when those columns do not fit. It repeats the column headings on each page. An empty field stays an empty cell in its column. It uses a Latin font. A character outside that set is shown as `?`, and the page says to use **Print**, then print to PDF, when the schedule has other scripts.
+The PDF is a white landscape page. It includes every column that has a value, including building, floor, rack, RU, connector, jacket, pathway, test result, test date, trunk, strand, and circuit, and continues on another page when those columns do not fit. It repeats the column headings on each page. An empty field stays an empty cell in its column. It uses a Latin font. A character outside that set is shown as `?`, and the page says to use **Print**, then print to PDF, when the schedule has other scripts.
 
 A saved map is compact JSON, up to 8 MB. The editor says when a map is close to that limit. Other requests stay at 5 MB. Samples live in `docs/samples/cables/`.
 
@@ -1490,7 +1506,7 @@ Every value is plain text, so nothing you type is rejected. These columns are av
 | Support | Support contact, Support phone, Support email |
 | Other | Notes |
 
-A new inventory hides A and Z address, Z device, Z port, IP addressing, install date, support contact, and support email. **Columns** shows or hides any of them. Status suggests planned, ordered, installing, active, pending disconnect, and disconnected. Service type suggests DIA, Broadband, MPLS, Ethernet (EPL), Ethernet (EVPL), Wavelength, Dark fiber, SD-WAN underlay, LTE/5G, SIP trunk, and PRI. Every column also suggests the values already in that inventory. Dates use `YYYY-MM-DD`.
+A new inventory hides A and Z address, Z device, Z port, IP addressing, install date, support contact, and support email. **Columns** shows or hides any of them. Status suggests planned, ordered, installing, active, pending disconnect, and disconnected. Service type suggests DIA, Broadband, MPLS, Ethernet (EPL), Ethernet (EVPL), Wavelength, Dark fiber, SD-WAN underlay, LTE/5G, SIP trunk, and PRI. Every column also suggests the values already in that inventory. **A device** and **Z device** suggest the devices in the library's rack elevations, and **A port** and **Z port** suggest the [ports recorded](#device-ports) on that row's device. Dates use `YYYY-MM-DD`.
 
 ### Circuit editor
 
@@ -1500,13 +1516,27 @@ The grid has **Add row**, **Copy** (the visible rows with a header row, ready to
 
 Warnings sit under the grid. Nothing blocks a save. They name a row with no circuit ID, a circuit ID on more than one row, a date that is not `YYYY-MM-DD`, a contract end before its start, a contract that has ended, and a contract that ends within 90 days. A disconnected circuit is not warned about its contract.
 
+The A and Z ends are also checked against the library's rack elevations and cable maps, as you type. These warnings, most with a link to the document that explains them, name:
+
+- a device that is in no rack elevation, once per device
+- a port that the device does not list, when the device has ports recorded
+- cabling that carries the circuit and lands on another port of the device
+- a demarc that names a rack device, such as `PP-01 port 3`, when the circuit's cabling at that site never reaches it
+
+Cabling carries a circuit when a cable run or fiber strand has its ID in **Circuit**, as in [Physical path](#where-a-circuit-inventory-is-used). Names match with case ignored, and common port spellings match, so `Gi0/1` is `GigabitEthernet0/1`. Some ends are left alone: a disconnected circuit, an end whose site is not the site, building, or name of any rack elevation, and a device name that more than one rack elevation or rack holds, unless the end's site tells them apart. Abandoned runs are not counted. The rack elevations and cable maps are read when the inventory opens and when the window regains focus. Neither they nor the circuits are changed.
+
 Saving works the same way as a cable map: a new inventory is written to disk right away, the editor saves about 500 ms after a change, a cell is kept until you leave it or press Enter, and the lock, the read-only state, **Take over**, and the conflict dialog behave the same. **History** lists earlier saves, and **Compare** shows **Side by side** and **Text** with a change summary. When the two versions differ, [Escalate to change runbook](#escalate-to-change-runbook) drafts a runbook with one step per changed circuit. **Present** (F5) shows the grid read-only, with the totals line, zoom, Fit, and Title. A saved inventory is up to 8 MB and up to 20,000 circuits.
 
 ### Where a circuit inventory is used
 
 **Where used**, before **Present**, opens a panel above the grid. It lists the diagrams that link this inventory, each circuit ID with the diagrams whose nodes or links carry it in a `circuit:` tag, and each diagram's tagged elements. A diagram links an inventory with **Add from circuit inventory**, described in [Link a diagram to a circuit inventory](#link-a-diagram-to-a-circuit-inventory). The panel reloads when the inventory opens, after each save, and with **Refresh**. It changes nothing. **Change runbooks**, at the end, lists the change runbooks with a step whose **Target or CI** names this inventory, with each step as the steps table numbers it, such as **Rollback 2**, and its task, and **Open in runbook**. See [Steps](#steps).
 
-**Fiber strands**, at the end of the panel, lists the strands in every cable map in the library whose Circuit is one of this inventory's circuit IDs, with case ignored: the circuit ID, cable map, fiber cable, strand, and status. **Open in cable map** opens that map on the **Fiber strands** tab with that fiber cable chosen. A cable map that cannot be read is skipped. When no strand carries one of its circuits, the section says how to set one. A circuit ID change does not rewrite strand circuits.
+**Physical path**, at the end of the panel, answers where each circuit physically goes. It reads every cable map in the library and groups what it finds by circuit ID, in inventory order. Each circuit shows its **A** and **Z** ends from the inventory: site, demarc, device, and port. Under it, a table lists:
+
+- each cable run whose **Circuit** is that ID, with its cable map, Cable ID, A end and Z end (building, floor, room, rack, RU, panel, and port), and status. A run with a blank Circuit that is patched to a strand carrying the circuit is listed too, marked **via strand N of** its fiber cable.
+- each fiber strand whose Circuit is that ID, with its trace: the A end, every splice point it passes through, the Z end, and the total splice loss when the splices record one.
+
+IDs match with case ignored. **Open in cable map** opens a run on the **Schedule** tab, filtered to its Cable ID, and a strand on the **Fiber strands** tab with its fiber cable chosen. A cable map that cannot be read is skipped. When nothing carries one of its circuits, the section says how to set one. A circuit ID change does not rewrite run or strand circuits.
 
 Changing a circuit ID that a diagram uses opens the same dialog as a cable map: **Update diagrams** saves the inventory, then rewrites the matching `circuit:` tags, skipping and naming a diagram that someone is editing or that changed since it was read. **Change only this document** leaves the diagrams as they are. A blank ID, a change of case alone, and a deleted row do not ask.
 
@@ -1610,6 +1640,43 @@ The Template gallery has a **Change runbooks** section after **Circuit inventori
 
 **Use template**, **Create as template**, and the **User created** cards work the same way as [circuit templates](#circuit-templates). The command palette lists each one as **New change runbook from template:**. Saved runbook templates are `<data>/.templates/runbooks/<id>.json`. `GET` and `POST /api/runbook-templates`, `GET` and `DELETE /api/runbook-templates/:id`, and `POST /api/runbook-templates/:id/rename` list, create, read, delete, and rename them. They are browser routes. `GET /api/v1/runbooks/templates` lists the built-in and saved templates, and `POST /api/v1/runbooks` with a `template` id creates a file from one. See [Tool documents](Automation-API#tool-documents).
 
+## Impact view
+
+**Impact view**, under **Tools** in the sidebar and in the command palette, lists what the library records as depending on one thing, before you change it. Search for a device, a PDU, a cable, a fiber cable, or a circuit, and choose a match. Or open it on a row: choose a cell or select one row, then **Impact**, in a cable map's **Schedule**, a circuit inventory, or a rack elevation's **Devices** or **Power** tab. The **Fiber strands** tab has **Impact** for the chosen fiber cable. Open edits are saved first.
+
+The page reads the saved library and changes nothing. It answers "if this is out of service, what goes with it?" in up to six tables, each with links that open the row:
+
+| Table | What it lists |
+| --- | --- |
+| Power | For a PDU, each device with a power supply on it, the outlet, and the result. See [Power](#power-in-the-impact-view) |
+| Devices | Each device that loses a recorded connection, with the cable or circuit and the port, and how many other cables the device keeps. The far end of an affected circuit is included. A device that keeps none comes first |
+| Circuits | Circuits carried on the affected cabling, and circuits whose A or Z device is the chosen device. An ID that no inventory lists is marked |
+| Cabling | The cable runs, fiber cables, and strands on the path. Cabling reached through a panel or splice is marked **Further along the path** |
+| Addresses | For a device, the hosts an IP and VLAN plan records on it. For a PDU, the hosts on the devices that lose power |
+| Documents to check | Diagrams with a `device:`, `cable:`, or `circuit:` tag for any of it, and change runbooks with a step that targets it |
+
+Cabling is followed through patch panels, fiber strands, and splices to the next device, and stops there. A device is a patch panel when its **Role** in a rack elevation is **Patch panel**. With no role recorded, a cable end on the front or rear of a port counts as a panel. Two cables meet at a panel when they name the same port, and not when both are on its front or both on its rear.
+
+It covers recorded cabling only. It does not know about routing, spanning tree, link aggregation, or failover, so a device that loses one cable may keep working, and a missing record is not proof that nothing depends on a cable. Abandoned runs, disconnected circuits, and runbooks with an outcome are left out. When another device has the same name, the page says so, because a circuit or an address gives only the name. Each table lists at most 500 rows.
+
+### Power in the Impact view
+
+Choose a PDU to see what losing it does. Each device's **PSU 1 PDU** and **PSU 2 PDU** columns decide the result:
+
+| Result | When |
+| --- | --- |
+| **Loses power** | Every recorded power supply is on this PDU |
+| **Stays up** | Another PDU in the rack still feeds it |
+| **Check** | The record cannot say: a power supply names a PDU that is not in the device's rack, or **Power supplies** is higher than the number that name a PDU |
+
+The other tables follow every device that loses power, as if you had chosen all of them. **Connected devices** lists the devices on the far side of their cabling and circuits. A device marked **Check** or **Stays up** is not followed. Choose **Impact** on its own row to see what it carries. A patch panel's cabling is not followed either, because a panel passes a signal without power.
+
+A note names any PDU in the rack that would carry more than 80% of its rating once the load moves to it. The load is the same as in **Space and power by rack**: typical power, or max power when typical is blank. A PDU with no amps gets no note.
+
+It starts at the PDU. A UPS, a breaker, or a source panel cannot be chosen, and two PDUs with the same **Source panel** are not treated as one. Check those by hand.
+
+The same report is `GET /api/v1/impact` and the `nerdgram_impact` MCP tool.
+
 ## Rack elevations
 
 **Rack elevation** is under **Tools**, after **Change runbook**, and **Rack elevations** is in the command palette. A rack elevation records the racks in a room, the devices at their rack units, and the PDUs and feeds that power them. It draws the racks as you would see them standing in the aisle, one rack unit at a time. A rack elevation is a `.racks.json` file in the library, next to diagrams, cable maps, circuit inventories, and change runbooks. You can keep as many as you like, in any folder. A `.mmd` file, a cable map, a circuit inventory, and a change runbook are never rewritten, moved, or deleted by this tool. GitHub sync does not upload `.racks.json` files.
@@ -1622,7 +1689,7 @@ On the dashboard, rack elevations have their own collapsible **Rack elevations**
 
 ### Site
 
-The editor has five tabs: **Elevation**, **Site**, **Racks**, **Devices**, and **Power**. The left and right arrow keys, Home, and End move between them. **Site** has folding groups, the same as a change record.
+The editor has six tabs: **Elevation**, **Site**, **Racks**, **Devices**, **Ports**, and **Power**. The left and right arrow keys, Home, and End move between them. **Site** has folding groups, the same as a change record.
 
 | Group | Fields |
 | --- | --- |
@@ -1635,7 +1702,7 @@ A new rack elevation uses kg, 42U racks, and 208 V. A rack with no height uses t
 
 ### Racks, devices, and power
 
-**Racks**, **Devices**, and **Power** are grids with the same toolbar as the other tools: **Add**, **Copy**, **Duplicate**, **Delete**, **Move up**, **Move down**, **Fill down**, **Bulk edit**, **Columns**, **Filter**, and **Group**. **Columns** shows or hides any column. Arrow keys move between cells, and a spreadsheet paste fills the visible rows from the active cell.
+**Racks**, **Devices**, **Ports**, and **Power** are grids with the same toolbar as the other tools: **Add**, **Copy**, **Duplicate**, **Delete**, **Move up**, **Move down**, **Fill down**, **Bulk edit**, **Columns**, **Filter**, and **Group**. **Columns** shows or hides any column. Arrow keys move between cells, and a spreadsheet paste fills the visible rows from the active cell.
 
 | Grid | Columns | Hidden in a new document |
 | --- | --- | --- |
@@ -1647,7 +1714,8 @@ A new rack elevation uses kg, 42U racks, and 208 V. A rack with no height uses t
 - **Face** is Front or Rear. A **Full depth** device shows from both faces.
 - Role suggests Router, Switch, Firewall, Load balancer, Server, Storage, Patch panel, Cable manager, UPS, KVM or console, Optical, Shelf, Blank panel, and Other. Device status suggests Planned, Staged, Active, Failed, Decommissioning, and Offline.
 - A PDU's **Feed** is A, B, or Single, and its **Mounting** is 0U left, 0U right, or Rack mounted. A device's PSU columns name the PDU and outlet each power supply plugs into.
-- Renaming a rack in the Racks grid renames it on its devices and PDUs too.
+- Renaming a rack in the Racks grid renames it on its devices, ports, and PDUs too.
+- Renaming a device that other documents use asks whether to rename it there too. See [Rename a device everywhere](#rename-a-device-everywhere).
 
 Under the Power grid, **Space and power by rack** lists each rack's units used and free, typical power against its budget, the load on feed A and feed B, the watts with no PDU connection, and the weight against the rack's max weight. A PDU is planned to 80% of its rating. A device on two feeds splits its draw between them, and **on failover** shows what one feed carries when the other is lost. A value over its limit is shown in the warning color.
 
@@ -1662,6 +1730,39 @@ The Devices warnings also check each device's **Management address** against eve
 
 The plans are read when the rack elevation opens and again when the window regains focus, so a plan edited in another tab is seen. Edits to the Devices grid are checked as you type. Neither document is changed. A rack elevation that no plan links shows none of these warnings. In the plan, the matching check is under [Hosts](#hosts).
 
+### Device ports
+
+**Ports** records the ports on a switch, router, firewall, patch panel, server, or any other named device. Each row is one port. Its **Rack** and **Device** say which device it is on. The columns are Rack, Device, Port, Description, Type, Speed, Mode, VLAN, Tagged VLANs, Port channel, PoE, IP address, Status, and Notes. PoE and IP address start hidden. Ports are typed, pasted, or imported. NerdGram does not contact the device.
+
+**Add ports** fills a device from a pattern. Choose the device, type the names, and set a type, speed, mode, VLAN, and status for all of them:
+
+| Pattern | Adds |
+| --- | --- |
+| `Gi1/0/1-48, Te1/1/1-4` | 48 access ports and 4 uplinks |
+| `Gi[1-2]/0/[1-48]` | 48 ports on each member of a two-switch stack |
+| `ge-0/0/0-47` | 48 ports that count from 0 |
+| `1-24` | 24 patch panel ports |
+
+The dialog shows how many ports it adds. A name the device already has is skipped. One pattern adds up to 1,000 ports. **Add one port** adds one, with the next name after the last port.
+
+The Devices grid has a **Ports** column after **Name**. A count opens that device's ports, and a device with none offers **Add ports** when its role usually has ports. On the Ports tab, **Device** shows one device or every device. Rows pasted past the end go on the device that is showing.
+
+Ports stay with their device. Renaming a device, moving it to another rack, or renaming its rack changes its ports too. A deleted device leaves its ports in the grid with a warning, so you can move or delete them.
+
+**VLAN** is the access or native VLAN, from 1 to 4094. **Tagged VLANs** is a list such as `10,20-30`, or `all` or `none`. Warnings name a port with no name or no device, a port listed twice on one device, a device that is not in the Devices grid, and a VLAN that does not read as one. Nothing blocks a save.
+
+**Connected to** shows the cable runs and circuits that name the port, each with its other end. A link opens that row. Nothing is typed here, and it is not saved in the rack elevation. A cable end matches when its **Panel** and **Rack** are the device's name and rack, and its **Port** is the port. A circuit matches by its A or Z device and port. Common spellings match, so `Gi1/0/1` finds `GigabitEthernet1/0/1`, and panel port `1` finds `01`. The column reads the saved files when the rack elevation opens, after a port or device changes, and when the window regains focus. It is not in exports or Present.
+
+These warnings cover only devices that have ports recorded:
+
+- A cable map or circuit inventory uses a port the device does not list. The ports are listed once per device and document.
+- A port has more than one cable. A patch panel port may have one on the front and one on the rear. Strands of one fiber cable count as one cable. Abandoned runs are not counted.
+- A port's VLAN is in no IP and VLAN plan that links this rack elevation. VLAN 1 is not checked. A tagged range passes when a plan has any VLAN in it.
+
+`GET /api/v1/racks/ports` and the MCP tool `nerdgram_port_usage` return each port's connections and the first two kinds of warning. The document check returns all three.
+
+A NerdGram release from before device ports drops them when it saves the file. If several installs share one folder, upgrade them all before you record ports.
+
 ### Elevation
 
 **Elevation** draws each row of racks side by side, as you would see them standing in the cold aisle. Each rack has its rails, a unit number on both sides of every unit, and each device drawn at its units and height, colored by role, with its name, model, and units. Patch panels show ports, cable managers show their fingers, and empty units stay open so free space is easy to see. A Planned or Staged device has a dashed outline, a Failed device has a red status light, and two devices that share a unit are outlined in red. Under each rack are its units used, power by feed, and weight.
@@ -1672,20 +1773,20 @@ The plans are read when the rack elevation opens and again when the window regai
 
 The open rack elevation uses the same full-bleed editor as a cable map: the folder breadcrumb, the status pill, **Back to rack elevation**, **More** (Create as template, History, and Bookmark), and **Export**. The breadcrumb file name renames the file and keeps the edit lock. Tags use the same tag box as diagrams and cable maps.
 
-Saving works the same way as a cable map: a new rack elevation is written to disk right away, the editor saves about 500 ms after a change, a cell is kept until you leave it or press Enter, and the lock, the read-only state, **Take over**, and the conflict dialog behave the same. **History** lists earlier saves, and **Compare** shows **Side by side** and **Text** with a change summary. When the two versions differ, [Escalate to change runbook](#escalate-to-change-runbook) drafts a runbook with one step per changed rack, device, or PDU. **Present** (F5) shows the elevation read-only, with zoom, Fit, and Title, and the bar switches to the site and each grid. A saved rack elevation is up to 8 MB, 2,000 racks, 20,000 devices, and 5,000 PDUs.
+Saving works the same way as a cable map: a new rack elevation is written to disk right away, the editor saves about 500 ms after a change, a cell is kept until you leave it or press Enter, and the lock, the read-only state, **Take over**, and the conflict dialog behave the same. **History** lists earlier saves, and **Compare** shows **Side by side** and **Text** with a change summary. When the two versions differ, [Escalate to change runbook](#escalate-to-change-runbook) drafts a runbook with one step per changed rack, device, port, or PDU. **Present** (F5) shows the elevation read-only, with zoom, Fit, and Title, and the bar switches to the site and each grid. A saved rack elevation is up to 8 MB, 2,000 racks, 20,000 devices, 20,000 ports, and 5,000 PDUs.
 
 ### Import a rack table
 
-**Import CSV** reads a CSV or tab-separated table with a header row, pasted or uploaded as `.csv`, `.tsv`, or `.txt`. A plain table is read as devices. Headers are matched by column name, and common spellings such as `U`, `RU`, `Hostname`, and `Size` are matched too. A device or PDU that names a rack the file does not list adds that rack. A CSV exported from a rack elevation fills the site, racks, devices, and PDUs. A column that matches nothing is listed as skipped. Review shows the first rows and the counts. **Continue** asks for the file name and folder, and nothing is written until you create it.
+**Import CSV** reads a CSV or tab-separated table with a header row, pasted or uploaded as `.csv`, `.tsv`, or `.txt`. A plain table is read as devices. Headers are matched by column name, and common spellings such as `U`, `RU`, `Hostname`, and `Size` are matched too. A device, port, or PDU that names a rack the file does not list adds that rack. A CSV exported from a rack elevation fills the site, racks, devices, ports, and PDUs. A column that matches nothing is listed as skipped. Review shows the first rows and the counts. **Continue** asks for the file name and folder, and nothing is written until you create it.
 
 ### Rack elevation export
 
 **Export** offers CSV, JSON, SVG, PNG, PNG (transparent), JPG, PDF, Print, and **Share (HTML)**. The pictures use the face, row, and rack chosen on the Elevation tab.
 
 - **SVG**, **PNG**, and **JPG** are the elevation picture, `<name>-elevation.svg`. A very tall picture is saved as numbered PNG or JPG pages so it stays readable. **PNG (transparent)** leaves out the page background.
-- **PDF** is a white landscape document. Each row of racks is on its own page, scaled to fit. The site record and the Racks, Devices, and Power tables follow, each on a new page.
+- **PDF** is a white landscape document. Each row of racks is on its own page, scaled to fit. The site record and the Racks, Devices, Ports, and Power tables follow, each on a new page.
 - **Print** prints the same pages, whichever tab is open, and the editor on screen does not change.
-- **CSV** is the whole document in one file, `<name>-racks.csv`: a **Site** section, then **Racks**, **Devices**, and **Power**, each with a title row and a header row. It imports back with **Import CSV**. A cell that starts with `=`, `+`, `-`, or `@` is written so a spreadsheet does not run it as a formula.
+- **CSV** is the whole document in one file, `<name>-racks.csv`: a **Site** section, then **Racks**, **Devices**, **Ports** when there are any, and **PDUs**, each with a title row and a header row. It imports back with **Import CSV**. A cell that starts with `=`, `+`, `-`, or `@` is written so a spreadsheet does not run it as a formula.
 - **Share (HTML)** is one offline HTML file with the row pictures, the site, and the tables. The card **Share** button downloads that same file.
 
 ### Rack elevation templates
@@ -1700,7 +1801,40 @@ A diagram links a rack elevation with **Add from rack elevation**, and tags its 
 
 ### Cable maps that link a rack elevation
 
-**Where used**, after the view tabs, opens a panel above the current view. It lists the cable maps that link this rack elevation with **Rack elevations** on their Schedule tab, each with **Open in cable map**. Under **Patch panels**, each device whose role is **Patch panel** shows its rack, its RU, how many distinct ports the linked cable maps land on it, those ports, and each map with its own count. A cable end lands on a panel when it names the same rack and either the panel's name or an RU the panel covers. Ports compare with case ignored. A cable map that does not link this rack elevation is not counted. **Refresh** reads the library again. With no link, the panel explains how to add one. See [Check a schedule against rack elevations](#check-a-schedule-against-rack-elevations). **Change runbooks**, at the end, lists the change runbooks with a step whose **Target or CI** names this rack elevation, with each step as the steps table numbers it, such as **Rollback 2**, and its task, and **Open in runbook**. See [Steps](#steps).
+**Where used**, after the view tabs, opens a panel above the current view. It lists the [devices other documents use](#where-a-rack-device-is-used), then the cable maps that link this rack elevation with **Rack elevations** on their Schedule tab, each with **Open in cable map**. Under **Patch panels**, each device whose role is **Patch panel** shows its rack, its RU, how many distinct ports the linked cable maps land on it, those ports, and each map with its own count. A cable end lands on a panel when it names the same rack and either the panel's name or an RU the panel covers. Ports compare with case ignored. A cable map that does not link this rack elevation is not counted. **Refresh** reads the library again. With no link, the panel explains how to add one. See [Check a schedule against rack elevations](#check-a-schedule-against-rack-elevations). **Change runbooks**, at the end, lists the change runbooks with a step whose **Target or CI** names this rack elevation, with each step as the steps table numbers it, such as **Rollback 2**, and its task, and **Open in runbook**. See [Steps](#steps).
+
+### Where a rack device is used
+
+Under **Devices**, **Where used** lists each named device that another document names, its rack, and each document with links to the first three places. A link opens that row, or that line of a diagram. The name matches the whole field, with case ignored, in:
+
+| Document | Field |
+| --- | --- |
+| Diagram | `device:` tags |
+| Cable map | The panel at either end of a run, and a fiber cable's A or Z end |
+| Circuit inventory | A device and Z device |
+| IP and VLAN plan | A host's Device |
+| Change runbook | A step's Target or CI |
+| Another rack elevation | A device's Name |
+
+- A diagram, cable map, or plan that links rack elevations counts only when it links this one. One that links none counts by name.
+- A cable end counts when it names the device's rack, and its building, floor, and room do not disagree with this rack elevation. An end with no rack counts only when the cable map links this rack elevation and one rack holds a device with that name. A fiber cable's end takes its rack from a run patched to it. An end that names a splice point is not a panel.
+- Notes, node labels, hostnames, and a target that lists several devices are not read. [Find a value](#find-a-value) finds those.
+
+The list is read when the rack elevation opens, after a device's name or rack is saved, and on **Refresh**.
+
+### Rename a device everywhere
+
+Change a device's **Name** on the Devices tab. When other documents use the old name, a dialog lists them with a checkbox each:
+
+- **Rename in documents** saves the rack elevation, then changes the name in each checked document. If the rack elevation does not save, nothing else is changed.
+- **Change only this rack elevation** leaves the other documents as they are.
+- **Cancel** puts the old name back.
+
+A document starts unchecked when the name could mean something else, and says why: another rack holds a device with the same name and the document does not say which rack, the document is another rack elevation with its own device of that name, or it is a runbook with an **Outcome**, which is a finished record. The dialog also warns when the rack elevation already has a device with the new name.
+
+A document someone is editing, or one that changed since it was read, is skipped. So is one that cannot be saved as it stands, such as a plan with an overlap that has no approval. The message afterward names what was changed and what was skipped. Each changed document keeps a revision in **History**. A change of case alone does not ask, because names match with case ignored.
+
+`GET /api/v1/racks/usage` and `POST /api/v1/racks/rename-devices` do the same from a script. See [Tool documents](Automation-API#tool-documents).
 
 ## IP and VLAN plans
 
@@ -1884,21 +2018,37 @@ The picture is saved as `<name>.topology.json` next to the diagram, and the path
 
 ### How it looks
 
-Both views use the same starburst. Devices are small chassis shapes coloured by role: router, switch, firewall, access point, phone, server, or other. The colours come from the app theme. Router, switch, firewall, phone, access point, host, and other each have their own hue, tuned for light and dark. Links use one colour and a port-channel bundle uses another. In 3-D those colours, and the pulse dots, stay the same from every camera angle. The floor and the ring can stay softer. Selecting or hovering a device uses the theme accent. The cards use the theme surface and text, and the legend matches the chassis.
+Both views use the same starburst, and each device looks like the equipment it is:
 
-Switching the theme updates both views. A legend sits on the picture. Links are gentle curves, and parallel links between the same pair fan apart. **Link pulses** sends a dot along each curve. Labels are cards sized to the whole name, so a long hostname is not cut off at either end. The card stays wider than that name after the picture is fitted to the pane. **Short names** shows only the first label of the name. The full name stays on the button and in the details. This browser remembers the choice. With nothing saved, a diagram of 24 or more neighbors starts on short names, and you can switch back to the full name.
+| Role | What it looks like |
+| --- | --- |
+| Router | A chassis with interface cards, vents, and the four-arrow mark |
+| Switch | A rack unit with two rows of ports, SFP cages, and the two-arrow mark |
+| Firewall | A chassis with a shield and a lit brick pattern |
+| Access point | A flat unit on a stand with a Wi-Fi mark |
+| Phone | A desk phone with a handset, a screen, and keys |
+| Server | A tower of drive bays |
+| Other | A small appliance with a light band |
 
-Each card sits next to its device, offset along that device's spoke. A card that has to move to avoid another card keeps a thin line back to the device. A card that cannot find a free spot stays off until you select, focus, or hover that device. Hovering shows the full name, including when short names are on.
+In a routing view, **Upstream** is a cloud. In a MAC view, a switch port is a network jack. The device the paste came from is larger and has a ring around it. A device that is not known is see-through in 3-D and dashed in 2-D. The legend and the neighbor list use a small symbol for each role.
 
-![A synthetic lab in 3-D: role-coloured chassis, curved links, and hostnames that fit on their cards.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/topology-3d.png)
+The colours come from the app theme. Router, switch, firewall, phone, access point, server, and other each have their own hue, tuned for light and dark. Links use one colour and a port-channel bundle uses another. In 3-D those colours stay the same from every camera angle. Selecting or hovering a device lights it in the theme accent. A selected device grows a little, and the devices it connects to stay lit while the rest fade.
 
-![The same synthetic lab in 2-D, with the same roles, curves, and label cards.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/topology-2d.png)
+In 3-D the devices reflect light, cast soft shadows, and stand on a ringed floor. Links are round cables that plug into the side of each device. With more than 80 devices, the models leave out their smallest parts so that the picture stays smooth.
+
+Switching the theme updates both views. A legend sits on the picture. Links are gentle curves, and parallel links between the same pair fan apart. **Link pulses** sends light along each link and makes the status lights blink. In 2-D the status lights hold still with more than 80 devices. When your system asks for reduced motion, the lights stay still and the camera moves at once. Labels are cards sized to the whole name, so a long hostname is not cut off at either end. The card stays wider than that name after the picture is fitted to the pane. **Short names** shows only the first label of the name. The full name stays on the button and in the details. This browser remembers the choice. With nothing saved, a diagram of 24 or more neighbors starts on short names, and you can switch back to the full name.
+
+Each card sits next to its device, offset along that device's spoke. In 3-D the card moves as you orbit so that it does not cover its device, and it stops growing when it is close to the camera. A card that has to move to avoid another card keeps a thin line back to the device. A card that cannot find a free spot stays off until you select, focus, or hover that device. Hovering shows the full name, including when short names are on.
+
+![A synthetic lab in 3-D: a switch, routers, a firewall, access points, a phone, and servers, joined by curved links to the device in the middle.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/topology-3d.png)
+
+![The same synthetic lab in 2-D, with the same devices drawn from the front.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/topology-2d.png)
 
 ### Controls
 
-The side list shows a role colour, the platform, the management address, and how many links that device has. Choosing a row or a device highlights that device and its links and quiets the rest. The detail card names the platform, the role, the address, the software, and each interface.
+The side list shows a role symbol, the platform, the management address, and how many links that device has. Choosing a row or a device highlights that device and its links and quiets the rest. The detail card names the platform, the role, the address, the software, and each interface.
 
-**Top view** looks down on the starburst. **Reset view** returns to the first angle. **Auto-rotate** turns the 3-D picture until you drag it. Drag orbits, scroll moves, and Ctrl or Cmd with the wheel, or a pinch, zooms. `T` is Top view when focus is not in a text field. The 3-D scene has a soft floor, a pad under each device, and light from the theme. There is no separate colour picked for one theme only.
+**Top view** looks down on the starburst. **Reset view** returns to the first angle. Both glide there, and both set the distance so that every device and card is in the picture. **Auto-rotate** turns the 3-D picture until you drag it. Drag orbits and stays above the floor, scroll moves, and Ctrl or Cmd with the wheel, or a pinch, zooms. `T` is Top view when focus is not in a text field. The 3-D scene is lit from the theme. There is no separate colour picked for one theme only.
 
 Both views list neighbors, stats, and the device you select, including the management address, software version, and MTU when the paste had them. The diagram and the details panel fill the window, and each one scrolls on its own. The page itself does not scroll. A plain wheel scroll moves the 2-D diagram and pans the 3-D diagram. Shift and the wheel moves sideways. Hold Ctrl or Cmd and scroll, or pinch, to zoom. **Zoom in**, **Zoom out**, and **Reset view** do the same, and `+` and `-` zoom when focus is not in a text field. A short hint on the picture says so.
 
@@ -2051,9 +2201,30 @@ The palette lists the actions already in the app: new diagram, paste, folder, im
 
 ### Sidebar search
 
-A 320px page does not scroll sideways. The sidebar search box is labeled **Search**. It matches file names and paths, titles, tags, descriptions, notes, and the visible text in a diagram: node and edge labels, subgraph titles, sequence messages, and similar labels. It does not match a diagram only because the file says `flowchart` or `sequenceDiagram`. Results show the matching text. Opening a result jumps to that line in the editor. The command palette uses the same search. **Names only**, under the search box, limits the dashboard to file names and paths. Diagrams in the trash are not included. The gallery has its own search. Dashboard search does not list the bundled templates.
+A 320px page does not scroll sideways. The sidebar search box is labeled **Search**. It matches file names and paths, titles, tags, descriptions, notes, and the visible text in a diagram: node and edge labels, subgraph titles, sequence messages, and similar labels. It does not match a diagram only because the file says `flowchart` or `sequenceDiagram`. Results show the matching text. Opening a result jumps to that line in the editor. The command palette uses the same search, and also [finds a value](#find-a-value). **Names only**, under the search box, limits the dashboard to file names and paths. Diagrams in the trash are not included. The gallery has its own search. Dashboard search does not list the bundled templates.
 
 Dashboard search pages **Diagrams** and **Cable maps** separately, with the same sizes as the folder lists. The heading count is every match. A new query, **Names only**, or a tag or **Layered only** filter returns to the first page. The old “Showing the first matches.” line is gone. Opening a result leaves the dashboard. Browser Back opens the dashboard again with an empty search box, so that result page is not restored. The command palette and link finder still use the unpaged search, which returns at most 40 hits.
+
+### Find a value
+
+Engineers often start from a value, not a document. With **Names only** off, dashboard search also looks inside every cable map, circuit inventory, change runbook, rack elevation, and IP and VLAN plan, and lists each one whose fields hold the value, in its own section. The card says where the value is and in which field, such as **Cable C-12 · Circuit CKT-1001** or **Device core-sw1 · Serial SN-0001**, and counts any other matches in that document. A match on the file name, path, name, or a tag keeps its own label. Search understands a few kinds of value:
+
+- An IPv4 or IPv6 address, such as `10.20.30.7`, matches a subnet that holds it and a host with that address.
+- A prefix, such as `10.20.0.0/16`, matches that subnet, the subnets and hosts inside it, and a larger block that holds it.
+- `VLAN 30`, `vlan:30`, and a bare `30` match VLAN fields, including lists such as `10, 30` and ranges such as `20-40`, and `vlan 30` written in text.
+- Anything else, such as a circuit ID, a serial number, an asset tag, or a device name, matches with case ignored.
+
+A card found by its value opens the document on the first match:
+
+- A cable map opens the schedule filtered to the Cable ID, **Fiber strands** on that fiber cable, or **Splices** on that splice point.
+- A circuit inventory, change runbook, rack elevation, or IP and VLAN plan opens the tab and the page that hold the row, with the cursor in the matched field. A match in the change record, **Site**, or **Plan** form opens the group that holds the field.
+- A column the document hides, such as **Serial** on rack devices, shows while you are there. The document's **Columns** choice does not change.
+
+A card found by its file name, path, name, or a tag opens at the top. The link holds the place, so a copied link opens there too. A row that was deleted since then opens the tab and moves nowhere.
+
+The command palette finds values too. Press **Ctrl+K**, or **Cmd+K** on a Mac, and type two or more characters. Each value row shows the document, its kind, the row, the field, and the value, and opens on that match, also when the document is already open. The palette lists at most 12 value rows and 3 for one document, exact matches first. It lists a diagram by value for an address, a prefix, or a VLAN, and opens it on the source line. A diagram that the text search already lists is not repeated.
+
+On the dashboard, diagrams keep their own text search. The server reads the library on each search and keeps no index. It lists at most 200 documents and 20 matches in each. The same search is `GET /api/v1/find`, `nerdgram find`, and the `nerdgram_find_value` MCP tool, which also look in diagram source lines. See [API](Automation-API), [CLI](Command-Line-Tool), and [MCP](MCP-Server).
 
 ### Replace across diagrams
 
@@ -2177,15 +2348,76 @@ A node that is already in a subgraph stays there. That includes a subgraph you w
 
 ### Opening the gallery
 
-**New diagram** on the dashboard, **Browse templates** on the Paste Mermaid page, **Template gallery** in the sidebar, and the command palette all open the gallery at `/templates`. The gallery header is **About**, **Docs**, **Support**, **Commands**, and **Back to dashboard**. It does not include **Paste Mermaid**. The command palette still lists **Paste Mermaid**. **Expand all** and **Collapse all** sit with the category filters and open or close the sections that are showing, including while a search or filter is active. The palette lists **Open template gallery** and **New from template:** plus each template name. Those commands do not add a shortcut.
+**New diagram** on the dashboard, **Browse templates** on the Paste Mermaid page, **Template gallery** in the sidebar, and the command palette all open the gallery at `/templates`. The gallery header is **About**, **Docs**, **Support**, **Commands**, and **Back to dashboard**. It does not include **Paste Mermaid**. The command palette still lists **Paste Mermaid**. The palette lists **Open template gallery** and **New from template:** plus each template name. Those commands do not add a shortcut.
 
 ### Categories
 
-The gallery is one section per category, in this order: Network, Software, Internet & Cloud, Security, OT & Industrial, Data Center, Operations & Planning, Cable maps, Circuit inventories, then User created. Each heading has a count and a collapse chevron. The open or closed choice is saved in this browser. Chips at the top jump to a section. Every category is shown, including one with no templates. An empty section says “No templates here yet.” User created also says to open a diagram, cable map, or circuit inventory and choose **Create as template**. A search or a type or tag filter hides sections with no matches. Choosing one category shows that section.
+The gallery opens on an overview of categories. It does not list every template at once. Each category is drawn as a folder, with a tab and the edges of papers showing above the front. The folder shows the category name, one line about what it holds, and how many templates are inside, such as **15 templates**. It does not show a template preview or diagram types, so a folder never looks like a template. The folders sit on three shelves:
+
+| Shelf | Categories |
+| --- | --- |
+| **Diagrams** | Network, Software, Internet & Cloud, Security, OT & Industrial, Data Center, Operations & Planning, Project Planning, Workflows, Data, Analytics & Frameworks, AI & ML |
+| **Tools** | Cable maps, Circuit inventories, Change runbooks, Rack elevations, IP and VLAN plans |
+| **Yours** | User created |
+
+Every category has a folder, including one with no templates. An empty folder has a dashed outline, no papers, and says **No templates yet**.
+
+With **List** chosen (see [Grid and List](#grid-and-list)), each shelf shows one row per category instead: a small folder, the name, the same one-line description, and the count. An empty category's row has a dashed outline. Rows open a category the same way folders do.
+
+**Sort**, beside the Type and Tag menus on the overview, orders the categories:
+
+| Sort | Order |
+| --- | --- |
+| **Gallery order** | The order in the table above. This is the default. |
+| **Name, A to Z** | By category name. |
+| **Name, Z to A** | By category name, reversed. |
+| **Most templates** | Largest count first. Categories with the same count sort by name. |
+| **Fewest templates** | Smallest count first, so empty categories lead. Ties sort by name. |
+
+Each shelf is sorted on its own, and the shelves stay in the order Diagrams, Tools, Yours. The category list beside an open category and the groups of search results follow the same order. The choice is saved in this browser and is not stored on the server. Sort is not shown inside a category.
+
+Click a folder to open that category. The address becomes `/templates?category=<name>`, so Back returns to the overview and a link opens the same category. Older links that end in `#template-<category>`, such as `/templates#template-cable-maps`, open that category too. The category view has:
+
+- a breadcrumb, **Template gallery / <category>**. **Template gallery** returns to the overview.
+- a list of every category on the left, with counts, grouped by the same shelves. The open category is marked. On a narrow window the list is a row of chips above the templates that scrolls sideways and keeps the open category in view.
+- the category name, its template count, and its one-line description.
+- the templates, under subgroup headings when the category has them. See [Subgroups](#subgroups).
+
+An empty category says “No templates here yet.” User created also says to open a diagram, cable map, or circuit inventory and choose **Create as template**.
+
+### Search and filters
+
+The search field, the **Type** menu, and the **Tag** menu sit in one toolbar on both the overview and a category. They always cover the whole gallery, wherever you use them. The Type and Tag menus list every type and tag in the gallery. **Clear** appears while any of them is set.
+
+- On the overview, the folders are replaced by the matches, grouped by category, with a count such as **3 templates match across the gallery.**
+- In a category, the matches replace that category's list. The open category's matches come first, marked **This category**, followed by the other categories. The breadcrumb and the category list stay, so you can see where you started.
+- Each other category's group has **Open category**. Opening a category from a group, a folder, the category list, or the breadcrumb clears the search and the menus, and shows that whole category.
+
+Search matches the name, description, tags, category, subgroup, and diagram type. When nothing matches, the page says so and offers **Clear search and filters**, which returns to what you were browsing.
+
+### Grid and List
+
+**Grid** and **List** sit at the right of the toolbar, with the same names as the dashboard's view switch. On the overview, Grid shows each category as a folder and List shows one row per category. In a category and in search results, Grid shows a card per template: a preview, the name, a short description, the category and diagram type, and the actions. List shows one compact row per template: a small preview, the name, the description, tags, a diagram type chip, and the same actions. The choice applies to the overview, every category, and search results. It is saved in this browser, and Grid is the default. It is not stored on the server. A choice saved by an earlier release, when Grid was called **Cards**, opens as Grid.
+
+### Subgroups
+
+A category can split its templates under headings. Each heading shows a count. Network has **Topologies** and **Protocols & specifications**. Project Planning has **Schedules & Boards** and **Trees & Brainstorming**. Workflows has **Specialized Flows** and **Data & Metadata**. Data, Analytics & Frameworks has **Charts & Flows** and **Analysis Models**. AI & ML has **Agents & Pipelines**, **Model Architectures**, and **Evaluation & Data**. A shipped template names its heading with `group` in the `nerdgram` front matter block. Headings appear in the order of their first template. A template with no group, in a category that has groups, is listed last under **More templates**. A category with no groups is one list. User templates have no subgroup.
 
 ### Cards
 
-Each card shows a preview, the name, a short description, a category, and the diagram type. Search matches the name, description, tags, category, and diagram type. The category, type, and tag menus narrow the grid further. **Present** opens a diagram template full screen without copying it. A cable map card shows a short text preview of the run count and the plant instead of a Mermaid drawing, and it does not offer Present. Presentation for a cable map is the Present control in the cable editor, after the draft is open. Shipped templates have no Edit, Rename, or Delete.
+Each template shows a preview, the name, a short description, a category, and the diagram type. **Present** opens a diagram template full screen without copying it. Shipped templates have no Edit, Rename, or Delete.
+
+A diagram template's preview is drawn from its Mermaid source. A template for one of the tools has no Mermaid source, so its preview is a small picture drawn from the template's own document, and its counts and summary sit in the line under the description:
+
+| Template | Picture |
+| --- | --- |
+| Cable map | Each building as a column with its floors stacked, top floor first, and its rooms or closets as boxes. Runs between two rooms are one line with a count, such as **×6**. Fiber is the accent color and copper is the warm color. A run past a building in between arcs over it. When every run stays in one room, the boxes are racks or panels. |
+| Circuit inventory | Sites on the left and carriers, carrier POPs, or far sites on the right, with one line per circuit. A faster circuit draws a thicker line. LTE, 5G, and other wireless circuits are dashed. A circuit pending disconnect is dashed in the error color. |
+| Change runbook | A bar of the phases in step order, each sized by its steps' durations, then the step count, the total time, and the first steps with a checkbox, a phase mark, and the duration. Rollback is in the error color. |
+| Rack elevation | Up to six racks side by side, drawn to their heights, with each front-mounted device on its units in a color for its role. Each rack's name is underneath. |
+| IP and VLAN plan | A bar per address family, IPv4 and IPv6, with a segment per subnet in address order, colored by purpose. Then the first subnets, each with a VLAN chip in the same color, the prefix, and the name. |
+
+The pictures use the theme colors, so they follow Light, Dark, and Match system. In **List**, the small preview drops the text and keeps the shapes. A user template is drawn from the document saved with it. A template whose document has nothing to draw, such as an empty cable map, shows the tool's name instead. Tool templates do not offer Present. Presentation for a cable map is the Present control in the cable editor, after the draft is open.
 
 ### Use template
 
@@ -2199,13 +2431,32 @@ Each card shows a preview, the name, a short description, a category, and the di
 
 ### Shipped templates
 
-Shipped templates include a network topology, a home lab, and enterprise starters for a dual-datacenter hub-and-spoke with a DCI, a datacenter east-west breakout, a three-tier campus, a collapsed-core branch, an SD-WAN overlay, dual-ISP BGP, and out-of-band management (Network), a flowchart and a sequence (Software), WAN, internet edge, a cloud VPC, and hub networks for Azure, AWS, and GCP (Internet and Cloud), a firewall rule policy, a physical security system, and an IT and OT segmentation map (Security), Purdue, SCADA, an electric cooperative, a water plant, and a refinery (OT and Industrial), and a rack elevation (Data Center), plus the remaining WAN, security, industrial, data center, and planning starters. Planning includes radial maps for a project, a network refresh, and an incident postmortem. Addresses in them are documentation ranges from [RFC 1918](https://www.rfc-editor.org/rfc/rfc1918) and [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737). Autonomous system numbers are documentation values (64496–64511) or private values (65000 and up).
+Shipped templates include a network topology, a home lab, and enterprise starters for a dual-datacenter hub-and-spoke with a DCI, a datacenter east-west breakout, a three-tier campus, a collapsed-core branch, an SD-WAN overlay, dual-ISP BGP, and out-of-band management (Network), a flowchart and a sequence (Software), WAN, internet edge, a cloud VPC, and hub networks for Azure, AWS, and GCP (Internet and Cloud), a firewall rule policy, a physical security system, and an IT and OT segmentation map (Security), Purdue, SCADA, an electric cooperative, a water plant, and a refinery (OT and Industrial), and a rack elevation (Data Center), plus the remaining WAN, security, industrial, data center, and planning starters. Planning includes radial maps for a project, a network refresh, and an incident postmortem.
+
+Templates for the other Mermaid diagram types:
+
+| Category | Subgroup | Templates |
+| --- | --- | --- |
+| Network | Protocols & specifications | IPv4, TCP, and VXLAN header layouts (packet), network design requirements (requirement), ACL entry syntax and IPv4 prefix grammar (railroad) |
+| Project Planning | Schedules & Boards | network rollout schedule (Gantt), network ops board (Kanban), site build-out timeline |
+| Project Planning | Trees & Brainstorming | site survey mindmap, project budget treemap, automation repo tree view |
+| Workflows | Specialized Flows | new hire access journey, switch port request (event modeling), NOC alert triage agent (agentflow) |
+| Workflows | Data & Metadata | device record (JSON data card), automation inventory (YAML data card), config change branches (Git graph), renderer diagnostics (info) |
+| Data, Analytics & Frameworks | Charts & Flows | WAN traffic mix (pie), link utilization (XY chart), platform comparison (radar), risk priority matrix (quadrant), traffic flow (Sankey) |
+| Data, Analytics & Frameworks | Analysis Models | NetDevOps skills (Venn), packet loss fishbone (Ishikawa), network services Wardley map, incident response Cynefin |
+| AI & ML | Agents & Pipelines | RAG support assistant and multi-agent change research (agentflow, with tool calls, decisions, and failure paths), MLOps training pipeline (flowchart), LLM tool call with a timeout fallback (sequence) |
+| AI & ML | Model Architectures | CNN image classifier, transformer encoder block, and LSTM traffic forecaster, drawn layer by layer as flowcharts |
+| AI & ML | Evaluation & Data | model benchmark radar, training loss curve and inference latency by batch size (XY chart), AI use case matrix (quadrant), model routing and token flow (Sankey), training data mix (treemap) |
+
+All of them use diagram types that ship with Mermaid 13 in NerdGram. No extra plug-in is needed, and they render with no internet connection. **Renderer diagnostics** draws Mermaid's `info` diagram, which shows the Mermaid version this copy of NerdGram uses. Addresses in them are documentation ranges from [RFC 1918](https://www.rfc-editor.org/rfc/rfc1918) and [RFC 5737](https://www.rfc-editor.org/rfc/rfc5737). Autonomous system numbers are documentation values (64496–64511) or private values (65000 and up).
+
+The model architecture templates use flowcharts, one node per layer, because Mermaid 13 has no neural network diagram type. A `neuralnet` type has been proposed upstream but is not in a Mermaid release. Model names in the AI & ML templates are generic, such as Model A, B, and C, and the scores and counts are made up.
 
 Cable maps are not files in `templates/`. The gallery adds Single IDF, MDF and two IDFs, Branch office, Campus backbone, Data center row, and Multi-floor riser. The names in those schedules are synthetic. They are not read from a `.mmd` file, and saving one writes a `.cablemap.json` file right away.
 
 Circuit inventory templates are not files in `templates/` either. The gallery adds Branch office internet, Data center dual carrier, MPLS hub and spokes, SD-WAN underlay, and Voice trunks. See [Circuit templates](#circuit-templates).
 
-Shipped files live in `templates/` at the project root, next to `reference/`. They are not in `diagrams/`, and they are not under `.meta`. To add a shipped template, drop a `.mmd` file in `templates/` and refresh the gallery. The file name is lowercase letters, numbers, and hyphens, such as `lab-wireless.mmd`. Files in subfolders are skipped. Start the file with Mermaid front matter: `title`, `config.theme` set to a built-in Mermaid theme (shipped templates use `classic` or `classic-dark` for the Mermaid 12 light and dark looks, not `default` or `dark`), and a `nerdgram` block with `description`, `tags`, and `category`. The diagram has to be valid Mermaid or the preview shows “Preview unavailable.” No manifest is required. Put `category` in one of the section names above.
+Shipped files live in `templates/` at the project root, next to `reference/`. They are not in `diagrams/`, and they are not under `.meta`. To add a shipped template, drop a `.mmd` file in `templates/` and refresh the gallery. The file name is lowercase letters, numbers, and hyphens, such as `lab-wireless.mmd`. Files in subfolders are skipped. Start the file with Mermaid front matter: `title`, `config.theme` set to a built-in Mermaid theme (shipped templates use `classic` or `classic-dark` for the Mermaid 12 light and dark looks, not `default` or `dark`), and a `nerdgram` block with `description`, `tags`, and `category`, and optionally `group` for a [subgroup](#subgroups) heading. The diagram has to be valid Mermaid or the preview shows “Preview unavailable.” No manifest is required. Put `category` in one of the category names above.
 
 ### User templates
 
