@@ -50,6 +50,9 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
     - [Actions menu](#actions-menu)
     - [Reordering](#reordering)
   - [Diagram health count](#diagram-health-count)
+  - [File and folder menu](#file-and-folder-menu)
+  - [Table row menu](#table-row-menu)
+  - [Drawing menu](#drawing-menu)
   - [Select](#select)
   - [Move to](#move-to)
   - [Folder chooser](#folder-chooser)
@@ -90,6 +93,8 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
 - [Appearance](#appearance)
   - [Settings page](#settings-page)
   - [What follows the choice](#what-follows-the-choice)
+- [Add a shortcut](#add-a-shortcut)
+  - [Shortcut address](#shortcut-address)
 - [Date and time format](#date-and-time-format)
   - [Choices](#choices)
   - [Where the format is used](#where-the-format-is-used)
@@ -249,7 +254,7 @@ Export from the editor is SVG, PNG, JPG, PDF, or one HTML file, and a lab or inv
 - Each picture uses the diagram's theme and background, the same colors you see in the editor. PNG can be saved transparent from the export menu.
 - PNG, JPG, and a PDF that is drawn from the picture scale down from 2× when that canvas would pass the browser's size limit, and a note says the scale that was used.
 - Mermaid 13 draws every label as SVG text, so the words are in the SVG, PDF, and HTML files. Those exports are drawn again with fixed colors in place of theme CSS variables, so the file looks the same in any viewer. If that PDF cannot be built, the PDF is the same picture as the PNG.
-- The HTML file is one page you can send to someone who does not have NerdGram. The dashboard **Share** button writes the same kind of file. The API renders SVG or PNG. The CLI can also write the HTML file.
+- The HTML file is one page you can send to someone who does not have NerdGram. **Share** on the dashboard writes the same kind of file. The API renders SVG or PNG. The CLI can also write the HTML file.
 
 [Share a diagram](#share-a-diagram) and [Suggest groups](#suggest-groups) are the two 2.5.5 pieces. [Diagram checks](#diagram-checks) lists the warnings and the quick fixes.
 
@@ -390,6 +395,7 @@ With layers on, clicking a node or a link in the preview opens the **inspector**
 - **Physical**, **Switching**, **Routing**, and **WAN** sections, with the lens colors, show what the linked documents say about the element's own tags: the cable from the [cable map](#link-a-diagram-to-a-cable-map), the VLANs from the [IP plan](#link-a-diagram-to-an-ip-plan), the subnets and VRFs, and the circuit from the [circuit inventory](#link-a-diagram-to-a-circuit-inventory). On a node, **Physical** also shows the device from a [rack elevation](#link-a-diagram-to-a-rack-elevation): its rack, units, face, status, role, model, and power feeds. Each section has **Open in cable map**, **Open in rack elevation**, **Open in IP plan**, or **Open in circuit inventory** for the document that defines the value. A value no linked document defines is marked ⚠. A section with nothing tagged says so, such as **No circuit on this link.**
 - **Tags** lists the element's tags as chips. **×** on a chip removes that tag from the element's tag lines, and a line left with no tags is removed. **Add tag** adds one or more tags typed in the box, separated by spaces, and suggests the tags the diagram already uses. Both edit the `%% nerdgram:tag` lines in the code, so they save and undo like typing.
 - **Show in code** selects the element's tag line in the code, or the element itself when it has no tag line.
+- Right-click an element for **Show in code**, **Add tag**, and its linked documents without opening the inspector. See [Drawing menu](#drawing-menu).
 - **Add from** opens **Add from IP plan**, **Add from cable map**, **Add from circuit inventory**, or **Add from rack elevation**.
 
 A read-only diagram shows the inspector without the chip buttons, **Add tag**, and **Add from**. The inspector is not in the file, Present, or the exports.
@@ -792,6 +798,63 @@ The **Diagram health** link carries the problem count. It reads `GET /api/diagra
 - A warning that is muted on that diagram is left out of the count. An error is not.
 - An old `?attention=1` link opens Diagram health. There is no separate Needs attention view.
 
+### File and folder menu
+
+Right-click any file or folder in the library, anywhere it is listed, and you get a menu of its actions. The **⋮** button on the item opens the same menu, so it also works on a phone or tablet.
+
+| Where | What the menu offers |
+| --- | --- |
+| A file on the dashboard, in search results, on a tool's start screen, or in the sidebar tree, Recent, Bookmarks, Diagram health, or Who's editing | Open, Open in new tab, Present, Bookmark, Share, Rename, Move to folder, Duplicate, Delete |
+| A folder on the dashboard or in the sidebar tree | Open, Open in new tab, New diagram here, Rename, Move to folder, Duplicate, Delete |
+| **Root** in the sidebar tree | Open, Open in new tab, New diagram here |
+| An item in Trash, by right-click. Its row already has both buttons, so it has no ⋮. | Restore, Delete permanently |
+| One of several selected items on the dashboard | Move to folder, Tag, Move to trash, and Clear selection, for the whole selection |
+
+- **Bookmark** and **Present** also stay on the cards and rows. Tags stay where they were.
+- In Recent, **Remove from Recent** takes the entry off the list and leaves the file alone. In Bookmarks, **Actions** still arranges the bookmark. A missing file has no ⋮ menu.
+- The Menu key, or Shift+F10, opens the menu on the focused item. Up, Down, Home, End, and the first letter of an action move through it. Enter chooses, and Escape closes it and returns to the item.
+- In the sidebar tree, ⋮ appears when you point at a row or focus it. A touch screen always shows it.
+- Table rows in the tools and devices in drawings have menus too. See [Table row menu](#table-row-menu) and [Drawing menu](#drawing-menu).
+- Everywhere else, such as text boxes, the code, and empty space, right-click opens the browser's own menu, with paste and spelling. Hold Shift to get the browser's menu on a file or folder.
+
+### Table row menu
+
+Right-click a row in any table you can edit in a tool, or choose **⋮** beside its checkbox, for the actions that apply to that row.
+
+| Table | What the menu offers |
+| --- | --- |
+| Cable map **Schedule** | Duplicate, Fill down, Impact, Open in circuit inventory, Delete |
+| Cable map **Fiber strands** | Trace, Open in circuit inventory |
+| Cable map **Splices** | Trace, Delete |
+| Circuit inventory | Duplicate, Fill down, Impact, Delete |
+| Change runbook steps | Duplicate, Fill down, Move up, Move down, Open target, Delete |
+| Rack elevation **Racks**, **Devices**, **Ports**, and **Power** | Duplicate, Fill down, Move up, Move down, Show ports or Add ports, Impact, Delete |
+| IP and VLAN plan **Subnets**, **VLANs**, and **Hosts** | Duplicate, Fill down, Move up, Move down, Next free subnet, Open rack, Delete |
+
+- The menu lists only what works on that row. **Impact** needs a name or ID, and **Move up** and **Move down** need the table in its own order, with no group, sort, or filter.
+- **Fill down** appears when you right-click a cell. It copies that cell to the rows below it.
+- Right-click one of several selected rows and the menu acts on all of them, with the number in each action, such as **Delete 3 rows**. **Bulk edit** joins the menu then. Right-click a row that is not selected and the menu acts on that row alone. The selection stays as it is.
+- Pasting works as before. In the cell you are typing in, and on selected text, right-click opens the browser's menu with paste and spelling. So does a long press in a cell on a touch screen, and so does a link in a row. Hold Shift to get the browser's menu anywhere on a row.
+- A read-only document offers only what changes nothing, such as **Impact** and **Trace**. Present has no row menus.
+
+### Drawing menu
+
+Right-click a device, link, or port in a drawing for the actions that apply to it.
+
+| Drawing | What the menu offers |
+| --- | --- |
+| The editor's preview, on a node or link | Open link, Show in code, Inspect, Add tag, Impact, and Open in cable map, rack elevation, circuit inventory, or IP plan |
+| The 3-D and 2-D [topology views](#topology-view), on a device or link | Show details, Impact, and Open in cable map, rack elevation, circuit inventory, or IP plan |
+| The picture of a rack [elevation](#elevation), on a device, PDU, or rack | Show in the Devices, Power, or Racks table, Show ports or Add ports, Impact, Show only this rack or Show every rack |
+| The **Rack and panel** view of a cable map, on a port with a cable | Show in schedule, Trace, Impact, Open in circuit inventory |
+
+- **Inspect** and **Add tag** need [layers on](#turning-layers-on). **Impact** and the **Open in** actions come from the element's tags and the documents the diagram links. When a tool has several, each action names its item, such as **Open VLAN 10 in IP plan**, up to four for each tool. The [inspector](#inspector) lists them all.
+- In the 3-D view, dragging with the right button still pans. The menu opens only for a right-click without a drag.
+- Empty space, selected text, and drawings with no nodes or links, such as a pie chart, keep the browser's menu. Hold Shift to get the browser's menu on an item. The 3-D view has no browser menu.
+- On a touch screen, a long press opens the menu where the browser reports one. Safari on iPhone and iPad does not. Tap the item there to open the inspector or the device's details.
+- In **Rack and panel**, clicking or tapping a port opens the same menu. An open port and a cable with no ID have none. The **Connection** and **Hierarchy** views have no menu.
+- A read-only document offers only what changes nothing. Present has no drawing menus.
+
 ### Select
 
 **Select** in the dashboard toolbar shows a checkbox on each folder, diagram, and cable map, in Grid and in List. Ctrl or Cmd-click toggles one item, and Shift-click selects a range in that section, even before you press **Select**. Each section has **Select all** for every item that matches the tag filter, Layered only, and search, including items on other pages. The count reads **Select all 137**. Changing folders clears the selection. A filter drops items that no longer match. Escape, **Clear**, or × clears the selection and leaves select mode.
@@ -802,7 +865,7 @@ A toast appears at the bottom of the window after a trash (including a drag onto
 
 ### Move to
 
-**Move to folder** is on every diagram and folder, next to Rename and Delete. It opens the folder chooser. You can also drag the item onto a folder in the dashboard or the sidebar tree. The Dashboard item at the top of the sidebar, and Root in the folder tree, are both the workspace root.
+**Move to folder** is in the [menu](#file-and-folder-menu) of every diagram and folder, next to Rename and Delete. It opens the folder chooser. You can also drag the item onto a folder in the dashboard or the sidebar tree. The Dashboard item at the top of the sidebar, and Root in the folder tree, are both the workspace root.
 
 Drag a diagram, a folder, or a tool document onto **Trash** at the bottom of the sidebar to delete it. This works on the dashboard and on the start screens for cable maps, circuit inventories, change runbooks, rack elevations, and IP and VLAN plans. Trash is outlined while the item is over it. The drop asks the same question as **Delete**, and **Undo** or Trash puts the item back. On the dashboard, dragging one selected item offers to trash the whole selection. Files from your computer cannot be dropped on Trash.
 
@@ -1147,7 +1210,7 @@ Color fields under Theme variables show a row of swatches. Workspace colors come
 
 **Appearance** on the settings page (`/settings#appearance`) is **Light**, **Dark**, or **Match system**. Match system is the default. The choice is saved in this browser. It is not an account, and it is not stored on the server. Each settings card collapses to its title, a one-line summary, and a chevron that points right when closed and down when open. Appearance starts open. The other cards start collapsed. This browser remembers which ones you opened. **Expand all** and **Collapse all** sit with the jump links, as two small buttons.
 
-The jump labels are short: Data, Look, Dates, Presets, Host, Folder, Name, Tokens, Checks, Bookmarks, Updates, and Sync. Each link's name and tooltip are the full card title. The bar stays on one line and scrolls sideways when it does not fit. Those links stay pinned while you scroll and mark the section in view. Opening a link for a collapsed card expands it, highlights it, and scrolls it into view. A deep link such as `/settings#host` does the same. On a wide window the cards sit in two columns of about the same height, so a tall card does not leave a large empty gap.
+The jump labels are short: Data, Look, Dates, Presets, Host, Folder, Name, Tokens, Checks, Bookmarks, Shortcut, Updates, and Sync. Each link's name and tooltip are the full card title. The bar stays on one line and scrolls sideways when it does not fit. Those links stay pinned while you scroll and mark the section in view. Opening a link for a collapsed card expands it, highlights it, and scrolls it into view. A deep link such as `/settings#host` does the same. On a wide window the cards sit in two columns of about the same height, so a tall card does not leave a large empty gap.
 
 **GitHub sync** is the full-width card at the bottom, after that block. When the browser is not on the NerdGram machine, including Docker, that card lists the OAuth app steps and the `nerdgram sync` commands for this install. **Not set up** is shown once, in the card header. **Setup guide** opens [GitHub sync](GitHub-Sync). Below about 1100 pixels every card stacks in one column, and GitHub sync is still last.
 
@@ -1164,6 +1227,30 @@ Fraunces, IBM Plex Sans, and IBM Plex Mono are bundled as local font files. A pa
 A diagram's theme, look, and layout stay in the file. Diagram **Present** uses that diagram theme on its own light control bar, the same as before.
 
 **Present** for a cable map, circuit inventory, change runbook, rack elevation, or IP and VLAN plan follows Appearance. In dark, the page, the tables, the pictures, and the control bar are dark. In light, they use a softer palette than the editor, made for projectors and large screens: a sage-gray page, off-white tables, cards, and panels in place of pure white, and slightly softer text and lines. Body text keeps at least 7:1 contrast and secondary text at least 4.5:1. The editors and diagram Present keep their usual colors. Changing Appearance while Present is open, or the computer switching under Match system, updates it without leaving Present. **Print** still prints black on white.
+
+## Add a shortcut
+
+**Add shortcut** puts an icon named **NerdGram1337** on the desktop, Dock, or Home Screen. Open it from the **Shortcut** card in Settings (`/settings#shortcut`), from About, or from the command palette. It is a link to the running app, not a separate program. NerdGram still has to be running.
+
+The dialog shows what this browser can do:
+
+| Browser | What you get |
+| --- | --- |
+| Chrome or Edge | An **Install NerdGram1337** button when the browser offers it. The browser asks you to confirm. When it does not offer it, such as when NerdGram is already installed or the page is plain HTTP on a network address, the dialog lists the menu steps |
+| Safari on a Mac | The steps for **File > Add to Dock**, in macOS Sonoma or later |
+| iPhone and iPad | The steps for **Share > Add to Home Screen** |
+| Android | The steps for **Add to Home screen** in the browser menu |
+| Any browser on a computer | **Download shortcut**: `NerdGram1337.webloc` on a Mac, and `NerdGram1337.html` on Windows and Linux. It opens the default browser and has a plain icon |
+
+### Shortcut address
+
+The default address is `http://localhost:8787`. The dialog starts with the address you are using now. You can change it for the downloaded file. The browser's own install, Dock, and Home Screen commands always use the page that is open, so open NerdGram at the address you want first. After you change the host or port, create the shortcut again.
+
+`localhost` means the device you are on. A phone needs the network address of the computer that runs NerdGram, and that computer has to accept it. See [Host](Configuration).
+
+A Dock app from Safari and an iPhone or iPad Home Screen icon keep their own browser settings. Appearance and other choices saved in the browser start at their defaults there. Diagrams are on the server, so they are the same.
+
+NerdGram adds no service worker and keeps no offline copy.
 
 ## Date and time format
 
@@ -1333,6 +1420,8 @@ EOS adds `vrf instance`, `peer group`, management access groups, interface NAT, 
 
 **Check against IP plan**, after **References**, compares the paste with one [IP and VLAN plan](#ip-and-vlan-plans) in the library. The first time, it opens the same plan list as **Add from IP plan**: type to find a plan, use the arrow keys, and choose **Check**. With one plan in the library, that plan is checked without asking. **Change plan** picks another. The plan is only read, and it is read again when the window regains focus, so an edit made in another tab is checked. The comparison runs in this page. The configuration is not sent to the server.
 
+A script or an agent can run the same check with `nerdgram check-config` in the [CLI](Command-Line-Tool), `POST /api/v1/ipplans/check-config` in the [automation API](Automation-API), or `nerdgram_ipplan_check_config` in [MCP](MCP-Server). Those send the text to your NerdGram server, which does not save or log it.
+
 The check reads interface addresses written as `ip address 10.1.1.1 255.255.255.0` or `ip address 10.1.1.1/24`, VRFs from `vrf forwarding`, `ip vrf forwarding`, `vrf member`, and EOS `vrf NAME`, and VLANs from `vlan` stanzas and their `name`, `switchport access vlan`, `switchport trunk native vlan`, `switchport trunk allowed vlan` (with `add`), and `interface VlanN`. Junos reads `family inet` and `family inet6` unit addresses as `ge-0/0/0.0`, `vlans` with `vlan-id` and `l3-interface`, VLAN `members` by name, ID, or range, `native-vlan-id`, and the interfaces of each `routing-instances` entry, in braces or `set` form. Secondary addresses are skipped.
 
 It lists:
@@ -1411,7 +1500,7 @@ A new map writes `.cablemap.json` to disk right away, in the folder you pick, wi
 
 ### Views
 
-**Connection view** draws rooms and the runs in Mermaid, using the light or dark theme. A panel or device that several runs share is one node, keyed by building, room, rack, and panel or outlet. **Trace a cable** follows a cable ID or a port from end to end, including the next run that starts on that port and a trunk strand. **Rack and panel** draws the full panel. Unused ports stay dimmed, and an outlet with no panel is drawn. Ports are colored by status. **Hierarchy** is a Markmap of building, room, rack, panel, and port. The Markmap engine is the one already bundled. An SVG, PNG, PDF, or print of the Hierarchy view shows the folds as they are on screen, with the colours written in.
+**Connection view** draws rooms and the runs in Mermaid, using the light or dark theme. A panel or device that several runs share is one node, keyed by building, room, rack, and panel or outlet. **Trace a cable** follows a cable ID or a port from end to end, including the next run that starts on that port and a trunk strand. **Rack and panel** draws the full panel. Unused ports stay dimmed, and an outlet with no panel is drawn. Ports are colored by status. Click or right-click a port with a cable for its [menu](#drawing-menu). **Hierarchy** is a Markmap of building, room, rack, panel, and port. The Markmap engine is the one already bundled. An SVG, PNG, PDF, or print of the Hierarchy view shows the folds as they are on screen, with the colours written in.
 
 The view tabs are a tab list: arrow keys move between them, and the view is a tab panel. **Present** shows the current view on its own, in the app theme. Switching the app theme updates the page, the grid, the rack colors, and the connection view without a reload. Dialogs move focus inside and put it back when they close.
 
@@ -1424,7 +1513,7 @@ The view tabs are a tab list: arrow keys move between them, and the view is a ta
 - **Picture.** Tubes and strands are drawn in TIA-598 colors: blue, orange, green, brown, slate, white, red, black, yellow, violet, rose, and aqua. Strands 13 to 24 in a tube carry a black tracer, and black carries a yellow one. Each strand is numbered. A solid ring is lit, a dashed ring is reserved, a dotted ring is spare, and a cross is damaged. A diamond marks a strand assigned to a circuit. The fiber colors are a fixed standard palette. Lines and labels use the theme.
 - **Strand table.** Strand, tube color, fiber color, status (lit, dark, spare, reserved, or damaged), circuit, service, A end, Z end, wavelength, loss in dB, and notes. **Patched as** lists schedule rows that use the strand. **Spliced at** lists the splice points that join it. **Bulk edit** sets status, circuit, service, or wavelength on the selected strands.
 - **Circuits.** The Circuit cell and **Bulk edit** suggest the circuit IDs from every [circuit inventory](#circuit-inventories) in the library. You can still type any text, and a circuit that no inventory lists yet still saves. A strand whose circuit an inventory lists shows **Open in circuit inventory** under the cell. When the same ID is in more than one inventory, the link opens the first by path. The list is read when the tab opens and again when the window regains focus.
-- **Trace.** **Trace** on a strand follows it through every splice, from the A end to the Z end, with each splice's loss and the total.
+- **Trace.** **Trace** on a strand follows it through every splice, from the A end to the Z end, with each splice's loss and the total. The same trace is `nerdgram trace` with `--strand` in the [CLI](Command-Line-Tool), and `strand` on `GET /api/v1/cablemaps/trace` in the [automation API](Automation-API) and `nerdgram_cable_trace` in [MCP](MCP-Server).
 - **Delete fiber cable** asks first. It removes the cable's strand details and splices. Schedule rows that name it stay.
 
 **Splices** lists splice points: closures, panels, pedestals, and vaults. A splice point has a label, kind, building, room, location, make and model, trays, status (planned, installed, tested, or abandoned), and notes. A fiber cable whose A or Z end names the splice point is in it already. Other cables can be checked in. Each splice has a tray, slot, from cable and strand, to cable and strand, type (fusion, mechanical, connector, or express), loss in dB, date, and notes. Both strand colors are shown beside the strand numbers.
@@ -1564,7 +1653,7 @@ The grid's **Columns** setting is not changed by an export, and the file is not 
 - **CSV** has the chosen columns, with their names as the header row, so any set of columns imports back with **Import CSV**. A cell that starts with `=`, `+`, `-`, or `@` is written so a spreadsheet does not run it as a formula.
 - **PDF** is a white landscape table of the chosen columns. It repeats the first chosen column, Circuit ID by default, when the columns continue on another page.
 - **Print** prints a table of the chosen columns, in black on white, and the grid on screen does not change.
-- **Share (HTML)** is one offline HTML file with the chosen columns. The card **Share** button on the circuit inventory screen and the dashboard downloads the visible columns without asking.
+- **Share (HTML)** is one offline HTML file with the chosen columns. **Share** in a card's ⋮ menu on the circuit inventory screen and the dashboard downloads the visible columns without asking.
 
 ### Circuit templates
 
@@ -1632,7 +1721,7 @@ Saving works the same way as a cable map: a new runbook is written to disk right
 - **CSV** is the whole runbook in one file, `<name>-runbook.csv`. A **Change record** title row comes first, then a `Group,Field,Value` header and one row for every record field in the order above, blank or not. One blank row and a **Steps** title row follow, then the step table with a Step column first and every step column. It imports back with **Import CSV**. A cell that starts with `=`, `+`, `-`, or `@` is written so a spreadsheet does not run it as a formula. Line breaks stay inside the quoted cell.
 - **PDF** is a white landscape document. The change record comes first: the title, then each record group that has text as a heading with a Field and Value table. Long text such as the plans wraps in full and continues onto the next page. The steps start on a new page under a **Steps** heading, as a table of the visible step columns with a Step column (`Rollback 2`) first. It repeats the Step column when the columns continue on another page.
 - **Print** prints the change record, then the steps on a new page, whichever tab is open. The printout is the same layout as the PDF, in black on white, and the editor on screen does not change.
-- **Share (HTML)** is one offline HTML file with the record and a step table per phase. The card **Share** button downloads that same file.
+- **Share (HTML)** is one offline HTML file with the record and a step table per phase. **Share** in a card's ⋮ menu downloads that same file.
 
 ### Runbook templates
 
@@ -1787,7 +1876,7 @@ Saving works the same way as a cable map: a new rack elevation is written to dis
 - **PDF** is a white landscape document. Each row of racks is on its own page, scaled to fit. The site record and the Racks, Devices, Ports, and Power tables follow, each on a new page.
 - **Print** prints the same pages, whichever tab is open, and the editor on screen does not change.
 - **CSV** is the whole document in one file, `<name>-racks.csv`: a **Site** section, then **Racks**, **Devices**, **Ports** when there are any, and **PDUs**, each with a title row and a header row. It imports back with **Import CSV**. A cell that starts with `=`, `+`, `-`, or `@` is written so a spreadsheet does not run it as a formula.
-- **Share (HTML)** is one offline HTML file with the row pictures, the site, and the tables. The card **Share** button downloads that same file.
+- **Share (HTML)** is one offline HTML file with the row pictures, the site, and the tables. **Share** in a card's ⋮ menu downloads that same file.
 
 ### Rack elevation templates
 
@@ -2322,9 +2411,9 @@ IPv6, VRFs, and administrative distance are not supported on a show ip route wal
 
 ### HTML file
 
-**HTML** in the editor's Export menu, and **Share** on a dashboard card or list row, download one `.html` file. `nerdgram render file.mmd -o file.html` writes the same kind of file from a diagram on this computer. The page holds the diagram as an inline SVG, plus the title and description from the file. Node labels and subgraph titles are SVG text, not HTML inside the picture. It opens in a browser with no network. Drag pans. The scroll wheel zooms. There is no editor in the file, and it does not call NerdGram. A label is text. A `url()` or an `@import` in the diagram's theme CSS that points off the page is removed. A diagram that is not ready to draw is not exported.
+**HTML** in the editor's Export menu, and **Share** in the ⋮ menu of a dashboard card or list row, download one `.html` file. `nerdgram render file.mmd -o file.html` writes the same kind of file from a diagram on this computer. The page holds the diagram as an inline SVG, plus the title and description from the file. Node labels and subgraph titles are SVG text, not HTML inside the picture. It opens in a browser with no network. Drag pans. The scroll wheel zooms. There is no editor in the file, and it does not call NerdGram. A label is text. A `url()` or an `@import` in the diagram's theme CSS that points off the page is removed. A diagram that is not ready to draw is not exported.
 
-**Share** on a cable map card or list row, in Grid or List, on any page, and in search results, downloads one `.html` file for that map. **Share (HTML)** in the cable map editor's Export menu writes the same file. The page has the map name, the grid and rack pictures with their export colours inlined, and the cable schedule as a table. It uses the same page background and text colour as a diagram share file, so it stays readable in a light or dark theme. It does not call NerdGram, and it does not load anything from the network. `nerdgram render` still writes a diagram HTML file.
+**Share** in the ⋮ menu of a cable map card or list row, in Grid or List, on any page, and in search results, downloads one `.html` file for that map. **Share (HTML)** in the cable map editor's Export menu writes the same file. The page has the map name, the grid and rack pictures with their export colours inlined, and the cable schedule as a table. It uses the same page background and text colour as a diagram share file, so it stays readable in a light or dark theme. It does not call NerdGram, and it does not load anything from the network. `nerdgram render` still writes a diagram HTML file.
 
 ### Other formats
 
@@ -2480,7 +2569,7 @@ NerdGram1337 ships a local mirror of the Mermaid diagram syntax docs so you can 
 
 ### Sync
 
-While online, **Sync Syntax Reference** on the reference page fetches [the Mermaid syntax reference](https://mermaid.js.org/intro/syntax-reference.html) and every page its sidebar lists for the syntax reference, rebuilds the mirror in a staging folder, then replaces the live copy. The sync rewrites a few retired Mermaid URLs, including the old Getting Started page, onto the current docs pages so they are not copied back in. A successful sync updates `lastSyncedAt` in the manifest and records the bundled Mermaid version as `mermaidVersion`. The page shows that time with [Date and time format](#date-and-time-format). A failed sync leaves the existing copy in place and the UI shows the error. From the project root:
+While online, **Sync Syntax Reference** on the reference page fetches [the Mermaid syntax reference](https://mermaid.js.org/intro/syntax-reference.html) and every page its sidebar lists for the syntax reference, rebuilds the mirror in a staging folder, then replaces the live copy. The sync rewrites a few retired Mermaid URLs, including the old Getting Started page, onto the current docs pages so they are not copied back in. A successful sync updates `lastSyncedAt` in the manifest and records the bundled Mermaid version as `mermaidVersion`. The page shows that time with [Date and time format](#date-and-time-format). A failed sync leaves the existing copy in place and the UI shows the error. A sync also stops when one page is larger than 5 MB or takes more than 30 seconds to read. From the project root:
 
 ```bash
 npm run sync:reference --prefix server

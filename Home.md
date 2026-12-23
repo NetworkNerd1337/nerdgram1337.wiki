@@ -16,7 +16,7 @@ Generating a diagram is the easy part now. The hard part is knowing the diagram 
 
 ![Editor open on NetworkMap, with the live preview](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/editor.png)
 
-Current release: **v3.5.1 "Lodestar"** (2026-12-22). MIT licensed, © Ryan Thomas Huff.
+Current release: **v3.5.2 "Lodestar"** (2026-12-23). MIT licensed, © Ryan Thomas Huff.
 
 ## Quick start
 
@@ -73,7 +73,7 @@ The `nerdgram` command-line client is on npm: `npm install -g nerdgram1337`. It 
 ### Project
 
 - [Versioning and releases](Versioning-and-Releases). Releases are semantic versions: `vX.Y.Z`, three numbers with no prerelease suffix.
-- [Roadmap](Roadmap). 3.5.1 Lodestar is the current release, a maintenance release on the 3.5 line. 3.5.0 moved the diagram engine to Mermaid 13 and is the previous release. Future ideas at the end are not committed.
+- [Roadmap](Roadmap). 3.5.2 Lodestar is the current release, a maintenance release on the 3.5 line. 3.5.0 moved the diagram engine to Mermaid 13. 3.5.1 is the previous release. Future ideas at the end are not committed.
 - [Developing](Developing). The project folders, the npm scripts, and what CI runs.
 
 ## Links
