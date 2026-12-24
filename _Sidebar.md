@@ -11,7 +11,7 @@
 - [Translators](Translators)
 - [Design Exports](Design-Exports)
 - [Data and Backups](Data-and-Backups)
-- [GitHub Sync](GitHub-Sync)
+- [Git Sync](GitHub-Sync)
 - [Team Use](Team-Use)
 
 **Automate**

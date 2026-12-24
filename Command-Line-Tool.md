@@ -45,17 +45,17 @@ The install downloads Mermaid 13, its ELK, grid, and tidy-tree layouts, its hand
 
 npm 11 can print `puppeteer (postinstall) not yet covered by allowScripts` during `npm install -g nerdgram1337`. That warning means npm has not yet classified Puppeteer's install script. The Chrome download still runs. Offline PNG render still works after that install, including when `PUPPETEER_CACHE_DIR` was empty before the install and Chrome was downloaded into it. You do not need to set `ignore-scripts` or approve the script by hand for the render command to work.
 
-The `cli/` directory is what gets published. Its `prepack` script bundles that program into `cli/dist` before `npm pack` or `npm publish`. The bundle also holds the part of `cheerio` that cleans SVG, at the version in `server/package-lock.json`, so a CLI install does not pull in `cheerio` or its older dependencies. `cli/dist/THIRD-PARTY-LICENSES.txt` has the licenses of the bundled code. The Docker image does not use the bundle. It puts `node /app/server/dist/cli.js` on `PATH` as `nerdgram`. The package readme that npm shows is [`cli/README.md`](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/cli/README.md).
+The `cli/` directory is what gets published. Its `prepack` script bundles that program into `cli/dist` before `npm pack` or `npm publish`. The bundle also holds the code that cleans SVG, `htmlparser2` and `dom-serializer`, at the versions in `server/package-lock.json`, so a CLI install does not download them. `cli/dist/THIRD-PARTY-LICENSES.txt` has the licenses of the bundled code. The Docker image does not use the bundle. It puts `node /app/server/dist/cli.js` on `PATH` as `nerdgram`. The package readme that npm shows is [`cli/README.md`](https://github.com/NetworkNerd1337/NerdGram1337/blob/main/cli/README.md).
 
 ## Use
 
-`NERDGRAM_URL` overrides the default. When it is unset, `nerdgram` uses `http://127.0.0.1` and the `PORT` environment variable, or `8787` when `PORT` is unset. `--url` overrides both. `NERDGRAM_TOKEN` is an automation token from Settings. `--token` overrides it. `nerdgram --version` prints `nerdgram` and the version with its code name, such as `nerdgram v3.5.2 Lodestar`, then exits. `nerdgram doctor` prints the data-folder report for this computer. It exits 0 when that folder is fine, 1 for a warning, and 2 when the folder is not writable.
+`NERDGRAM_URL` overrides the default. When it is unset, `nerdgram` uses `http://127.0.0.1` and the `PORT` environment variable, or `8787` when `PORT` is unset. `--url` overrides both. `NERDGRAM_TOKEN` is an automation token from Settings. `--token` overrides it. `nerdgram --version` prints `nerdgram` and the version with its code name, such as `nerdgram v3.5.3 Lodestar`, then exits. `nerdgram doctor` prints the data-folder report for this computer. It exits 0 when that folder is fine, 1 for a warning, and 2 when the folder is not writable.
 
 An info note, such as a case-insensitive disk, prints as `Info:` and does not change that exit code. It does not take or refresh `.meta/instance-lock.json`. A server that is already running on this machine is not a second instance. Doctor asks that server for `GET /api/doctor` on `127.0.0.1` and the port stored in the lock when it can. If it cannot, the report says NerdGram is running, with the pid and the age of the heartbeat, and that line is not a warning. `--json` prints that report and nothing else. `--repair` quarantines bad settings and history files, restores fresh copies, removes old temp files, and runs migrations.
 
 It does not change diagrams. `--restore <ts>` copies that quarantine set back. Both refuse while a live server holds the lock. Stop the app first, or restore a quarantine set from Settings. `--url http://127.0.0.1:8787` reads `GET /api/doctor` from a running server instead of the local folder. `--json` prints one JSON object and nothing else. Success is `{"ok":true, ...}` with that command's fields, such as `path`, `hits`, `diagnostics`, `folders`, and `files`. Failure is `{"ok":false,"error","status"}` on stdout, and the process exits `1`.
 
-`status` is the HTTP status when the failure has one, such as `500` when a render's SVG would not parse, or `null` when it does not. `code` is set when one is known. Exit 0 is success. Exit 1 is a runtime error, a lint finding, a `check` warning, a `check-config` difference, or a `trace` that matches no cable. Exit 2 is a usage error, including an unknown flag, or a degraded doctor report. `ok` is true only for exit 0. `--quiet` and `-q` hide the human success text. `nerdgram <command> --help` prints that command. Accepted flags include `--output` / `-o`, `--direction`, `--title`, and `--no-update-links`.
+`status` is the HTTP status when the failure has one, such as `500` when a render's SVG would not parse, or `null` when it does not. `code` is set when one is known. Exit 0 is success. Exit 1 is a runtime error, a lint finding, a `check` warning, a `check-config` or `check-neighbors` difference, or a `trace` that matches no cable. Exit 2 is a usage error, including an unknown flag, or a degraded doctor report. `ok` is true only for exit 0. `--quiet` and `-q` hide the human success text. `nerdgram <command> --help` prints that command. Accepted flags include `--output` / `-o`, `--direction`, `--title`, and `--no-update-links`.
 
 `generate --format network` needs `--view l3` (subnets), `--view l2` (VLANs, trunks, and LAGs), or `--view layered` (both, with element tags). `--group-by` and `--vlan` are not used with layered. `--include-down` draws shutdown and down interfaces. `--vlan` is an integer from 1 to 4094 and keeps Layer 2 links that carry that VLAN. `--group-by` is `platform` or `capability` for CDP and LLDP, `vrf` for a Layer 3 network view, and `site`, `role`, or `platform` for a Layer 2 network view. `refresh` rejects `--view`. The view is already in the diagram. `render <file> --server` renders a workspace path such as `Sites/Campus.mmd`. A file on this computer is rendered without `--server`. Passing that file with `--server` says so, instead of `Not found`.
 
@@ -77,6 +77,7 @@ nerdgram trace Sites/Campus.cablemap.json B1-07
 nerdgram trace Sites/Campus.cablemap.json Backbone-A --strand 7
 nerdgram next-free Sites/Campus.ipplan.json 10.20.0.0/16 24 --count 3
 nerdgram check-config Sites/Campus.ipplan.json core-sw1.cfg
+nerdgram check-neighbors Sites/Campus.cablemap.json core-sw1-cdp.txt
 nerdgram get Welcome.mmd -o Welcome.mmd
 nerdgram get Campus.mmd --bake-labels -o Campus-labels.mmd
 nerdgram put Notes.mmd ./Notes.mmd
@@ -125,9 +126,18 @@ nerdgram cluster Campus.mmd --accept all -o Campus-grouped.mmd
 nerdgram token create --name ci --scope read-write
 nerdgram token list
 nerdgram token revoke <id>
+nerdgram backup status
+nerdgram backup now
+nerdgram backup set --folder /mnt/nas/nerdgram --every daily --keep 14
+nerdgram backup restore latest
 nerdgram sync status
 nerdgram sync login --client-id Iv1.yourClientId
 nerdgram sync connect --name nerdgram-diagrams
+nerdgram sync server https://git.example.com/team/diagrams.git --username casey
+nerdgram sync now
+nerdgram sync pull
+nerdgram sync resolve Sites/Campus.mmd --keep local
+nerdgram sync documents on
 nerdgram sync disconnect
 ```
 
@@ -153,7 +163,9 @@ Without a sibling data file, `nerdgram duplicate <path>` and `nerdgram delete <p
 
 `nerdgram find <value> [--kinds diagram,cablemap,circuits,runbook,racks,ipplan]` lists every document that holds one value, with each match on its own line: where it is, the field, and the value. An address matches the subnets that hold it. A prefix matches the subnets and hosts inside it. `VLAN 30`, `vlan:30`, and a bare `30` match VLAN fields. Other text matches with case ignored. `--kinds` limits the document kinds. `--json` prints the `GET /api/v1/find` body.
 
-`nerdgram check <document>` prints the warnings the editor shows for a cable map, circuit inventory, change runbook, rack elevation, or IP and VLAN plan. The file extension picks the kind. It exits 1 when there is a warning, so a CI job can fail on it, and 0 when there is none. A diagram uses `nerdgram lint`.
+`nerdgram check <document>` prints the warnings the editor shows for a cable map, circuit inventory, change runbook, rack elevation, or IP and VLAN plan. The file extension picks the kind. It exits 1 when there is a warning, so a CI job can fail on it, and 0 when there is none. When the document has its warnings muted, the list is empty and `--json` has `muted: true`. A diagram uses `nerdgram lint`.
+
+`nerdgram lint` also takes one of those documents, and `nerdgram lint` with no path checks them all with the diagrams. It treats their findings the way it treats a diagram's: a file that is not valid is an error and exits 1, and a warning exits 1 only with `--strict`. Use `check` to fail on any warning in one document. A document file on disk is checked by itself, with no server and without the checks against other documents.
 
 `nerdgram impact device|pdu|cable|fiber|circuit <document> <name>` lists what depends on one item, the same as the [Impact view](Features#impact-view). `<document>` is the rack elevation, cable map, or circuit inventory that holds it, and `<name>` is its name or row id. A name that two rows share is refused, and the message asks for the row id. It covers recorded cabling only, not routing or failover.
 
@@ -161,9 +173,11 @@ Without a sibling data file, `nerdgram duplicate <path>` and `nerdgram delete <p
 
 `nerdgram next-free <plan> <block> <length> [--vrf name] [--count n]` lists the lowest free prefixes of that length in a block. Without `--vrf` it looks in the global table. `--count` is from 1 to 64. It does not write the plan. When no space is free it says so and exits 0.
 
-`nerdgram check-config <plan> [config file] [--format ios|nxos|eos|junos|junos-set]` compares a device configuration with an IP and VLAN plan, the same as [Check against an IP plan](Features#check-against-an-ip-plan). Without a file, or with `-`, it reads standard input. It detects the format unless `--format` names one. Each difference prints with its line, and it exits 1 when there is one, so a CI job can fail on it. The text goes to your NerdGram server, which does not save or log it. The limit is 2 MB.
+`nerdgram check-config <plan> [config file] [--format ios|nxos|eos|junos|junos-set]` compares a device configuration with an IP and VLAN plan, the same as [Check against an IP plan](Features#check-against-an-ip-plan). Without a file, or with `-`, it reads standard input. It detects the format unless `--format` names one. Each difference prints with its line, and it exits 1 when there is one, so a CI job can fail on it. The text goes to your NerdGram server, which does not save or log it. The limit is 5 MB.
 
-These five need a running server and a read token. `--json` prints the API body.
+`nerdgram check-neighbors <cable map> [output file] [--local-device name]` compares CDP or LLDP neighbor detail with a cable map, the same as [Check a cable map against CDP or LLDP output](Features#check-a-cable-map-against-cdp-or-lldp-output). Without a file, or with `-`, it reads standard input. `--local-device` names the device when the output has no prompt. It exits 1 when there is a difference. A recorded cable that is only not seen prints as `not seen:` and does not change the exit status, because its port may be down. The text goes to your NerdGram server, which does not save or log it. The limit is 5 MB.
+
+These six need a running server and a read token. `--json` prints the API body.
 
 `nerdgram replace <find> <replace> [--folder path] [--regex] [--whole-word] [--match-case] [--front-matter] [--no-recursive] [--dry-run] [--yes]` previews a replace across diagrams. The default prints the preview and writes nothing. `--dry-run` is that default. `--yes` applies the preview, skipping a diagram that would not parse, a diagram open in an editor, and a file that changed after the preview. Each saved diagram gets a revision first. `--folder` limits the scope. `--no-recursive` does not enter subfolders. The body is searched unless `--front-matter` is set. Hidden files, `.meta`, trash, and templates are not changed.
 
@@ -171,7 +185,32 @@ These five need a running server and a read token. `--json` prints the API body.
 
 The `generate` lines that pass `docs/samples` are run from the repository root, and they need the server and token. `convert` is run from the repository root when the sample path is `docs/samples`, and it does not need the server or a token. `export <target>` is the same: it reads a file on this computer and does not need the server. `export <folder>` still needs the server. `cluster` reads a local file and does not need the server. Offline `lint`, `render`, `cluster`, `convert`, and design `export` do not need the server. `nerdgram token` needs the server on this machine and does not use `NERDGRAM_TOKEN`.
 
-`nerdgram sync status`, `nerdgram sync login`, `nerdgram sync connect`, and `nerdgram sync disconnect` do not use `NERDGRAM_TOKEN` either. `sync status --json` includes `docsUrl` and `docsGuide`. `docsUrl` is the route inside the running app, `/docs/docs/github-sync.md`. Open it with Docs. `docsGuide` is the file in a checkout, `docs/github-sync.md`. `sync login` prints the GitHub device URL and the user code, then waits. `sync connect` creates the repository. Omit `--name` to use `nerdgram-diagrams`. The default is private. `--public` makes the repository public. `--confirm-non-empty` is required when that repository already has commits. The error names that flag. `login` and `disconnect` accept only a connection from this machine. Creating the repository also works from the settings page after sign-in.
+The `backup` commands need the server and do not use `NERDGRAM_TOKEN`. [Scheduled backups](Data-and-Backups#scheduled-backups) has the setup.
+
+| Command | What it does |
+| --- | --- |
+| `backup status` | Shows the folder, the schedule, the last result, and the backups in the folder. |
+| `backup now` | Makes a backup and reads it back. |
+| `backup set` | Changes the settings. `--folder` is an absolute path and works only on the NerdGram machine. `--every` is `daily`, `weekly`, or `off`. `--keep` is 1 to 365. |
+| `backup restore <name\|latest>` | Copies the documents into a new library folder. `--in-place` shows what restoring over the library would change, and `--in-place --yes` does it. |
+
+They exit with 1 when there is a problem.
+
+The `sync` commands do not use `NERDGRAM_TOKEN` either. [Git sync](GitHub-Sync) has the setup.
+
+| Command | What it does |
+| --- | --- |
+| `sync status` | Shows the account, the repository, what is copied, waiting changes, problems, and conflicts. |
+| `sync login --client-id <id>` | Prints a GitHub link and a code, then waits. Runs only on the NerdGram machine. |
+| `sync server <address>` | Signs in to [another Git server](GitHub-Sync#another-git-server). It asks for the access token, or reads it from stdin. `--username` and `--branch` are optional. `--sign-in gitlab\|github-enterprise --client-id <id>` uses company sign-in. `--allow-http` accepts an unencrypted address. Runs only on the NerdGram machine. |
+| `sync connect` | Creates or reuses a repository. `--name` sets it (default `nerdgram-diagrams`), `--public` makes it public, `--diagrams-only` leaves tool documents out, and `--confirm-non-empty` allows one that already has commits. After `sync server`, it starts syncing with that repository, and `--name` and `--public` do nothing. |
+| `sync now` | Sends local changes. |
+| `sync pull` | Brings in changes from the server. |
+| `sync resolve [path] --keep local\|remote\|both` | Settles one conflict, or all of them without a path. |
+| `sync documents on\|off` | Includes tool documents, or leaves them out. |
+| `sync disconnect` | Deletes the saved token and the sync settings. Runs only on the NerdGram machine. |
+
+`connect`, `now`, `pull`, `resolve`, and `documents` exit with 1 when there is a problem or an open conflict. `--json` prints the whole status. In it, `docsUrl` is the guide's address inside the running app, and `docsGuide` is its file in a checkout.
 
 Every other command needs the server and a token. `nerdgram token create --name <name> --scope read|read-write` prints the token once. `nerdgram token list` prints the id, the scope, the state (`active` or `revoked`), the token prefix, and the name. `nerdgram token revoke <id>` revokes that token. In Docker, run token commands and `sync login` and `sync disconnect` with `docker exec nerdgram1337` so the connection is loopback inside the container.
 
@@ -328,9 +367,11 @@ Every `nerdgram` command is listed with the `/api/v1` route it calls. `none` mea
 | `nerdgram next-free` | `GET /api/v1/ipplans/next-free` |
 | none | `GET /api/v1/ipplans/config` |
 | `nerdgram check-config` | `POST /api/v1/ipplans/check-config` |
+| `nerdgram check-neighbors` | `POST /api/v1/cablemaps/check-neighbors` |
 | none | `POST /api/v1/ipplans/retag` |
 | `nerdgram template` | local `<data>/.templates` |
 | `nerdgram token` | loopback `GET` and `POST /api/tokens`, `DELETE /api/tokens/<id>` |
+| `nerdgram backup` | `GET /api/backups` and `POST /api/backups/...`. Changing the folder is limited to loopback. |
 | `nerdgram sync` | loopback sign-in. `GET /api/sync/status` is not limited to loopback. |
 | `nerdgram mcp` | stdio proxy. Each tool calls `/api/v1`. See [MCP](MCP-Server). |
 | `nerdgram doctor` | none |

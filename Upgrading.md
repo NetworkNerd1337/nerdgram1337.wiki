@@ -4,6 +4,7 @@ Stop the app before you replace it.
 
 ## Contents
 
+- [Upgrading to 3.5.3 Lodestar](#upgrading-to-353-lodestar)
 - [Upgrading to 3.5.2 Lodestar](#upgrading-to-352-lodestar)
 - [Upgrading to 3.5.1 Lodestar](#upgrading-to-351-lodestar)
 - [Upgrading to 3.5.0 Lodestar](#upgrading-to-350-lodestar)
@@ -28,6 +29,18 @@ Stop the app before you replace it.
 Paths in this document use two placeholders, always in code formatting so GitHub does not treat the angle brackets as HTML tags. `<data>` is the data directory: `NERDGRAM_DATA_DIR` when that variable is set, and `diagrams/` inside the project when it is not. `<repo>` is the project folder, the git clone or the extracted ZIP.
 
 Stop the app before you replace it. Diagrams stay where they are when you keep the same data directory or the same volume. Do not run `docker volume rm` on a volume you still want. There is no updater inside the container.
+
+## Upgrading to 3.5.3 Lodestar
+
+3.5.3 Lodestar shipped on 2026-12-24. It is a maintenance release on the 3.5 line, after 3.5.2. Diagrams, cable maps, and the other tool files stay where they are, and nothing is migrated. From 3.5.1 or earlier, read [Upgrading to 3.5.2 Lodestar](#upgrading-to-352-lodestar) too.
+
+- **Git sync.** GitHub sync is now called Git sync, and an existing GitHub connection keeps working. Open **Settings → Git sync** after the upgrade and choose whether to include [tool documents](GitHub-Sync#tool-documents). Nothing new is sent until you do.
+- **Shared repository.** Upgrade every install that syncs with the same repository. 3.5.2 and earlier delete tool documents from it.
+- **Shared data folder.** Upgrade every install on the folder together, as in [Upgrade a shared data folder](#upgrade-a-shared-data-folder).
+- **Diagram checks.** `nerdgram lint` and Diagram health now check tool documents too. A script that runs `nerdgram lint --strict` on a library can fail on a warning in one of them.
+- **Backups.** [Scheduled backups](Data-and-Backups#scheduled-backups) are off until you choose a folder. In Docker, that folder has to be mounted into the container.
+- **CLI.** Install the CLI again after you upgrade the server: `npm install -g nerdgram1337`. `nerdgram backup`, `nerdgram check-neighbors`, and the new `nerdgram sync` commands need a 3.5.3 server.
+- **Support.** 3.5.2 is deprecated on 2026-12-24, with grace through 2027-01-22. See [Supported versions](Versioning-and-Releases#supported-versions).
 
 ## Upgrading to 3.5.2 Lodestar
 
@@ -194,7 +207,7 @@ How long the previous tag stays is in [Supported versions](Versioning-and-Releas
 docker pull ghcr.io/networknerd1337/nerdgram1337:latest
 ```
 
-2. Stop the old container. `docker stop` asks the process to finish the write it is in and any GitHub sync already running.
+2. Stop the old container. `docker stop` asks the process to finish the write it is in and any Git sync already running.
 
 ```bash
 docker stop nerdgram1337
@@ -263,13 +276,13 @@ There is no **Update now** for a ZIP. About shows the hand steps.
 
 ## In-app updates
 
-The running version is the **About** button in the top-right header, next to **Support**, and **About NerdGram1337** in the command palette. Both show the version and its code name, for example `v3.5.2 Lodestar`. The header button puts that string in its tooltip. The dialog also shows how this copy was installed, the Mermaid engine version when the build recorded one, the commit when one is known, and links to the author, the issues page, this README, the MIT license, and Ko-fi. The header **Support** button opens Ko-fi directly. `GET /api/version` returns `name`, `version`, `codename`, `commit`, and `installKind`.
+The running version is the **About** button in the top-right header, next to **Support**, and **About NerdGram1337** in the command palette. Both show the version and its code name, for example `v3.5.3 Lodestar`. The header button puts that string in its tooltip. The dialog also shows how this copy was installed, the Mermaid engine version when the build recorded one, the commit when one is known, and links to the author, the issues page, this README, the MIT license, and Ko-fi. The header **Support** button opens Ko-fi directly. `GET /api/version` returns `name`, `version`, `codename`, `commit`, and `installKind`.
 
 `GET /api/health` returns those fields plus `"ok": true` and `dataDir`. `installKind` is `git`, `docker`, `zip`, or `unknown`. `commit` is a SHA when the build or the git checkout has one, and null otherwise. Docker never shells out to git to discover a commit. Set `NERDGRAM_COMMIT` at image build time when you want one. When a newer release is available, the side pane shows **New release available!** with that version, and the banner and the release dialog show that release's code name. The side pane notice opens About. It stays hidden when this install matches or is ahead of the latest release, and when the check fails.
 
 The version still comes from the tag. The code name comes from the milestone key for that tag. 1.5.y is Compass. Later minors use the name in the `codenames` map.
 
-The server asks GitHub, with no token, whether `NetworkNerd1337/NerdGram1337` has a newer full release. That request uses the public Releases API for the latest stable release. It does not offer a prerelease. It does not use the GitHub sync token or `NERDGRAM_GITHUB_TOKEN`, and it does not send telemetry. The server asks when it starts, and then about once an hour. It calls GitHub when the saved answer is older than about 12 hours, or when that answer was saved by a different version. A normal check sends the saved ETag, so GitHub can answer that nothing changed. The answer is stored in `<data>/.meta/updates.json`.
+The server asks GitHub, with no token, whether `NetworkNerd1337/NerdGram1337` has a newer full release. That request uses the public Releases API for the latest stable release. It does not offer a prerelease. It does not use the Git sync token or `NERDGRAM_GITHUB_TOKEN`, and it does not send telemetry. The server asks when it starts, and then about once an hour. It calls GitHub when the saved answer is older than about 12 hours, or when that answer was saved by a different version. A normal check sends the saved ETag, so GitHub can answer that nothing changed. The answer is stored in `<data>/.meta/updates.json`.
 
 A cache that names a release older than the version that is running is not reused. The page reads that answer. It does not start the check, and neither does dashboard auto-refresh. If GitHub is offline, rate-limits the check, or has not published a release yet, the automatic check stays quiet. **Check for updates** says which of those it was: GitHub could not be reached, GitHub rate-limited the check, or a proxy or TLS inspection on this network is likely intercepting HTTPS. The TLS message links to [Corporate TLS inspection](Troubleshooting#corporate-tls-inspection). **Check for updates** has no keyboard shortcut.
 

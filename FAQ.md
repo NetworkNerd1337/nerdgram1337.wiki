@@ -15,7 +15,7 @@ Short answers to the questions that come up first, with a link to the page that 
 - [How do I feed it from other tools?](#how-do-i-feed-it-from-other-tools)
 - [Why is a lab export disabled?](#why-is-a-lab-export-disabled)
 - [Will a refresh overwrite hand edits?](#will-a-refresh-overwrite-hand-edits)
-- [How does GitHub sync work?](#how-does-github-sync-work)
+- [How does Git sync work?](#how-does-git-sync-work)
 - [Can a team share it?](#can-a-team-share-it)
 - [How do I change how times are shown?](#how-do-i-change-how-times-are-shown)
 - [How does a node open another diagram?](#how-does-a-node-open-another-diagram)
@@ -32,7 +32,7 @@ NerdGram is a local, code-first app for network diagrams in [Mermaid](https://me
 
 ## Does my data leave this machine?
 
-No, unless you turn on GitHub sync. There is no account and no hosted service. The app does not need the internet to edit, preview, or export. An update check is the call that reaches GitHub, and only when you use it. A configuration pasted into Config explorer stays in this browser. It is not saved, uploaded, or added to a diagram. See [Security model](Security-Model).
+No, unless you turn on Git sync. There is no account and no hosted service. The app does not need the internet to edit, preview, or export. An update check is the call that reaches GitHub, and only when you use it. A configuration pasted into Config explorer stays in this browser. It is not saved, uploaded, or added to a diagram. See [Security model](Security-Model).
 
 ## Does a pasted configuration leave this browser?
 
@@ -58,7 +58,7 @@ Upgrade with `npm i -g nerdgram1337@latest`, or pull `ghcr.io/networknerd1337/ne
 
 ## Where are my files stored?
 
-Diagrams are `.mmd` files in the data directory. By default that is `diagrams/` inside the project. Docker uses the `nerdgram-data` volume. Copy that directory, including the hidden `.meta` folder, to back it up. See [Data and backups](Data-and-Backups).
+Diagrams are `.mmd` files in the data directory. By default that is `diagrams/` inside the project. Docker uses the `nerdgram-data` volume. To keep copies, turn on [scheduled backups](Data-and-Backups#scheduled-backups).
 
 ## How do I feed it from other tools?
 
@@ -72,9 +72,9 @@ You produce the file. **From data** accepts CSV, JSON, network JSON, and CDP or 
 
 No. Generated lines sit between `%% nerdgram:generated` and `%% nerdgram:generated end`. Refresh rewrites that block. Notes, the theme, and anything outside the markers stay, including a node you added by hand. See [Generate from data](Generate-from-Data).
 
-## How does GitHub sync work?
+## How does Git sync work?
 
-Sync is optional. It copies diagrams to a private repository you own. It uses an OAuth token you create. It does not copy `.meta`, tokens, or the trash. See [GitHub sync](GitHub-Sync).
+It is off until you connect it. It sends your diagrams, and your tool documents if you include them, to a repository you own, on GitHub or [another Git server](GitHub-Sync#another-git-server). Changes made there come in when you select **Pull**. Tokens, Trash, and history are never sent. See [Git sync](GitHub-Sync).
 
 ## Can a team share it?
 

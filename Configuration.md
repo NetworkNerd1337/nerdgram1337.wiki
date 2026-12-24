@@ -18,20 +18,22 @@ Set a variable in the same terminal before `npm run dev` or `npm start`, so the 
 | `HOST` | unset, which binds `127.0.0.1` and `::1` | One address replaces that pair. When set, it wins over the saved Host. See [Bind](#bind). |
 | `NODE_ENV` | unset | `npm start` and `npm run dev` do not set this. NerdGram infers a mode from the entry file. See [Bind](#bind). |
 | `NERDGRAM_DATA_DIR` | `<repo>/diagrams` | Absolute path of the workspace. The image uses `/data`. See [Diagram folder](#diagram-folder). |
+| `NERDGRAM_BACKUP_DIR` | unset | Absolute path of the backup folder. When set, it wins over the folder saved in Settings. See [Scheduled backups](Data-and-Backups#scheduled-backups). |
 | `NERDGRAM_ALLOWED_HOSTS` | empty | Comma-separated extra `Host` names. A star, `0.0.0.0`, and `::` are ignored. See [Bind](#bind). |
 | `NERDGRAM_CORS_ORIGINS` | empty | Comma-separated extra origins for mutations. Not a wildcard. See [CORS](#cors). |
 | `NERDGRAM_INSTALL` | auto | `docker`, `git`, or `zip`. Any other explicit value is `unknown`. See [Docker publish](#docker-publish). |
 | `NERDGRAM_INSTALL_HINT` | unset | `compose`, `run`, or `podman`. Opens that set of upgrade commands. See [Docker publish](#docker-publish). |
 | `NERDGRAM_IMAGE_TAG` | unset | `latest` or a stable `vX.Y.Z`. Any other value is ignored. See [Docker publish](#docker-publish). |
 | `NERDGRAM_STRICT_INSTANCE` | unset | `1` refuses to start when another live instance holds the lock. See [Instance file](#instance-file). |
-| `NERDGRAM_INSTANCE_FILE` | `~/.nerdgram/instance.json` | Instance id, name, saved data directory, and saved Host. See [Instance file](#instance-file). |
+| `NERDGRAM_INSTANCE_FILE` | `~/.nerdgram/instance.json` | Instance id, name, saved data directory, saved Host, and the backup schedule. See [Instance file](#instance-file). |
 | `NERDGRAM_COMMIT` | git `HEAD` on a git install, otherwise unset | Hex SHA of 7 to 40 characters baked into an image. Docker does not run git to find one. |
 | `NERDGRAM_GITHUB_CLIENT_ID` | unset | OAuth client ID. Not a secret. |
 | `NERDGRAM_GITHUB_TOKEN` | unset | Access token. When set, it is used instead of `.meta/github-token` and is not copied to disk. |
+| `NERDGRAM_GIT_TOKEN` | unset | Access token for [another Git server](GitHub-Sync#another-git-server). When set, it is used instead of `.meta/git-token` and is not copied to disk. It is never sent to GitHub. |
 | `NERDGRAM_GITHUB_CLIENT_SECRET` | unset | Revokes the grant on disconnect when set. Never stored. See [Token refresh and expiry](GitHub-Sync#token-refresh-and-expiry). |
 | `NERDGRAM_GITHUB_WEB` | `https://github.com` | GitHub website. Leave unset for github.com. |
 | `NERDGRAM_GITHUB_API` | `https://api.github.com` | GitHub API. Leave unset for github.com. |
-| `NERDGRAM_GITHUB_TIMEOUT_MS` | `20000` | GitHub HTTP timeout, clamped from 100 to 120000. |
+| `NERDGRAM_GITHUB_TIMEOUT_MS` | `20000` | Timeout for a request to GitHub or another Git server, clamped from 100 to 120000. |
 | `NERDGRAM_SYNC_IDLE_MS` | `20000` | Quiet time before an edit becomes a commit, clamped from 0 to 600000. |
 | `NERDGRAM_SYNC_RECONCILE_MS` | `60000` | How often a change from another program is picked up. `0` turns the timer off. Clamped to 86400000. |
 | `NERDGRAM_SYNC_RETRY_MS` | `30000` | Retry delay, clamped from 5000 to 600000. |
@@ -79,7 +81,7 @@ The Docker image sets `HOST=0.0.0.0`, so the Host box is read-only. Change the p
 
 ### Instance file
 
-`NERDGRAM_INSTANCE_FILE` defaults to `~/.nerdgram/instance.json`. It holds this install's instance id, instance name, saved `NERDGRAM_DATA_DIR`, and saved Host. It is not in the diagram folder. Set this variable only to put that file somewhere else.
+`NERDGRAM_INSTANCE_FILE` defaults to `~/.nerdgram/instance.json`. It holds this install's instance id, instance name, saved `NERDGRAM_DATA_DIR`, saved Host, and the backup folder and schedule. It is not in the diagram folder. Set this variable only to put that file somewhere else.
 
 Docker, and a home directory on `/tmp`, use `/tmp/.nerdgram/instance.json` instead. Docker also keeps a copy at `<data>/.meta/instance.json` when this install saves its name or Host, so recreating the only container keeps them. A second live install does not rewrite that copy. It does not choose which folder the diagrams are in, and it does not choose the bind address by itself.
 
@@ -116,7 +118,7 @@ A saved or effective Host that is another loopback address, such as `127.0.0.2`,
 
 Settings has a Diagram folder box next to Host. It sets `NERDGRAM_DATA_DIR`. The value is stored in the instance startup config (`~/.nerdgram/instance.json`, or `NERDGRAM_INSTANCE_FILE`) and `getDataRoot()` reads it at the next start through `NERDGRAM_DATA_DIR`. A process cannot change its own shell environment for later runs, so the file is what startup reads. When `NERDGRAM_DATA_DIR` is already set in the shell, a service file, or Docker, the box shows that value read-only and says where it came from. There is one source of truth. In Docker the box is read-only: change the volume mount.
 
-The field is disabled while GitHub sync is on. The path has to be a writable folder, or a path whose parent exists so the folder can be created. The restart note uses the same rule as Host: it shows only while the saved folder differs from the folder this process started with.
+The field is disabled while Git sync is on. The path has to be a writable folder, or a path whose parent exists so the folder can be created. The restart note uses the same rule as Host: it shows only while the saved folder differs from the folder this process started with.
 
 **Date and time format.** Settings has a Date and time format choice: Browser default, 24-hour, 12-hour, or ISO. Browser default is the default. It is saved in this browser only. It is not an environment variable, and it is not written to the diagram folder or the instance config. Every choice uses this browser's time zone. The places that show a time, and the ISO lock timestamp the server sends, are in [Date and time format](Features#date-and-time-format).
 
@@ -128,11 +130,11 @@ When `NERDGRAM_URL` is unset, `nerdgram` uses `http://127.0.0.1` and `PORT`, or 
 
 ## Settings
 
-The Settings page is `/settings`. It is where this install keeps appearance, date and time format, the diagram folder, Host, the instance name, style presets, bookmarks, automation tokens, diagram checks, and GitHub sync. How each of those works is in [Features](Features). The variables in the table above are for the process, not that page.
+The Settings page is `/settings`. It is where this install keeps appearance, date and time format, the diagram folder, Host, the instance name, style presets, bookmarks, automation tokens, diagram checks, and Git sync. How each of those works is in [Features](Features). The variables in the table above are for the process, not that page.
 
 ## See also
 
 - [Install](Install)
 - [Security model](Security-Model)
 - [Team use](Team-Use)
-- [GitHub sync](GitHub-Sync)
+- [Git sync](GitHub-Sync)

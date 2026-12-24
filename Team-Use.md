@@ -11,7 +11,7 @@ NerdGram has no accounts, no roles, and no login. A team uses one of two setups.
 - [What stays in the browser](#what-stays-in-the-browser)
 - [Locks](#locks)
 - [The share](#the-share)
-- [GitHub sync](#github-sync)
+- [Git sync](#git-sync)
 
 Paths in this document use two placeholders, always in code formatting so GitHub does not treat the angle brackets as HTML tags. `<data>` is the data directory: `NERDGRAM_DATA_DIR` when that variable is set, and `diagrams/` inside the project when it is not. `<repo>` is the project folder, the git clone or the extracted ZIP.
 
@@ -61,7 +61,7 @@ Bookmarks and presets are one file each. If two people edit one of those at the 
 
 **Dashboard auto-refresh** is off until this browser picks an interval. Turn it on to see diagrams a teammate added, renamed, moved, or trashed, without reloading the page. See [Dashboard refresh](Features#dashboard-refresh).
 
-Automation API token hashes (`.meta/api-tokens.json`) and the GitHub sync token (`.meta/github-token`) also live in the library. Everyone on the share shares them.
+Automation API token hashes (`.meta/api-tokens.json`) and the Git sync token (`.meta/github-token` or `.meta/git-token`) also live in the library. Everyone on the share shares them.
 
 ## What stays on each install
 
@@ -89,34 +89,40 @@ These are remembered in this browser, not in the library:
 - Another install can take over only after the holder closes the diagram, or after the heartbeat is older than 90 seconds. A crashed process of this same install on this computer drops its own lock right away.
 - They see who has it: the instance name, and the hostname when the two differ. **Who's editing** in the sidebar lists those locks for the whole library, with the release of each install. A lock from 3.2.10 or earlier shows **Older release**. It is read-only.
 - A save that lost the race says the file changed on disk. NerdGram does not merge the two edits.
-- The install that does not hold `.meta/instance-lock.json` pauses background GitHub sync, update checks, and diagram sighting writes. Editor locks still say who has a diagram open.
+- The install that does not hold `.meta/instance-lock.json` pauses background Git sync, update checks, and diagram sighting writes. Editor locks still say who has a diagram open.
 - Recreating a container gets a new instance id only while the old `.meta/instance-lock.json` is still fresh, under 45 seconds. Diagram locks from that old container then wait out 90 seconds. Otherwise the only container keeps the id from `.meta/instance.json`.
 
 ## The share
 
 Use SMB or NFS. The folder has to show new and removed files promptly. A stale cache can hide a lock that was just written, or keep showing a lock that was released.
 
-- Do not use iCloud Drive, OneDrive, Dropbox, Google Drive, or another folder that copies files after the fact. A lock can arrive late, and two computers can each write a conflict copy. Those services are not supported. To share through the cloud, use [GitHub sync](#github-sync).
+- Do not use iCloud Drive, OneDrive, Dropbox, Google Drive, or another folder that copies files after the fact. A lock can arrive late, and two computers can each write a conflict copy. Those services are not supported. To share through the cloud, use [Git sync](#git-sync).
 - Do not use exFAT or FAT. Use ext4, NTFS, or APFS behind SMB or NFS.
 - On Samba, set `fruit:metadata = stream` and `vfs objects = fruit streams_xattr` so macOS metadata stays in xattrs.
 - `._*` files (AppleDouble) and `.smbdelete*` files are left by the operating system. Delete them only when every NerdGram is stopped. They are not diagrams, and NerdGram does not read them.
 
 **Can't read file** on a card means NerdGram could not read that diagram. It is not a Mermaid error, and it is not a lock. On a share, check that the share is connected, then choose **Retry**. [Troubleshooting](Troubleshooting#cant-read-file) has the rest.
 
-## GitHub sync
+## Git sync
 
-GitHub sync is optional. Use it when the cloud is allowed and you do not want one shared folder.
+Git sync is optional. Use it when the cloud is allowed and you do not want one shared folder.
 
-Each install keeps its own copy of one repository. Sync copies diagrams and their data files. It does not copy `.meta` or `.templates/`, so trash, bookmarks, presets, history, and user templates are not shared that way. There is no live lock that says who has a diagram open.
+Each install keeps its own copy of one repository.
 
-If two people change the same diagram before either one syncs, the conflict screen asks which version to keep. [GitHub sync](GitHub-Sync) has the setup.
+- **Shared:** diagrams, their data files, and tool documents when each install includes them.
+- **Not shared:** Trash, bookmarks, presets, history, and user templates. No lock shows who has a file open.
+- **Sending** is automatic. **Receiving** is not: each person selects **Pull**.
+- When two people change the same file, the second one chooses which copy to keep.
+- Every install must run the same release. See [Use the same release](GitHub-Sync#use-the-same-release).
+
+[Git sync](GitHub-Sync) has the setup.
 
 ## See also
 
 - [Install](Install#publish-on-a-lan)
 - [Configuration](Configuration)
 - [Upgrading](Upgrading#pin-a-version)
-- [GitHub sync](GitHub-Sync)
+- [Git sync](GitHub-Sync)
 - [Data and backups](Data-and-Backups)
 - [Troubleshooting](Troubleshooting)
 - [Security model](Security-Model)

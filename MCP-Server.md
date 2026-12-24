@@ -181,6 +181,7 @@ Any other `groupBy` and `vlan` are not. Generate fails when the path exists. Ups
 | `nerdgram_rack_elevation` | read | `readOnlyHint` |
 | `nerdgram_cable_trace` | read | `readOnlyHint` |
 | `nerdgram_cablemap_usage` | read | `readOnlyHint` |
+| `nerdgram_cablemap_check_neighbors` | read | `readOnlyHint` |
 | `nerdgram_circuit_usage` | read | `readOnlyHint` |
 | `nerdgram_device_usage` | read | `readOnlyHint` |
 | `nerdgram_impact` | read | `readOnlyHint` |
@@ -215,7 +216,7 @@ These are the arguments of the diagram tools. A name in **bold** is required. Th
 | `nerdgram_search` | **`q`**, `names`, `contents` (default true), `regex`, `limit`, `cursor` | `hits` and `truncated`, plus `total` and `nextCursor` when paged |
 | `nerdgram_get` | **`path`**, `bakeLabels` | `path`, `name`, `content`, `hash`, `mtimeMs`, and `size`. With `bakeLabels: true`, `content` has the diagram's IP, cable, and circuit labels written in and the label settings removed, and `labels` is `baked`. The file is not changed |
 | `nerdgram_export` | `path` (omit for the whole workspace) | `files`: every diagram under the folder, with its source |
-| `nerdgram_lint` | `path` or `source`, not both. Omit both to lint the workspace | `diagnostics` for one diagram. For the workspace, `diagrams`, `unreadable`, `muted`, `checked`, and `relinted` |
+| `nerdgram_lint` | `path` or `source`, not both. Omit both to lint the workspace | `diagnostics` for one diagram or tool document. For the workspace, `diagrams`, `unreadable`, `muted`, `checked`, and `relinted`, and the tool documents under `documents` |
 | `nerdgram_render` | `path` or `source`, **`format`** (`svg` or `png`), `background` (a hex color), `lens` (`physical`, `switching`, `routing`, `wan`, or `everything`), `view` (`l1`, `l2`, `l3`, `circuits`, `vlan:<id>`, `vrf:<name>`, `site:<name>`, or `subnet:<prefix>`) | `{format, svg}`, or `{format, path, uri}` and a resource link for PNG |
 | `nerdgram_history` | **`path`**, `limit`, `cursor` | `revisions`, `retention`, `baselineCap`, and `baselineCount` |
 | `nerdgram_diff` | **`path`**, **`from`**, **`to`** (a revision id, a baseline name, or `current`) | `summary`, `counts`, `nodes`, `edges`, `clicks`, `subgraphs`, `text`, and `markdown`. The file is not changed |
@@ -233,7 +234,7 @@ These are the arguments of the diagram tools. A name in **bold** is required. Th
 | `nerdgram_replace_apply` | The preview arguments and **`files`** (`path`, `hash`, `skipMatchIds`) | `changed`, `skipped`, `errors`, `totals`, and `operationId` |
 | `nerdgram_baseline` | **`path`**, `name` (required without `id`), `note`, `id` (an existing revision) | The revision: `id`, `name`, `note`, `namedAt`, and `hash` |
 
-`nerdgram_lint` with neither `path` nor `source` checks every diagram in the workspace, the same as `GET /api/v1/lint`. A diagram that links an IP plan, cable map, or circuit inventory also gets the [linked-data warnings](Features#linked-data-checks), whose `ruleId` starts with `linked-`. `nerdgram_generate` and `nerdgram_upsert` do not take `mapping`, `shape`, `split`, or `dataName`. CSV and JSON columns are matched from the headers. Use `/api/v1/generate` for those fields.
+`nerdgram_lint` with neither `path` nor `source` checks every diagram and tool document in the workspace, the same as `GET /api/v1/lint`. A diagram that links an IP plan, cable map, or circuit inventory also gets the [linked-data warnings](Features#linked-data-checks), whose `ruleId` starts with `linked-`. `nerdgram_generate` and `nerdgram_upsert` do not take `mapping`, `shape`, `split`, or `dataName`. CSV and JSON columns are matched from the headers. Use `/api/v1/generate` for those fields.
 
 There is no undo tool for a replace. Send the `operationId` from `nerdgram_replace_apply` as `id` to `POST /api/v1/replace/undo`, or use **Undo** in the browser.
 
@@ -251,6 +252,7 @@ Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VL
 | `nerdgram_rack_elevation` | `path`, optional `face`, `row`, `rack`, `background` | `{path, format, svg}` |
 | `nerdgram_cable_trace` | `path`, `cable`, optional `strand` | `steps` through the patch panels, and `warning`. With `strand`, `cable` is a fiber cable's name or row id, and it returns `hops` through every splice, `splices`, `totalLoss`, `lossCount`, and `warning` |
 | `nerdgram_cablemap_usage` | `path` | Linked `diagrams` with their tagged `elements`, `ids`: each Cable ID with the diagrams that tag it, and `runbooks`: the change runbooks with a step that targets the map |
+| `nerdgram_cablemap_check_neighbors` | `path`, `output` (CDP or LLDP neighbor detail as text, up to 5 MB), optional `localDevice` when the text has no prompt | `protocol`, `devices`, `neighbors`, `matched`, `differences`, `unseen`, `findings` (each with `kind`, `line`, `cable`, `message`, and both ends), `more`, `notes`, and `summary`. The text is not saved or logged. See [the check](Features#check-a-cable-map-against-cdp-or-lldp-output) |
 | `nerdgram_circuit_usage` | `path` | Linked `diagrams` with their tagged `elements`, `ids`: each circuit ID with the diagrams that tag it, and `strands`: the fiber strands in the library's cable maps that carry one of its circuit IDs, each with its `route`, `runs`: the cable runs that carry one, directly or with `via` a strand, and `runbooks`: the change runbooks with a step that targets the inventory |
 | `nerdgram_device_usage` | `path`, optional `device` | `devices`: each named device in the rack elevation with its `rack`, `shared`, and the `documents` that use it, each with `count`, `uses`, and `suggested` |
 | `nerdgram_impact` | **`kind`** (`device`, `cable`, `fiber`, `circuit`, or `pdu`), **`path`**, **`id`** (name or row id) | What depends on it: `power` (for a PDU), `devices`, `circuits`, `cabling`, `addresses`, `documents`, `totals`, and `notes`. The same body as `GET /api/v1/impact` |
@@ -258,7 +260,7 @@ Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VL
 | `nerdgram_ipplan_usage` | `path` | Linked `diagrams`, `vlans` and `subnets` with the diagrams that tag each one, and `runbooks`: the change runbooks with a step that targets the plan |
 | `nerdgram_ipplan_next_free` | `path`, `block`, `length`, optional `vrf`, `count` | `block`, `vrf`, `length`, `prefixes` (each with `prefix`, `firstUsable`, `lastUsable`, `usable`), and `message` when fewer are free |
 | `nerdgram_ipplan_config` | `path`, `vendor` (`ios`, `eos`, or `junos`), optional `vrf` (empty string for the global table), `includeDeprecated`, `sections` | `vendor`, `text`, and `notes` about skipped rows. Unknown values are `CHANGE_ME`, and no secret is written |
-| `nerdgram_ipplan_check_config` | `path`, `config` (the text, up to 2 MB), optional `format` (`ios`, `nxos`, `eos`, `junos`, or `junos-set`) | `format`, `addresses`, `vlans`, `findings` (each with `kind`, `line`, `message`, `table`, `rowId`), and `summary`. The text is not saved or logged. Remove passwords and keys first, because the agent and its model see what you give them |
+| `nerdgram_ipplan_check_config` | `path`, `config` (the text, up to 5 MB), optional `format` (`ios`, `nxos`, `eos`, `junos`, or `junos-set`) | `format`, `addresses`, `vlans`, `findings` (each with `kind`, `line`, `message`, `table`, `rowId`), and `summary`. The text is not saved or logged. Remove passwords and keys first, because the agent and its model see what you give them |
 | `nerdgram_document_create` | `path`, `document` or `template`, optional `name` | `kind`, `path`, `hash`, `mtimeMs` |
 | `nerdgram_document_put` | `path`, `document`, optional `expectedHash` | `kind`, `path`, `hash`, `mtimeMs` |
 | `nerdgram_document_import` | `path`, `text`, optional `name`, `format`, `overlapNote`, `force` | `kind`, `path`, `hash`, `mtimeMs`, `ignored`, `warnings` |
@@ -455,7 +457,7 @@ The browser on this computer can edit diagrams. It still cannot create the token
 
 `tools/list` returns only the tools that token can call. A read token that calls a write tool is refused. The tool is not in that token's list.
 
-Read tools: `nerdgram_list`, `nerdgram_find_value`, `nerdgram_search`, `nerdgram_get`, `nerdgram_export`, `nerdgram_lint`, `nerdgram_render`, `nerdgram_history`, `nerdgram_diff`, `nerdgram_replace_preview`, `nerdgram_documents`, `nerdgram_document_get`, `nerdgram_document_check`, `nerdgram_document_csv`, `nerdgram_document_templates`, `nerdgram_rack_elevation`, `nerdgram_cable_trace`, `nerdgram_cablemap_usage`, `nerdgram_circuit_usage`, `nerdgram_device_usage`, `nerdgram_impact`, `nerdgram_port_usage`, `nerdgram_ipplan_usage`, `nerdgram_ipplan_next_free`, `nerdgram_ipplan_config`, `nerdgram_ipplan_check_config`, `nerdgram_tags`, `nerdgram_inspect`.
+Read tools: `nerdgram_list`, `nerdgram_find_value`, `nerdgram_search`, `nerdgram_get`, `nerdgram_export`, `nerdgram_lint`, `nerdgram_render`, `nerdgram_history`, `nerdgram_diff`, `nerdgram_replace_preview`, `nerdgram_documents`, `nerdgram_document_get`, `nerdgram_document_check`, `nerdgram_document_csv`, `nerdgram_document_templates`, `nerdgram_rack_elevation`, `nerdgram_cable_trace`, `nerdgram_cablemap_usage`, `nerdgram_cablemap_check_neighbors`, `nerdgram_circuit_usage`, `nerdgram_device_usage`, `nerdgram_impact`, `nerdgram_port_usage`, `nerdgram_ipplan_usage`, `nerdgram_ipplan_next_free`, `nerdgram_ipplan_config`, `nerdgram_ipplan_check_config`, `nerdgram_tags`, `nerdgram_inspect`.
 
 Read-write tools, in addition to those: `nerdgram_create`, `nerdgram_put`, `nerdgram_mkdir`, `nerdgram_rename`, `nerdgram_move`, `nerdgram_duplicate`, `nerdgram_trash`, `nerdgram_generate`, `nerdgram_upsert`, `nerdgram_refresh`, `nerdgram_replace_apply`, `nerdgram_baseline`, `nerdgram_document_create`, `nerdgram_document_put`, `nerdgram_document_import`, `nerdgram_ipplan_retag`, `nerdgram_cablemap_retag`, `nerdgram_circuit_retag`, `nerdgram_device_rename`, `nerdgram_tags_update`, `nerdgram_link_document`, `nerdgram_unlink_document`. `nerdgram_replace_preview` is read, matching `POST /api/v1/replace/preview`.
 
@@ -503,7 +505,7 @@ That command follows `PORT`. From the host, `http://127.0.0.1:8790/mcp`. From an
 
 Token management and GitHub sign-in accept only a TCP connection from the machine that runs NerdGram. The check is the socket address. A `Host: 127.0.0.1` header from another machine does not pass, and a different case or a trailing slash does not skip the route. In Docker, both a browser on the host and a browser on the LAN arrive from the bridge, so Settings cannot create a token or start the device flow. Use `docker exec nerdgram1337 nerdgram token create`. Sign in with `docker exec nerdgram1337 nerdgram sync login --client-id <id>`.
 
-Creating the repository does not take or return a token, so **Create repository and sync** works in that browser after sign-in. `nerdgram sync connect --name <repo>` is the same call from the terminal. Disconnect deletes the saved token, so that stays on `docker exec nerdgram1337 nerdgram sync disconnect`. The steps are also in [GitHub sync](GitHub-Sync).
+Creating the repository does not take or return a token, so **Create repository and sync** works in that browser after sign-in. `nerdgram sync connect --name <repo>` is the same call from the terminal. Disconnect deletes the saved token, so that stays on `docker exec nerdgram1337 nerdgram sync disconnect`. The steps are also in [Git sync](GitHub-Sync).
 
 `/mcp` is plain HTTP, the same as the rest of this tool port. Do not put it on the public internet. A reverse proxy can terminate HTTPS in front of NerdGram and forward to `127.0.0.1:8787`. NerdGram does not serve TLS itself, and it does not trust `X-Forwarded-For` unless trust proxy is turned on. It is not turned on. The Host the proxy sends still has to be allowed.
 
@@ -534,6 +536,6 @@ The listen address is unchanged. The host default is `127.0.0.1` and `::1`. Dock
 - [Automation API](Automation-API)
 - [Install](Install)
 - [Command-line tool](Command-Line-Tool)
-- [GitHub sync](GitHub-Sync)
+- [Git sync](GitHub-Sync)
 - [Security model](Security-Model)
 - [NetClaw MCP servers](https://netclaw.dev/configuration/mcp-servers/)

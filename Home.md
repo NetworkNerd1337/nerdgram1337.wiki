@@ -16,7 +16,7 @@ Generating a diagram is the easy part now. The hard part is knowing the diagram 
 
 ![Editor open on NetworkMap, with the live preview](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/editor.png)
 
-Current release: **v3.5.2 "Lodestar"** (2026-12-23). MIT licensed, © Ryan Thomas Huff.
+Current release: **v3.5.3 "Lodestar"** (2026-12-24). MIT licensed, © Ryan Thomas Huff.
 
 ## Quick start
 
@@ -52,8 +52,8 @@ The `nerdgram` command-line client is on npm: `npm install -g nerdgram1337`. It 
 - [Generate from data](Generate-from-Data). A CSV, JSON, network JSON, routing table, or ARP and MAC paste can build the diagram.
 - [Translators](Translators). A saved export from a tool like NetBox or LibreNMS becomes network JSON. The command does not log in to anything.
 - [Design exports](Design-Exports). A diagram and its network JSON can be written as a pyATS testbed, a lab file, or an inventory. Credentials are placeholders.
-- [Data and backups](Data-and-Backups). Where diagrams live and how to back them up.
-- [GitHub sync](GitHub-Sync). Optional. Copies your diagrams to a private repository you own.
+- [Data and backups](Data-and-Backups). Where your library is, and how to keep and restore copies of it.
+- [Git sync](GitHub-Sync). Keep a copy of the library in a repository you own, on GitHub or another Git server. It is off until you connect it.
 - [Team use](Team-Use). One instance on the LAN, or several instances on one shared library. There are no accounts.
 
 ### Automate
@@ -73,7 +73,7 @@ The `nerdgram` command-line client is on npm: `npm install -g nerdgram1337`. It 
 ### Project
 
 - [Versioning and releases](Versioning-and-Releases). Releases are semantic versions: `vX.Y.Z`, three numbers with no prerelease suffix.
-- [Roadmap](Roadmap). 3.5.2 Lodestar is the current release, a maintenance release on the 3.5 line. 3.5.0 moved the diagram engine to Mermaid 13. 3.5.1 is the previous release. Future ideas at the end are not committed.
+- [Roadmap](Roadmap). 3.5.3 Lodestar is the current release, a maintenance release on the 3.5 line. 3.5.0 moved the diagram engine to Mermaid 13. 3.5.2 is the previous release. Future ideas at the end are not committed.
 - [Developing](Developing). The project folders, the npm scripts, and what CI runs.
 
 ## Links

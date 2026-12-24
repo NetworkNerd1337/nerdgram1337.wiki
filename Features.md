@@ -102,6 +102,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [Start screen](#start-screen)
   - [Views](#views)
   - [Fiber strands and splices](#fiber-strands-and-splices)
+  - [Check a cable map against CDP or LLDP output](#check-a-cable-map-against-cdp-or-lldp-output)
   - [Where a cable map is used](#where-a-cable-map-is-used)
   - [Export](#export)
   - [Sharing and locks](#sharing-and-locks)
@@ -136,6 +137,7 @@ The dashboard lists folders and diagrams in a tree, with search and grid or list
   - [IP and VLAN plan templates](#ip-and-vlan-plan-templates)
 - [Diagram checks](#diagram-checks)
   - [Diagram health page](#diagram-health-page)
+  - [Document checks](#document-checks)
   - [Check cache](#check-cache)
   - [Problem-count badge](#problem-count-badge)
   - [The open diagram](#the-open-diagram)
@@ -794,8 +796,8 @@ You can drag a bookmark folder in the sidebar and in **Settings → Bookmarks**.
 The **Diagram health** link carries the problem count. It reads `GET /api/diagram-lint/summary`.
 
 - The count is hidden until a check has run, and a zero is shown only after a check that found nothing.
-- The count is the number of diagrams with a problem, not each problem.
-- A warning that is muted on that diagram is left out of the count. An error is not.
+- The count is the number of diagrams and documents with a problem, not each problem.
+- A warning that is muted in that file is left out of the count. An error is not.
 - An old `?attention=1` link opens Diagram health. There is no separate Needs attention view.
 
 ### File and folder menu
@@ -1136,7 +1138,7 @@ The Paste Mermaid page heading is **What do you want to diagram?**, with a short
 
 The top-right of that page is **About**, **Docs**, **Support**, and **Commands** on one row. Commands is not in the sidebar. Full pages that leave the dashboard (Settings, Template gallery, From data, Paste Mermaid, and the editor) end that row with **Back to dashboard**.
 
-The Syntax Reference Library opens in its own tab and has no back button. Diagram health stays in the dashboard view, so it shows **About**, **Docs**, **Support**, **Commands**, and **Rule settings** without a back button. On a narrow window, Diagram health does not repeat those buttons in the bar above the sidebar.
+The Syntax Reference Library opens in its own tab and has no back button. Diagram health shows **About**, **Docs**, **Support**, **Commands**, **Back to dashboard**, and **Rule settings**. On a narrow window, Diagram health does not repeat those buttons in the bar above the sidebar.
 
 If update status cannot be loaded, About still shows Version, Code name, and Engine, and a line that starts with Update status unavailable and gives the reason. **About** lists Version, with **latest** or **upgrade available** when a check confirms it, Code name when this release has one, Engine, Install, and Commit when the build has one. Under those rows, a sentence explains any state the badge does not cover: the newer release's name when an upgrade is available, a skipped release, an install newer than the latest release, a check that failed or could not reach GitHub, checks turned off, no check yet, or no stable release yet. When the badge reads **latest**, there is no sentence, because it would only repeat the version and code name. The update checkboxes in About do not repeat the version line that **Settings** shows above them.
 
@@ -1176,7 +1178,7 @@ A name you type for a new preset, or when you rename one, is at most 40 characte
 
 ### Preset file
 
-Presets are stored in `<data>/.meta/style-presets.json`. That file is not a diagram. The folder tree, search, diagram checks, and trash skip it. GitHub sync does not copy it. On a shared library, the team shares this file. See [Team use](Team-Use#what-the-team-shares).
+Presets are stored in `<data>/.meta/style-presets.json`. That file is not a diagram. The folder tree, search, diagram checks, and trash skip it. Git sync does not copy it. On a shared library, the team shares this file. See [Team use](Team-Use#what-the-team-shares).
 
 **Style presets** on the settings page (`/settings#style-presets`) renames, duplicates, edits, and deletes a preset, and chooses the default for new diagrams. **Export JSON** downloads the list. **Import JSON** adds the presets in a file.
 
@@ -1210,11 +1212,13 @@ Color fields under Theme variables show a row of swatches. Workspace colors come
 
 **Appearance** on the settings page (`/settings#appearance`) is **Light**, **Dark**, or **Match system**. Match system is the default. The choice is saved in this browser. It is not an account, and it is not stored on the server. Each settings card collapses to its title, a one-line summary, and a chevron that points right when closed and down when open. Appearance starts open. The other cards start collapsed. This browser remembers which ones you opened. **Expand all** and **Collapse all** sit with the jump links, as two small buttons.
 
-The jump labels are short: Data, Look, Dates, Presets, Host, Folder, Name, Tokens, Checks, Bookmarks, Shortcut, Updates, and Sync. Each link's name and tooltip are the full card title. The bar stays on one line and scrolls sideways when it does not fit. Those links stay pinned while you scroll and mark the section in view. Opening a link for a collapsed card expands it, highlights it, and scrolls it into view. A deep link such as `/settings#host` does the same. On a wide window the cards sit in two columns of about the same height, so a tall card does not leave a large empty gap.
+The jump labels are short: Data, Look, Dates, Presets, Host, Folder, Name, Tokens, Checks, Bookmarks, Shortcut, Updates, Backups, and Sync. Each link's name and tooltip are the full card title. The bar stays on one line and scrolls sideways when it does not fit. Those links stay pinned while you scroll and mark the section in view. Opening a link for a collapsed card expands it, highlights it, and scrolls it into view. A deep link such as `/settings#host` does the same. On a wide window the cards sit in two columns of about the same height, so a tall card does not leave a large empty gap.
 
-**GitHub sync** is the full-width card at the bottom, after that block. When the browser is not on the NerdGram machine, including Docker, that card lists the OAuth app steps and the `nerdgram sync` commands for this install. **Not set up** is shown once, in the card header. **Setup guide** opens [GitHub sync](GitHub-Sync). Below about 1100 pixels every card stacks in one column, and GitHub sync is still last.
+**Backups** is a full-width card after that block. It sets the folder, the schedule, and how many to keep, lists the backups, and restores one. See [Scheduled backups](Data-and-Backups#scheduled-backups).
 
-![Settings cards in two columns, with GitHub sync full width at the bottom.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/settings.png)
+**Git sync** is the full-width card at the bottom. When the browser is not on the NerdGram machine, including Docker, that card lists the OAuth app steps and the `nerdgram sync` commands for this install. **Not set up** is shown once, in the card header. **Setup guide** opens [Git sync](GitHub-Sync). When sync is on, **Status** has **Sync now**, **Pull**, and the choice to include tool documents. Below about 1100 pixels every card stacks in one column, and Git sync is still last.
+
+![Settings cards in two columns, with Git sync full width at the bottom.](https://raw.githubusercontent.com/NetworkNerd1337/NerdGram1337/main/docs/images/settings.png)
 
 ### What follows the choice
 
@@ -1260,40 +1264,57 @@ NerdGram adds no service worker and keeps no offline copy.
 
 ### Where the format is used
 
-History, Compare, trash, Diagram health's last checked line, GitHub sync's last sync, an automation token's created and last used times, the syntax reference's last sync, and an editor lock from another instance all use that choice. A large-diagram count, such as the render wait and the import note, uses this browser's number format. The server keeps a lock time as an ISO timestamp in `acquiredAt`. The lock error names the instance and does not include a clock time. `nerdgram` prints that same sentence. The time stays in the lock details, and the editor formats it.
+History, Compare, trash, Diagram health's last checked line, Git sync's last sync, an automation token's created and last used times, the syntax reference's last sync, and an editor lock from another instance all use that choice. A large-diagram count, such as the render wait and the import note, uses this browser's number format. The server keeps a lock time as an ISO timestamp in `acquiredAt`. The lock error names the instance and does not include a clock time. `nerdgram` prints that same sentence. The time stays in the lock details, and the editor formats it.
 
 ## Diagram checks
 
 ### Diagram health page
 
-**Diagram health** (`/health`) is the library-wide check. Its link is under **Tools** in the sidebar, after Config explorer.
+**Diagram health** (`/health`) is the library-wide check. It covers every document type: diagrams, cable maps, circuit inventories, change runbooks, rack elevations, and IP and VLAN plans. Its link is under **Tools** in the sidebar, after Config explorer.
 
-The page header is **About**, **Docs**, **Support**, **Commands**, and **Rule settings**. There is no **Back to dashboard**, because the page stays in the dashboard view. The page uses the same sidebar width and divider as the dashboard, so the findings use the rest of the window.
+The page header is **About**, **Docs**, **Support**, **Commands**, **Back to dashboard**, and **Rule settings**. The page uses the same sidebar width and divider as the dashboard, so the findings use the rest of the window.
 
-Opening the dashboard does not run the library-wide check. The page runs it when you open it, and **Check again** runs it again. Before the first check the page says **Not checked yet**. When nothing is wrong it says **Every diagram looks good**.
+Opening the dashboard does not run the library-wide check. The page runs it when you open it, and **Check again** runs it again. Before the first check the page says **Not checked yet**. When nothing is wrong it says **Everything looks good**.
 
-A summary strip shows how many diagrams were checked, and the error, warning, unreadable, and muted counts, plus when the library was last checked. That time uses [Date and time format](#date-and-time-format). Filters narrow the list by severity, by folder, and by name.
+A summary strip shows how many files were checked, and the error, warning, unreadable, and muted counts, plus when the library was last checked. That time uses [Date and time format](#date-and-time-format). Filters narrow the list by severity, by type, by folder, and by name.
 
-Findings are grouped by diagram.
+Findings are grouped by file, and each group names its type.
 
-- A line link opens the editor on that line.
+- A diagram finding gives the line, and the link opens the editor on that line.
+- A document finding gives the part of the document, such as **Schedule** or **Devices**, and the link opens the editor on that row. See [Document checks](#document-checks).
 - Groups collapse. **Expand all** and **Collapse all** use the same control as the folder tree.
 - A click that names a diagram that is not in this library is a warning, with a hint to use **Link to diagram** or **Repair links**.
 - **Repair links** is there when a diagram link is broken.
 - Files that could not be read are listed in plain words.
-- Muted diagrams are named without repeating the warning text.
+- Muted files are named without repeating the warning text.
 
-**Rule settings** opens `/settings#diagram-checks`, which is only the on/off switches for warning rules. Those switches stay in this browser. The sidebar link for them is **Check rules**, so it is not the results page.
+**Rule settings** opens `/settings#diagram-checks`, which is only the on/off switches for the diagram warning rules. They do not change document checks. Those switches stay in this browser. The sidebar link for them is **Check rules**, so it is not the results page.
+
+### Document checks
+
+Diagram health runs the same checks on a tool document that its editor shows under the table, so the two always agree. All of them are warnings. Only one stops a save in the editor: two subnets that overlap in an IP and VLAN plan, until the overlap is allowed.
+
+| Document | What is checked |
+| --- | --- |
+| Cable map | A Cable ID on more than one run, a port used twice, port numbers that cannot be right, fiber cables and strands that are not on the map or are past the cable's count, splices, a linked rack elevation that is missing, a device or port that is not on the linked rack, and a circuit that is in no inventory |
+| Circuit inventory | A blank or repeated circuit ID, dates that cannot be read, a contract term that has ended or is close, and a circuit whose ends do not match the cable maps and IP plans that use it |
+| Change runbook | A blank change number, a missing backout plan, justification, Rollback step, or Validation step, a step with no task, times and durations that cannot be read, a planned end before its start, and steps that take longer than the planned window |
+| Rack elevation | Devices that overlap or do not fit, space, weight, power, and port problems, a serial number, asset tag, or management address on more than one device, a management address that is not valid, and ports and addresses that disagree with linked cable maps and IP plans |
+| IP and VLAN plan | Overlapping or invalid subnets, gateways, DHCP ranges, VLANs, and host addresses, and a linked rack elevation that is missing or disagrees with the plan |
+
+A document file that is not valid JSON, or is not the kind its name says, is an **error**. Its dashboard card gets the same red count and border as a diagram with an error.
 
 ### Check cache
 
-The check keeps a memory cache. A second pass over an unchanged library does not re-read or re-parse the files. Editing one diagram parses that diagram again. Renaming or deleting a diagram updates broken-link findings from the click targets already parsed. An edit made outside the app, in a file manager or `git pull`, is seen on the next full check, and on the check that runs when the server starts, because the file's size or modification time changed. The cache is discarded when the process stops. It is not written under `.meta`. `GET /api/diagram-lint` returns `checked`, `relinted`, `durationMs`, and `cachedAt`.
+The check keeps a memory cache. A second pass over an unchanged library does not re-read or re-parse the files. Editing one diagram parses that diagram again. Renaming or deleting a diagram updates broken-link findings from the click targets already parsed. An edit made outside the app, in a file manager or `git pull`, is seen on the next full check, and on the check that runs when the server starts, because the file's size or modification time changed. The cache is discarded when the process stops. It is not written under `.meta`. `GET /api/diagram-lint` returns `checked`, `relinted`, `durationMs`, and `cachedAt` for the diagrams, and the same kind of result for the other document types under `documents`.
+
+Tool documents have their own cache. A document is read again when it changes, or when a document it is checked against changes, such as the cable maps for a circuit inventory.
 
 `relinted` is how many files were parsed on that pass. A diagram that links an IP plan, cable map, or circuit inventory is checked against it again when that document is saved, renamed, moved, trashed, or changed outside the app, without parsing the diagram again. The cache notices from the document's size and modification time. Circuit term warnings are worked out again when the day changes, so a result from an earlier day never hides one. `GET /api/diagram-lint/summary` is what the dashboard reads. When diagrams were saved, renamed, moved, or deleted in NerdGram, that request re-parses only those files and patches the last result. It does not parse the rest of the library.
 
 ### Problem-count badge
 
-The problem-count badge on **Diagram health** does not run a library-wide check. It reads `GET /api/diagram-lint/summary`. Mute, unmute, and other edits show up on the next read, including after a reload, without opening Diagram health. If no check has run since the server started, or a check found nothing, the link is just **Diagram health**. After a check that found problems, it shows that number, such as **Diagram health (3)**. The number is how many diagrams are in that list. It appears and disappears as that number changes, and the row stays one line. The accessible name is **Diagram health** when there is no count, and **Diagram health, 3 issues** when there is one.
+The problem-count badge on **Diagram health** does not run a library-wide check. It reads `GET /api/diagram-lint/summary`. Mute, unmute, and other edits show up on the next read, including after a reload, without opening Diagram health. If no check has run since the server started, or a check found nothing, the link is just **Diagram health**. After a check that found problems, it shows that number, such as **Diagram health (3)**. The number is how many diagrams and documents are in that list. It appears and disappears as that number changes, and the row stays one line. The accessible name is **Diagram health** when there is no count, and **Diagram health, 3 issues** when there is one.
 
 ### The open diagram
 
@@ -1303,15 +1324,17 @@ The code pane still checks the diagram you are editing. That check is not the li
 
 **Mute warnings** on the problems list under the code pane hides that diagram's warnings. **Unmute** puts them back. The switch is there when the diagram has warnings, or when warnings are already muted. While they are muted, the editor shows **Warnings muted** and **Unmute**, and it does not show a warning count or warning marks in the code. The dashboard counts and the Diagram health badge drop that diagram's warnings. `nerdgram lint`, `POST /api/lint`, and `GET /api/diagram-lint` omit them too. Other diagrams are unchanged. Errors are never muted.
 
-A muted diagram that gains a parse error still shows that error, and it still appears in Diagram health for the error. The open checks panel and Diagram health can say how many diagrams have muted warnings and name those files. They do not repeat the warning text.
+A muted diagram that gains a parse error still shows that error, and it still appears in Diagram health for the error. The open checks panel and Diagram health can say how many files have muted warnings and name them. They do not repeat the warning text.
 
-The mute is a Mermaid comment, so the rendered picture does not change:
+Cable maps, circuit inventories, change runbooks, rack elevations, and IP and VLAN plans have the same switch, on the warnings under the table. It covers every check in that document. It is saved in the document as `"warningsMuted": true`, so it travels with the file. **Undo** takes it back. A read-only document and Present do not show the button.
+
+In a diagram the mute is a Mermaid comment, so the rendered picture does not change:
 
 ```text
 %% nerdgram: warnings=muted
 ```
 
-The editor writes that line near the top of the file, after the YAML front matter when the file has a header, and saves it like any other edit. Undo, history, and GitHub sync see it. Deleting the line unmutes. A rename or a move keeps the line because it is in the file. The mute is the whole diagram. It is not one warning, and it is not every diagram.
+The editor writes that line near the top of the file, after the YAML front matter when the file has a header, and saves it like any other edit. Undo, history, and Git sync see it. Deleting the line unmutes. A rename or a move keeps the line because it is in the file. The mute is the whole diagram. It is not one warning, and it is not every diagram.
 
 ### Checks while you type
 
@@ -1371,7 +1394,7 @@ A diagram that links an [IP and VLAN plan](#link-a-diagram-to-an-ip-plan), a [ca
 
 A thumbnail whose file could not be read still shows **Can't read file**, with the reason and **Retry**. A thumbnail whose diagram cannot be drawn shows a **Parse error** badge, and the card border is the same red as that badge. A diagram that still draws, but has error-level check problems, shows a red error count and the same red border. Warnings that are not muted show a yellow pill, such as **3 warnings**, and a yellow border. The yellow is the warning color already used for checks, and the pill text is dark in the light theme and the dark theme. Muted warnings add no pill and no yellow border. An error hides the warning pill.
 
-The card reads the workspace check summary, the same one Diagram health and its sidebar badge use. Opening the dashboard re-checks only diagrams that changed in NerdGram, so a mute or unmute updates the yellow pill without a library-wide check. A folder, a search result, and a list row use the same treatment.
+The card reads the workspace check summary, the same one Diagram health and its sidebar badge use. Opening the dashboard re-checks only diagrams that changed in NerdGram, so a mute or unmute updates the yellow pill without a library-wide check. A folder, a search result, and a list row use the same treatment. So do the cards of every tool document, on the dashboard and on each tool's start screen.
 
 A header that cannot be parsed shows **Settings error** on the grid and in the list, with that same red border. Hovering the pill says the settings block at the top of the file (front matter) has an error, and it includes the line when the file has one. It does not say **Parse error**. **Parse error** stays the badge when Mermaid cannot draw the diagram, on the card and in the list. A syntax error is not shown as a count such as **1 error**. When the header is the only problem and the diagram body can still be drawn, the thumbnail draws the body and leaves the broken header out, so the card is not left on Preview unavailable.
 
@@ -1403,6 +1426,8 @@ A banner, a description, or a comment after the configuration that only mentions
 NerdGram draws the paste as a collapsible map. Interfaces, routing, ACLs, route policy, QoS, VLANs, and management commands are grouped. **Expand all**, **Collapse all**, a level control, **Fit**, and zoom use the same buttons as the rest of the app. Search keeps the matching branch and the groups above it. Click a node to read its lines.
 
 The map pane moves on its own, apart from the page. The mouse wheel or a trackpad pinch zooms the map at the pointer, and a drag pans it. The page does not scroll or zoom. The map has no scroll bars. Drag it to reach a branch past the edge. Click a circle to open or close a branch. Opening a branch keeps your zoom and position, so a large branch runs past the edge of the pane instead of shrinking the whole tree to fit. **Fit** brings the whole tree back into view. The map refits by itself when the window or the split between the panes changes size, until you zoom, pan, or open a branch. A node with many lines scrolls inside the lines pane, and the map pane keeps its size.
+
+A large configuration takes a few seconds. While it is read, a dialog shows the step, how much of the file is done, and **Cancel**, which leaves the page as it was. The last step draws the map, and that has no percentage because the browser does it in one piece. A 4 MB file, about 160,000 lines, works.
 
 **Export SVG**, **Export HTML**, and a copy of the shown lines use the masked text. A file that is not one of those configurations shows a message and does not draw a map. **Export SVG** and **Export HTML** save the current map with no link to a CDN. Every colour is written into the file, with no `var(--…)` left, so lines, text, and open circles look the same outside the app. The Markmap engine is bundled with the app, the same way Mermaid is, so the page works offline. The colours follow the active theme, including a live switch between light and dark.
 
@@ -1473,7 +1498,7 @@ A description that contains `secret`, `password`, `key`, or `key-string` hides t
 
 ## Cable maps
 
-**Cable map** is the first entry under **Tools**, and **Cable map** is in the command palette. It is a schedule for a cable plant, not a Mermaid diagram. A map is a `.cablemap.json` file in the library. Opening, saving, searching, bookmarking, and trash use that file. A `.mmd` file is never rewritten, moved, or deleted by this tool. The same library folder is what [Mode A and Mode B](Team-Use) share, so a saved map is there for every instance on that folder. GitHub sync does not upload `.cablemap.json` files, so they stay out of the diagram repository.
+**Cable map** is the first entry under **Tools**, and **Cable map** is in the command palette. It is a schedule for a cable plant, not a Mermaid diagram. A map is a `.cablemap.json` file in the library. Opening, saving, searching, bookmarking, and trash use that file. A `.mmd` file is never rewritten, moved, or deleted by this tool. The same library folder is what [Mode A and Mode B](Team-Use) share, so a saved map is there for every instance on that folder. [Git sync](GitHub-Sync#tool-documents) copies `.cablemap.json` files when you include tool documents.
 
 ### Start screen
 
@@ -1539,6 +1564,33 @@ Racks match by name, with case ignored. Building, floor, and room narrow the mat
 
 Renaming or moving a linked rack elevation, or a folder that holds one, asks first, as a renamed diagram link target does, then rewrites the link in each cable map, the same way it does for [IP and VLAN plans](#hosts). A map with no rack links is saved exactly as before. The `/api/v1/cablemaps` routes and the MCP document tools read and write `rackElevations` with the rest of the document, and `GET /api/v1/cablemaps/check` adds the rack warnings. See [Tool documents](Automation-API#tool-documents).
 
+### Check a cable map against CDP or LLDP output
+
+**Check neighbors**, after **Where used**, compares the map with what your devices report. Run `show cdp neighbors detail` or `show lldp neighbors detail` on a device yourself, paste the output with its prompt, and choose **Check**. Output from several devices can go in one paste, with one protocol at a time. If the output has no prompt, type the device name. NerdGram does not connect to a device. The paste goes to your NerdGram server, which does not save or log it, and the map is not changed. Open edits are saved first.
+
+Each neighbor is looked up by its port. The recorded cabling is followed through patch panels, fiber strands, and splices to the next device, across every cable map in the library, and that device and port are compared with the neighbor. The result is grouped:
+
+| Group | What it means |
+| --- | --- |
+| **Goes to another device** | The port has a cable in the map, and it leads to a different device |
+| **Goes to another port** | The device is right and the port is not |
+| **Not in the map** | No cable in use is recorded on either port |
+| **Port left blank in the map** | The cable is recorded between the two devices, with a port missing |
+| **Path stops at a panel** | The cable leads to a patch panel, and nothing is recorded past it |
+| **Neighbor gives no name** | The neighbor reports only an address, so it cannot be compared with the recorded device |
+| **Not seen** | A cable is recorded on a port that reports no neighbor |
+
+**Not seen** does not mean the map is wrong. The port may be down, or the device at the other end may not run CDP or LLDP. Planned and abandoned cables are left out of it. **Show in schedule** filters the schedule to that cable.
+
+- `Gi1/0/1` matches `GigabitEthernet1/0/1`, and `core-sw1` matches `core-sw1.example.com`. Two different full names are two devices.
+- CDP and LLDP do not see patch panels. A match means that the right two devices are connected, not that the panel ports on the way are right.
+- A device whose **Role** in a rack elevation is **Patch panel** is a panel. With no role recorded, so is one whose cable end has a side of front or rear, and one with two cables on the same port, unless it is in the output.
+- A server or phone may report a MAC address or a description as its port. That is not compared with the recorded port.
+- When a phone and a recorded device share a port, the phone is counted in a note and not compared.
+- One paste can be up to 5 MB and 50,000 neighbors. Each check lists up to 500 findings. A check that takes more than a moment shows a dialog with **Cancel**.
+
+A script or an agent can run the same check with `nerdgram check-neighbors` in the [CLI](Command-Line-Tool), `POST /api/v1/cablemaps/check-neighbors` in the [automation API](Automation-API), or `nerdgram_cablemap_check_neighbors` in [MCP](MCP-Server).
+
 ### Where a cable map is used
 
 **Where used**, after the view tabs, opens a panel above the current view. It lists the diagrams that link this map, each Cable ID with the diagrams whose nodes or links carry it in a `cable:` tag, and each diagram's tagged elements. A fiber trunk's label counts as a Cable ID. A diagram that links the map but tags none of its IDs is listed under **Linked, no tagged elements**. A diagram links a map with **Add from cable map**, described in [Link a diagram to a cable map](#link-a-diagram-to-a-cable-map). The panel reloads when the map opens, after each save, and with **Refresh**. It changes nothing. **Change runbooks**, at the end, lists the change runbooks with a step whose **Target or CI** names this map, with each step as the steps table numbers it, such as **Rollback 2**, and its task, and **Open in runbook**. See [Steps](#steps).
@@ -1559,7 +1611,7 @@ A saved map is compact JSON, up to 8 MB. The editor says when a map is close to 
 
 ### History
 
-**History** lists earlier saves of the open cable map. The pager is the same one diagram History uses: 5 per page, with 5, 10, 20, and All, First, Previous, Next, and Last, and the same page status, scroll, and focus behavior. Each row has the time and the instance name, the same way a diagram revision does. Preview shows the saved JSON with line breaks. **Diff** compares every schedule column, including rack, notes, and status. The views are **Merged**, **Side by side**, and **Text**, the same three a diagram compare offers. Merged is one read-only schedule: added, removed, changed, and unchanged rows use the legend colours, and a changed cell is marked. Name, tags, and trunk changes sit above that schedule. **Change Summary** lists the words, and **Copy** puts those lines on the clipboard. A tags-only edit is listed in Change Summary as added, removed, or changed tags, without a zero schedule count, and those lines are highlighted in Text and Side by side. The tag row is not numbered as a schedule row. Clearing the last tag says no tags. A change to the name, the label pattern, or a trunk is listed in Change Summary and marked in the Text view too. Side by side highlights the lines that changed, including a repeated line on the copy that changed. Side by side shows each version as JSON. Picture export and Present stay on diagrams. When the two versions differ, [Escalate to change runbook](#escalate-to-change-runbook) drafts a runbook with one step per changed cable, fiber cable, strand, splice point, or splice. Rename and move take the history with the file. A duplicate starts with no history, the same way a copied diagram does. **Restore** writes that revision back through the lock. The copy you had open becomes the newest revision, so it is not discarded. Autosave and **Save** both store the previous bytes. History lives in `.meta/versions`, so two installs that share one data folder (Mode B) see the same history. GitHub sync skips `.meta` for cable maps the same way it skips diagram history.
+**History** lists earlier saves of the open cable map. The pager is the same one diagram History uses: 5 per page, with 5, 10, 20, and All, First, Previous, Next, and Last, and the same page status, scroll, and focus behavior. Each row has the time and the instance name, the same way a diagram revision does. Preview shows the saved JSON with line breaks. **Diff** compares every schedule column, including rack, notes, and status. The views are **Merged**, **Side by side**, and **Text**, the same three a diagram compare offers. Merged is one read-only schedule: added, removed, changed, and unchanged rows use the legend colours, and a changed cell is marked. Name, tags, and trunk changes sit above that schedule. **Change Summary** lists the words, and **Copy** puts those lines on the clipboard. A tags-only edit is listed in Change Summary as added, removed, or changed tags, without a zero schedule count, and those lines are highlighted in Text and Side by side. The tag row is not numbered as a schedule row. Clearing the last tag says no tags. A change to the name, the label pattern, or a trunk is listed in Change Summary and marked in the Text view too. Side by side highlights the lines that changed, including a repeated line on the copy that changed. Side by side shows each version as JSON. Picture export and Present stay on diagrams. When the two versions differ, [Escalate to change runbook](#escalate-to-change-runbook) drafts a runbook with one step per changed cable, fiber cable, strand, splice point, or splice. Rename and move take the history with the file. A duplicate starts with no history, the same way a copied diagram does. **Restore** writes that revision back through the lock. The copy you had open becomes the newest revision, so it is not discarded. Autosave and **Save** both store the previous bytes. History lives in `.meta/versions`, so two installs that share one data folder (Mode B) see the same history. Git sync does not copy this history.
 
 ### Tags
 
@@ -1573,7 +1625,7 @@ A cable map can store tags in its JSON as an optional `tags` list. A file that h
 
 ## Circuit inventories
 
-**Circuit inventory** is under **Tools**, after **Cable map**, and **Circuit inventory** is in the command palette. It lists carrier circuits: who provides them, where they land, what they cost, and when the contract ends. An inventory is a `.circuits.json` file in the library, next to diagrams and cable maps. You can keep as many as you like, for example one per region or one per carrier, in any folder. A `.mmd` file and a cable map are never rewritten, moved, or deleted by this tool. GitHub sync does not upload `.circuits.json` files.
+**Circuit inventory** is under **Tools**, after **Cable map**, and **Circuit inventory** is in the command palette. It lists carrier circuits: who provides them, where they land, what they cost, and when the contract ends. An inventory is a `.circuits.json` file in the library, next to diagrams and cable maps. You can keep as many as you like, for example one per region or one per carrier, in any folder. A `.mmd` file and a cable map are never rewritten, moved, or deleted by this tool. [Git sync](GitHub-Sync#tool-documents) copies `.circuits.json` files when you include tool documents.
 
 ### Circuit inventory screen
 
@@ -1667,7 +1719,7 @@ Saved circuit templates are `<data>/.templates/circuits/<id>.json`, next to the 
 
 ## Change runbooks
 
-**Change runbook** is under **Tools**, after **Circuit inventory**, and **Change runbook** is in the command palette. A change runbook is a method of procedure (MOP) for one change: the change record that an ITSM platform such as ServiceNow asks for, plus the numbered steps for pre-checks, implementation, validation, rollback, and communication. It is written so it can be attached to a change request for a Change Approval Board (CAB) review, then followed and filled in during the window. A runbook is a `.runbook.json` file in the library, next to diagrams, cable maps, and circuit inventories. You can keep as many as you like, in any folder. A `.mmd` file, a cable map, and a circuit inventory are never rewritten, moved, or deleted by this tool. GitHub sync does not upload `.runbook.json` files.
+**Change runbook** is under **Tools**, after **Circuit inventory**, and **Change runbook** is in the command palette. A change runbook is a method of procedure (MOP) for one change: the change record that an ITSM platform such as ServiceNow asks for, plus the numbered steps for pre-checks, implementation, validation, rollback, and communication. It is written so it can be attached to a change request for a Change Approval Board (CAB) review, then followed and filled in during the window. A runbook is a `.runbook.json` file in the library, next to diagrams, cable maps, and circuit inventories. You can keep as many as you like, in any folder. A `.mmd` file, a cable map, and a circuit inventory are never rewritten, moved, or deleted by this tool. [Git sync](GitHub-Sync#tool-documents) copies `.runbook.json` files when you include tool documents.
 
 ### Change runbook screen
 
@@ -1768,7 +1820,7 @@ The same report is `GET /api/v1/impact` and the `nerdgram_impact` MCP tool.
 
 ## Rack elevations
 
-**Rack elevation** is under **Tools**, after **Change runbook**, and **Rack elevations** is in the command palette. A rack elevation records the racks in a room, the devices at their rack units, and the PDUs and feeds that power them. It draws the racks as you would see them standing in the aisle, one rack unit at a time. A rack elevation is a `.racks.json` file in the library, next to diagrams, cable maps, circuit inventories, and change runbooks. You can keep as many as you like, in any folder. A `.mmd` file, a cable map, a circuit inventory, and a change runbook are never rewritten, moved, or deleted by this tool. GitHub sync does not upload `.racks.json` files.
+**Rack elevation** is under **Tools**, after **Change runbook**, and **Rack elevations** is in the command palette. A rack elevation records the racks in a room, the devices at their rack units, and the PDUs and feeds that power them. It draws the racks as you would see them standing in the aisle, one rack unit at a time. A rack elevation is a `.racks.json` file in the library, next to diagrams, cable maps, circuit inventories, and change runbooks. You can keep as many as you like, in any folder. A `.mmd` file, a cable map, a circuit inventory, and a change runbook are never rewritten, moved, or deleted by this tool. [Git sync](GitHub-Sync#tool-documents) copies `.racks.json` files when you include tool documents.
 
 ### Rack elevation screen
 
@@ -1927,7 +1979,7 @@ A document someone is editing, or one that changed since it was read, is skipped
 
 ## IP and VLAN plans
 
-**IP and VLAN plan** is under **Tools**, after **Rack elevation**, and **IP and VLAN plans** is in the command palette. A plan records a site's VLANs and subnets: prefixes, gateways, DHCP scopes, reserved ranges, VRFs, and the address blocks they come from. It works out masks and usable ranges, checks the plan as you type, and shows which diagrams use each VLAN and subnet. A plan is a `.ipplan.json` file in the library, next to diagrams and the other tools. Keep one plan for the whole network, one per site folder, or both. A diagram, cable map, circuit inventory, change runbook, and rack elevation are never rewritten, moved, or deleted by this tool, except for the diagram tag updates you confirm, described in [Where is this used?](#where-is-this-used). GitHub sync does not upload `.ipplan.json` files. Nothing here scans, pings, or reads a device. Every value is typed, pasted, or imported.
+**IP and VLAN plan** is under **Tools**, after **Rack elevation**, and **IP and VLAN plans** is in the command palette. A plan records a site's VLANs and subnets: prefixes, gateways, DHCP scopes, reserved ranges, VRFs, and the address blocks they come from. It works out masks and usable ranges, checks the plan as you type, and shows which diagrams use each VLAN and subnet. A plan is a `.ipplan.json` file in the library, next to diagrams and the other tools. Keep one plan for the whole network, one per site folder, or both. A diagram, cable map, circuit inventory, change runbook, and rack elevation are never rewritten, moved, or deleted by this tool, except for the diagram tag updates you confirm, described in [Where is this used?](#where-is-this-used). [Git sync](GitHub-Sync#tool-documents) copies `.ipplan.json` files when you include tool documents. Nothing here scans, pings, or reads a device. Every value is typed, pasted, or imported.
 
 ### IP and VLAN plan screen
 
@@ -2207,7 +2259,7 @@ click Atlanta "Sites/Core.mmd" "Open Core"
 
 ### Paths
 
-The path is counted from the folder that holds the current diagram. `Sites/Atlanta.mmd` written in `WAN.mmd` is that file. `../WAN.mmd` written in `Sites/Atlanta.mmd` is the overview. The last quoted string is an optional tooltip. An older `nerdgram:Sites/Atlanta.mmd` line, and the older `diagram:` prefix, still open. Those are counted from the library root, which is the data directory. The strings are in the `.mmd` file, so GitHub sync copies them with the diagram and they still resolve after a pull.
+The path is counted from the folder that holds the current diagram. `Sites/Atlanta.mmd` written in `WAN.mmd` is that file. `../WAN.mmd` written in `Sites/Atlanta.mmd` is the overview. The last quoted string is an optional tooltip. An older `nerdgram:Sites/Atlanta.mmd` line, and the older `diagram:` prefix, still open. Those are counted from the library root, which is the data directory. The strings are in the `.mmd` file, so Git sync copies them with the diagram and they still resolve after a pull.
 
 ### Opening a link
 
@@ -2231,7 +2283,7 @@ Only a library-relative `.mmd` path is a diagram link. An absolute path, and a `
 
 ### Repair links
 
-Renaming or moving a diagram inside the app asks first, and lists the diagrams whose click lines would change. The folder list is hidden while that confirmation is open. Escape returns to the list and moves nothing. Confirming updates those lines. A diagram that is open in an editor is skipped and named afterward, on one shared process and on a shared folder. A rename from the file manager, `git mv`, or a GitHub sync pull does not, so those links break. NerdGram remembers the path and content hash of each diagram it has seen, in `<data>/.meta/diagram-sightings.json`. **Repair links** compares that memory with the files now on disk.
+Renaming or moving a diagram inside the app asks first, and lists the diagrams whose click lines would change. The folder list is hidden while that confirmation is open. Escape returns to the list and moves nothing. Confirming updates those lines. A diagram that is open in an editor is skipped and named afterward, on one shared process and on a shared folder. A rename from the file manager, `git mv`, or a Git sync pull does not, so those links break. NerdGram remembers the path and content hash of each diagram it has seen, in `<data>/.meta/diagram-sightings.json`. **Repair links** compares that memory with the files now on disk.
 
 A path that disappeared and a new file that appeared in the same gap are a match when the content is the same, or, if the content is not, when the file name is the same and only one file fits. The dialog lists every rewrite. When the data file moved into the diagram's new folder, the same confirmation updates `nerdgram.source`. Confirming it saves those diagrams the same way an edit does, including revision history. Cancel, a dry run, or a preview writes nothing. If two files fit equally well, both are listed and neither is chosen. The same preview is `GET /api/link-repairs`, `GET /api/v1/link-repairs`, and `nerdgram repair-links`.
 
@@ -2284,7 +2336,7 @@ On Windows, AltGr is reported as Ctrl+Alt. On a layout where AltGr+G types a cha
 
 ### Palette actions
 
-The palette lists the actions already in the app: new diagram, paste, folder, import, generate from data, refresh from data, search, replace across diagrams, undo, open, rename, move, duplicate, trash, restore, diagram info, apply style preset, save style as preset, link to diagram, history, theme, export, present, find, go to line, templates, GitHub sync, About, and check for updates. **Undo** is listed on the dashboard while an Undo toast is showing. Template, sync, and update commands do not add a shortcut. The app also leaves Ctrl+D for the browser bookmark and does not bind F11.
+The palette lists the actions already in the app: new diagram, paste, folder, import, generate from data, refresh from data, search, replace across diagrams, undo, open, rename, move, duplicate, trash, restore, diagram info, apply style preset, save style as preset, link to diagram, history, theme, export, present, find, go to line, templates, Git sync, About, and check for updates. **Undo** is listed on the dashboard while an Undo toast is showing. Template, sync, and update commands do not add a shortcut. The app also leaves Ctrl+D for the browser bookmark and does not bind F11.
 
 ## Search
 
@@ -2321,7 +2373,7 @@ On the dashboard, diagrams keep their own text search. The server reads the libr
 
 Nothing is written until you preview and then replace. The preview shows each match with the line before and after, and a total such as “23 replacements in 9 diagrams”. A long list shows the first matches and says how many were left out. Those unlisted matches are still replaced in a diagram you leave selected. After the replacement, each diagram is checked. One that would not parse, or that gains a new error, is unchecked. A diagram generated from a CSV, JSON, network JSON, CDP, or LLDP file warns that **Refresh from data** would overwrite the change. A match inside a node id, a `click` target, or a path is marked, because changing an id can break styles or links from other diagrams. The data file itself is not edited.
 
-Replace saves each selected diagram the usual way, so the previous text is a revision first. Thumbnails, search, link sightings, and GitHub sync then update as they do for any save. A diagram open in an editor is skipped. A file that changed after the preview is skipped. The summary lists what changed and what was skipped. **Undo this replace** restores that batch and skips any file edited since. One diagram can also be restored from History.
+Replace saves each selected diagram the usual way, so the previous text is a revision first. Thumbnails, search, link sightings, and Git sync then update as they do for any save. A diagram open in an editor is skipped. A file that changed after the preview is skipped. The summary lists what changed and what was skipped. **Undo this replace** restores that batch and skips any file edited since. One diagram can also be restored from History.
 
 ### Replace API
 
@@ -2551,7 +2603,7 @@ Shipped files live in `templates/` at the project root, next to `reference/`. Th
 
 `templates/` is part of the app. The image copies that folder in and leaves it read-only, the same way it copies `reference/`.
 
-User templates are `<data>/.templates/<id>.mmd`. The dashboard, trash, and search skip that hidden folder. They stay on the data volume across a container rebuild. GitHub sync does not copy hidden paths. They stay in the library, so a shared folder shares them. See [Team use](Team-Use#what-the-team-shares).
+User templates are `<data>/.templates/<id>.mmd`. The dashboard, trash, and search skip that hidden folder. They stay on the data volume across a container rebuild. Git sync does not copy hidden paths. They stay in the library, so a shared folder shares them. See [Team use](Team-Use#what-the-team-shares).
 
 `POST /api/templates` creates one from diagram content or a workspace path. `PUT /api/templates/:id` saves it. `POST /api/templates/:id/rename` renames it. `DELETE /api/templates/:id` deletes it. A shipped id answers **403**. `nerdgram template save <diagram>` and `nerdgram template rm <id>` do the same on this computer. They do not call the API. `--replace` overwrites a user template with the same id.
 
@@ -2587,6 +2639,8 @@ Mirrored content is from the Mermaid documentation (MIT License). Each page keep
 
 **From data** on the dashboard, and **Generate diagram from data** in the command palette, open `/generate`. The source list starts with **Auto-detect**, then CSV, JSON, network JSON, CDP, LLDP, **Routing (L3)**, and **ARP and MAC tables (L2)**, and adds each installed translator beside those. Every source shows the same note, **Your diagram reflects your data**, with a tip that opens that source's section. **Don't show again** remembers the choice for that source. A routing-table paste uses the same 4 MiB limit as the other sources. Prefixes that share a next hop collapse to one edge.
 
+When reading the data takes more than a moment, a dialog names the step and offers **Cancel**. The server does this work, so the dialog shows no percentage. Creating the diagram writes files, so that step has no **Cancel**.
+
 The layer 2 source places hosts from a MAC table, and a busy port is an uplink stub. The list is loaded from the server. A note above the input says the diagram reflects that export, and **Don't show again** hides it for that translator. An optional diagram column splits the import into an overview and child diagrams. The plan is shown first, and nothing is written until you confirm. The steps are in [Generate from data](Generate-from-Data). The field tables are in [Translators](Translators).
 
 ## New release notice
@@ -2596,7 +2650,7 @@ When this install is behind the latest GitHub release, the side pane shows **New
 ## See also
 
 - [Generate from data](Generate-from-Data)
-- [GitHub sync](GitHub-Sync)
+- [Git sync](GitHub-Sync)
 - [Configuration](Configuration)
 - [Upgrading](Upgrading)
 - [nerdgram command](Command-Line-Tool)
